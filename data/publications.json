@@ -1,0 +1,35 @@
+[
+  {
+    "slug": "multi-repo-product-suites-architecture",
+    "title": "Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients",
+    "type": "Article",
+    "date": "2026-11-18",
+    "readingTime": "6 min read",
+    "featured": true,
+    "tags": ["Architecture", "NestJS", "React", "TypeScript"],
+    "excerpt": "Lessons from building and maintaining connected product families—sharing API contracts, authentication boundaries, and deployment workflows across web, admin, Android, and Electron clients.",
+    "markdownPath": "content/articles/multi-repo-product-suites-architecture.md"
+  },
+  {
+    "slug": "nestjs-prisma-redis-hrms-patterns",
+    "title": "Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets",
+    "type": "Engineering Note",
+    "date": "2026-10-04",
+    "readingTime": "5 min read",
+    "featured": true,
+    "tags": ["NestJS", "Prisma", "Redis", "Backend"],
+    "excerpt": "A practical breakdown of structuring role-based dashboards, OTP-verified JWT flows, and background job processing in an HRMS backend.",
+    "markdownPath": "content/articles/nestjs-prisma-redis-hrms-patterns.md"
+  },
+  {
+    "slug": "dual-payment-gateways-stripe-razorpay",
+    "title": "Designing Reliable Payment & Invoice Pipelines with Stripe, Razorpay, and MongoDB",
+    "type": "Publication",
+    "date": "2026-08-22",
+    "readingTime": "7 min read",
+    "featured": true,
+    "tags": ["Payments", "NestJS", "MongoDB", "E-Commerce"],
+    "excerpt": "How to abstract multiple payment providers, handle webhook idempotency, and automate PDF invoice generation and scheduled notifications.",
+    "markdownPath": "content/articles/dual-payment-gateways-stripe-razorpay.md"
+  }
+]

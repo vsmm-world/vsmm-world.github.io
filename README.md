@@ -1,62 +1,100 @@
-# Ravindra Valand — Portfolio Website
+# Ravindra Valand — Personal Brand & Publications Platform
 
-Live at **[vsmm-world.github.io](https://vsmm-world.github.io)** — a sci-fi "command console" themed personal portfolio built with vanilla HTML, CSS, and JavaScript (no framework, no build step, no dependencies beyond CDN fonts/icons).
+Live at **[vsmm-world.github.io](https://vsmm-world.github.io/)** — a clean, professional personal brand website, engineering portfolio, and technical articles/publications platform built with vanilla HTML, CSS, and JavaScript (no build step, zero runtime dependencies beyond CDN fonts/icons).
 
-## Features
+## Overview
 
-- **Command console layout**: fixed left icon nav rail (not a top navbar), a HUD telemetry strip up top (live IST clock, status indicator, current-section readout, scroll progress), all content living in a full-height main column
-- **Terminal-window hero**: identity presented as a typed terminal session (`whoami`, `role --current`, `stats --live`) next to a hex-clipped ID badge with a scanning line and live-updating data rows
-- **Skill constellation**: skills rendered as an orbiting node diagram in three concentric rings (Expert / Advanced / Growing) around a central core, with hover tooltips — falls back to a plain list under 820px width
-- **Drag-scroll project deck**: featured projects in a horizontally draggable, scroll-snapping deck with prev/next controls and a progress bar
-- **Radial telemetry + donut chart**: GitHub stats as animated SVG radial gauges, language breakdown as an SVG donut chart, top repos as a compact ticker list
-- **Horizontal "mission log" timeline**: career/project history scrolls sideways along a glowing rail instead of a vertical line
-- **Terminal-CLI contact form**: styled as a shell prompt session, submits via `mailto:` (opens the visitor's email client) — no third-party backend, no fake "success" simulation
-- **Sci-fi visual system**: deep-space canvas particle network reacting to the mouse, a rotating radar-sweep overlay, scanline/vignette overlays, glitch-text name, custom reticle cursor, 3D tilt cards, magnetic buttons — all respecting `prefers-reduced-motion` and auto-disabling on touch devices
-- **Live GitHub data**: repos/stars/followers/forks, language breakdown, and top repos — all fetched live via the GitHub REST API, not hardcoded
-- **Real content only**: no placeholder testimonials or fabricated employment history — About/Mission Log reflect actual freelance work and real repos
-- SEO: meta tags, Open Graph, Twitter Card, JSON-LD structured data, `sitemap.xml`, `robots.txt`
-
-## Tech Stack
-
-- HTML5, CSS3, vanilla JavaScript (Canvas API, SVG, IntersectionObserver)
-- GitHub REST API (for the live telemetry section)
-- Hosted on GitHub Pages
+- **Personal Brand & Identity**: Editorial layout highlighting full-stack product engineering across NestJS, TypeScript, React, MongoDB, Prisma, Android, and Electron.
+- **Refined Light & Dark Theme**: Toggleable via the header, persisted in `localStorage`, and automatically initialized from `prefers-color-scheme`.
+- **Articles & Publications (`writing.html` & `article.html`)**: JSON + Markdown publishing system supporting both internal Markdown articles and external publication links, with category filtering and live search.
+- **Selected Work**: Clear breakdown of private client product suites (*Anusutra Platform*, *Port Glint Suite*) and open-source repositories (*HRMS Platform*, *NestJS E-Commerce API*).
+- **Live GitHub Telemetry**: Fetches public profile metrics, language breakdown, and top repositories directly from the GitHub REST API (`@vsmm-world`).
+- **SEO & Google Search Console Ready**: Preserves Google Search Console site verification, canonical URLs, Open Graph/Twitter cards, JSON-LD structured data (`Person`, `WebSite`), `sitemap.xml`, and `robots.txt`.
 
 ## Project Structure
 
-```
-index.html              # Main page markup
+```text
+index.html              # Main personal brand landing page
+writing.html            # Searchable & filterable Articles & Publications index
+article.html            # Distraction-free Markdown article reader
 css/
-└── styles.css           # Design system, HUD/rail/terminal/orbit/deck/gauge components, responsive layout
+└── styles.css          # Light/Dark design tokens, editorial layout, prose & responsive rules
 js/
-└── main.js              # Particle canvas, cursor, tilt/magnetic, HUD clock, orbit tooltips, deck drag-scroll, GitHub API fetch, contact form
+└── main.js             # Theme toggle, publications loader, Markdown parser, GitHub API, contact form
+data/
+└── publications.json   # Metadata index for all articles & publications
+content/
+└── articles/           # Markdown source files for internal articles
 assets/
-└── images/              # Profile images
-sitemap.xml
-robots.txt
-LICENSE
+└── images/             # Portrait assets
+sitemap.xml             # Search engine sitemap
+robots.txt              # Crawler directives
+LICENSE                 # MIT License
 ```
+
+## Managing Articles & Publications
+
+All entries are indexed in `data/publications.json`.
+
+### 1. Adding an Internal Markdown Article
+1. Create a Markdown file in `content/articles/your-slug.md`.
+2. Add an entry to `data/publications.json`:
+   ```json
+   {
+     "slug": "your-slug",
+     "title": "Your Article Title",
+     "type": "Article",
+     "date": "2026-12-21",
+     "readingTime": "5 min read",
+     "featured": true,
+     "tags": ["NestJS", "Architecture"],
+     "excerpt": "A concise summary shown on cards and used for meta descriptions.",
+     "markdownPath": "content/articles/your-slug.md"
+   }
+   ```
+   - Supported `type` values: `"Article"`, `"Publication"`, `"Engineering Note"`.
+   - Set `"featured": true` to display the entry in the home page's **Articles & Publications** section.
+3. Add `<url><loc>https://vsmm-world.github.io/article.html?slug=your-slug</loc>...</url>` to `sitemap.xml`.
+
+### 2. Linking an External Publication
+For articles or papers hosted on external platforms (Medium, Dev.to, Hashnode, IEEE, etc.), omit `markdownPath` and provide `externalUrl`:
+```json
+{
+  "slug": "external-paper-slug",
+  "title": "External Publication Title",
+  "type": "Publication",
+  "date": "2026-12-21",
+  "readingTime": "8 min read",
+  "featured": true,
+  "tags": ["Distributed Systems"],
+  "excerpt": "Short abstract or summary.",
+  "externalUrl": "https://example.com/your-publication"
+}
+```
+
+## Customization
+
+- **Theme & Colors**: Edit `:root` and `[data-theme="dark"]` CSS custom properties in `css/styles.css`.
+- **GitHub Username**: Update `GITHUB_USERNAME` at the top of `js/main.js`.
+- **SEO & Verification**: The `<meta name="google-site-verification" ... />` tag is present in `index.html`, `writing.html`, and `article.html`—keep it intact when editing `<head>` metadata.
 
 ## Running Locally
 
 ```bash
 git clone https://github.com/vsmm-world/vsmm-world.github.io.git
 cd vsmm-world.github.io
-python -m http.server 8000   # or: npx http-server
+python -m http.server 8000
 ```
 
 Then open `http://localhost:8000`.
 
-## Customizing / Extending
-
-See **[PORTFOLIO_README.md](PORTFOLIO_README.md)** for the developer guide — updating content, tuning the orbit/deck/gauge components, adjusting the color system, and GitHub API rate-limit notes.
-
 ## Author
 
 **Ravindra Valand**
+- Website: [vsmm-world.github.io](https://vsmm-world.github.io/)
 - GitHub: [@vsmm-world](https://github.com/vsmm-world)
 - LinkedIn: [Ravindra Valand](https://linkedin.com/in/ravindra-valand)
-- Instagram: [@ravindra_valand](https://www.instagram.com/ravindra_valand/)
+- X / Twitter: [@Mhz_144](https://twitter.com/Mhz_144)
 
 ## License
 

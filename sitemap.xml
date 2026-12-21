@@ -1,54 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9
-        http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
     <loc>https://vsmm-world.github.io/</loc>
-    <lastmod>2026-07-03T00:00:00+00:00</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://vsmm-world.github.io/#about</loc>
-    <lastmod>2026-07-03T00:00:00+00:00</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://vsmm-world.github.io/#skills</loc>
-    <lastmod>2026-07-03T00:00:00+00:00</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://vsmm-world.github.io/#projects</loc>
-    <lastmod>2026-07-03T00:00:00+00:00</lastmod>
+    <loc>https://vsmm-world.github.io/writing.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://vsmm-world.github.io/#github</loc>
-    <lastmod>2026-07-03T00:00:00+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <url>
-    <loc>https://vsmm-world.github.io/#timeline</loc>
-    <lastmod>2026-07-03T00:00:00+00:00</lastmod>
+    <loc>https://vsmm-world.github.io/article.html?slug=multi-repo-product-suites-architecture</loc>
+    <lastmod>2026-11-18</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://vsmm-world.github.io/#contact</loc>
-    <lastmod>2026-07-03T00:00:00+00:00</lastmod>
+    <loc>https://vsmm-world.github.io/article.html?slug=nestjs-prisma-redis-hrms-patterns</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/article.html?slug=dual-payment-gateways-stripe-razorpay</loc>
+    <lastmod>2026-08-22</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
