@@ -778,156 +778,6 @@ button {
     text-decoration: underline;
 }
 
-/* ---------- GitHub / Open Source Section ---------- */
-.stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-}
-
-.stat-card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 1.35rem 1.5rem;
-    box-shadow: var(--shadow-sm);
-}
-
-.stat-number {
-    font-size: 2rem;
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    color: var(--text-primary);
-    line-height: 1.1;
-}
-
-.stat-label {
-    margin-top: 0.35rem;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-}
-
-.github-panels {
-    display: grid;
-    grid-template-columns: 0.9fr 1.3fr;
-    gap: 1.5rem;
-}
-
-.panel-card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 1.5rem;
-    box-shadow: var(--shadow-sm);
-}
-
-.panel-title {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 1.15rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.lang-bar {
-    height: 10px;
-    border-radius: var(--radius-full);
-    overflow: hidden;
-    display: flex;
-    background: var(--bg-subtle);
-    margin-bottom: 1.25rem;
-}
-
-.lang-segment {
-    height: 100%;
-}
-
-.lang-legend {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-}
-
-.lang-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 0.88rem;
-}
-
-.lang-name-wrap {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    color: var(--text-primary);
-    font-weight: 500;
-}
-
-.lang-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.lang-pct {
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--text-muted);
-}
-
-.repo-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.65rem;
-}
-
-.repo-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.75rem 0.95rem;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
-    background: var(--bg);
-    transition: border-color var(--transition), transform var(--transition);
-}
-
-.repo-row:hover {
-    border-color: var(--accent-border);
-    transform: translateX(2px);
-}
-
-.repo-name {
-    font-weight: 600;
-    font-size: 0.92rem;
-    color: var(--text-primary);
-}
-
-.repo-lang {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--text-muted);
-    margin-left: 0.5rem;
-}
-
-.repo-stats {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    white-space: nowrap;
-}
-
 /* ---------- Experience Timeline ---------- */
 .timeline {
     position: relative;
@@ -979,6 +829,22 @@ button {
     font-size: 0.96rem;
     max-width: 68ch;
     margin-bottom: 0.85rem;
+}
+
+.timeline-bullets {
+    list-style: disc;
+    margin: 0.5rem 0 1rem 1.25rem;
+    color: var(--text-secondary);
+    font-size: 0.94rem;
+    max-width: 72ch;
+}
+
+.timeline-bullets li {
+    margin-bottom: 0.55rem;
+}
+
+.timeline-bullets strong {
+    color: var(--text-primary);
 }
 
 /* ---------- Contact Section ---------- */
@@ -1255,6 +1121,8 @@ textarea.form-control {
 .prose img {
     width: 100%;
     height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
     border-radius: var(--radius-md);
     border: 1px solid var(--border);
     margin: 1.75rem 0 0.65rem;

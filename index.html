@@ -30,9 +30,15 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+          rel="stylesheet" media="print" onload="this.media='all'">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          media="print" onload="this.media='all'"
           onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css';">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
 
     <link rel="stylesheet" href="css/styles.css">
 
@@ -72,7 +78,8 @@
                 ],
                 "knowsAbout": [
                     "TypeScript", "JavaScript", "NestJS", "Node.js", "Express.js",
-                    "React", "MongoDB", "Prisma", "Redis", "Java", "Spring Boot",
+                    "React", "Next.js", "MongoDB", "Prisma", "Redis",
+                    "OAuth 2.0", "SCIM", "SSO", "Arbitrum", "Java", "Spring Boot",
                     "Android", "Kotlin", "Electron", "Docker", "REST APIs"
                 ]
             },
@@ -125,7 +132,7 @@
                 <div>
                     <div class="status-pill">
                         <span class="status-dot" aria-hidden="true"></span>
-                        <span>Available for select freelance &amp; consulting</span>
+                        <span>Software Engineer L2 @ Linearloop · Open to Consulting</span>
                     </div>
 
                     <h1 class="hero-title">
@@ -133,10 +140,10 @@
                     </h1>
 
                     <p class="hero-lead">
-                        I'm <strong>Ravindra Valand</strong>, a freelance full-stack developer based in Ahmedabad, India.
-                        Over the past 3 years, I have designed and shipped production web applications, REST APIs,
-                        admin dashboards, Android apps, and Electron desktop clients—primarily with NestJS, TypeScript,
-                        React, MongoDB, and Prisma.
+                        I'm <strong>Ravindra Valand</strong>, a Software Engineer L2 at Linearloop Pvt. Ltd. and
+                        freelance full-stack developer based in Ahmedabad, India. Over the past 3 years, I have owned
+                        backend architectures, enterprise SaaS integrations (OAuth 2.0, SCIM, SSO), multichain
+                        trading integrations, and end-to-end web, Android, and Electron products.
                     </p>
 
                     <div class="hero-actions">
@@ -171,7 +178,7 @@
 
                 <aside class="hero-portrait-card">
                     <div class="hero-portrait-wrap">
-                        <img src="assets/images/Ravindra-Valand.png" alt="Portrait of Ravindra Valand" class="hero-portrait-img">
+                        <img src="assets/images/Ravindra-Valand.png" alt="Portrait of Ravindra Valand" class="hero-portrait-img" width="1998" height="2043" fetchpriority="high" decoding="async">
                     </div>
                     <div class="portrait-caption">
                         <div>
@@ -208,9 +215,10 @@
                         </p>
                         <p>
                             My primary stack centers on <strong>TypeScript</strong>, <strong>NestJS / Express</strong>,
-                            <strong>MongoDB / Prisma</strong>, and <strong>React</strong>. Depending on project constraints,
-                            I also work with <strong>Java / Spring Boot</strong>, <strong>Kotlin (Android)</strong>,
-                            <strong>Electron</strong>, and <strong>Docker</strong>.
+                            <strong>MongoDB / Prisma</strong>, <strong>React / Next.js</strong>, and enterprise
+                            integrations including <strong>OAuth 2.0</strong>, <strong>SCIM</strong>, <strong>SSO</strong>,
+                            and blockchain APIs. Depending on project constraints, I also work with <strong>Java / Spring Boot</strong>,
+                            <strong>Kotlin (Android)</strong>, <strong>Electron</strong>, and <strong>Docker</strong>.
                         </p>
                         <p>
                             Alongside client engineering, I publish technical notes and architecture write-ups sharing
@@ -227,6 +235,7 @@
                                 <span class="tag">Express.js</span>
                                 <span class="tag">TypeScript</span>
                                 <span class="tag">REST APIs</span>
+                                <span class="tag">OAuth 2.0 / SCIM / SSO</span>
                                 <span class="tag">WebSockets</span>
                                 <span class="tag">Java / Spring Boot</span>
                             </div>
@@ -236,6 +245,7 @@
                             <h3 class="capability-title">Frontend &amp; Web</h3>
                             <div class="tag-list">
                                 <span class="tag">React</span>
+                                <span class="tag">Next.js</span>
                                 <span class="tag">Vite</span>
                                 <span class="tag">JavaScript (ES6+)</span>
                                 <span class="tag">HTML5 &amp; CSS3</span>
@@ -564,6 +574,28 @@
                 <div class="timeline reveal">
                     <div class="timeline-item">
                         <div class="timeline-dot" aria-hidden="true"></div>
+                        <div class="timeline-period">Apr 2024 — Present · Full Stack Intern (Dec 2023 — Apr 2024)</div>
+                        <h3 class="timeline-role">Software Engineer L2</h3>
+                        <div class="timeline-org">Linearloop Pvt. Ltd. · Ahmedabad, Gujarat</div>
+                        <p class="timeline-desc">
+                            Leading backend engineering and cross-functional delivery across multiple SaaS and fintech product domains:
+                        </p>
+                        <ul class="timeline-bullets">
+                            <li><strong>AI &amp; SaaS Product Domain:</strong> Owned the end-to-end backend lifecycle (API architecture, integrations, production deployment), translated leadership product requirements into technical specs, and coordinated a 3–4 developer team alongside frontend engineers.</li>
+                            <li><strong>Developer Tooling &amp; Bug-Reporting SaaS Domain:</strong> Built and maintained NestJS APIs integrated with Next.js frontends; implemented OAuth 2.0 integrations (Jira, GitHub, GitLab, Notion, Basecamp, ClickUp, ProofHub), enterprise SCIM &amp; Single Sign-On (SSO), workspace ownership transfer, and custom automation workflows.</li>
+                            <li><strong>Crypto &amp; US Contracts Trading Platform (6-Month Engagement):</strong> Engineered backend integrations bridging core services with blockchain APIs, supporting multichain structured payloads and Arbitrum network connectivity.</li>
+                        </ul>
+                        <div class="tag-list">
+                            <span class="tag">NestJS</span>
+                            <span class="tag">Next.js</span>
+                            <span class="tag">OAuth 2.0</span>
+                            <span class="tag">SCIM / SSO</span>
+                            <span class="tag">Multichain / Arbitrum</span>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-dot" aria-hidden="true"></div>
                         <div class="timeline-period">2023 — Present</div>
                         <h3 class="timeline-role">Freelance Full Stack Developer</h3>
                         <div class="timeline-org">Independent · Remote (Ahmedabad, India)</div>
@@ -740,6 +772,6 @@
     </footer>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="js/main.js"></script>
+    <script src="js/main.js" defer></script>
 </body>
 </html>
