@@ -7,22 +7,6 @@
 (function () {
     'use strict';
 
-    const GITHUB_USERNAME = 'vsmm-world';
-    const GITHUB_API_BASE = 'https://api.github.com';
-    const LANG_COLORS = {
-        TypeScript: '#3178c6',
-        JavaScript: '#f1e05a',
-        Python: '#3572A5',
-        HTML: '#e34c26',
-        CSS: '#563d7c',
-        Java: '#b07219',
-        Kotlin: '#a97bff',
-        PHP: '#8993be',
-        EJS: '#a91e50',
-        Shell: '#89e051',
-        Dockerfile: '#384d54'
-    };
-
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function escapeHTML(str) {
@@ -266,6 +250,13 @@
         out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
         out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
         out = out.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        out = out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => {
+            const safeSrc = src.startsWith('http://') || src.startsWith('https://') || src.startsWith('assets/')
+                ? src
+                : '';
+            if (!safeSrc) return '';
+            return `<img src="${safeSrc}" alt="${alt}" loading="lazy">`;
+        });
         out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
         return out;
     }
@@ -276,11 +267,22 @@
         let inCodeBlock = false;
         let codeLines = [];
         let listType = null; // 'ul' | 'ol'
+        let tableRows = [];
         let paragraph = [];
 
         function flushParagraph() {
             if (paragraph.length) {
-                html.push(`<p>${renderInlineMarkdown(paragraph.join(' '))}</p>`);
+                const joined = paragraph.join(' ');
+                const imgOnly = joined.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+                if (imgOnly) {
+                    const alt = escapeHTML(imgOnly[1]);
+                    const src = imgOnly[2];
+                    if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('assets/')) {
+                        html.push(`<figure><img src="${escapeHTML(src)}" alt="${alt}" loading="lazy">${alt ? `<figcaption>${alt}</figcaption>` : ''}</figure>`);
+                    }
+                } else {
+                    html.push(`<p>${renderInlineMarkdown(joined)}</p>`);
+                }
                 paragraph = [];
             }
         }
@@ -292,10 +294,25 @@
             }
         }
 
+        function flushTable() {
+            if (!tableRows.length) return;
+            const parsed = tableRows.map(r => r.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()));
+            const header = parsed[0];
+            const body = parsed.slice(1).filter(row => !row.every(cell => /^:?-{2,}:?$/.test(cell)));
+            let t = '<table><thead><tr>' + header.map(h => `<th>${renderInlineMarkdown(h)}</th>`).join('') + '</tr></thead>';
+            if (body.length) {
+                t += '<tbody>' + body.map(row => '<tr>' + row.map(c => `<td>${renderInlineMarkdown(c)}</td>`).join('') + '</tr>').join('') + '</tbody>';
+            }
+            t += '</table>';
+            html.push(t);
+            tableRows = [];
+        }
+
         for (const line of lines) {
             if (line.trim().startsWith('```')) {
                 flushParagraph();
                 closeList();
+                flushTable();
                 if (!inCodeBlock) {
                     inCodeBlock = true;
                     codeLines = [];
@@ -316,6 +333,31 @@
             if (!trimmed) {
                 flushParagraph();
                 closeList();
+                flushTable();
+                continue;
+            }
+
+            if (/^---+$/.test(trimmed)) {
+                flushParagraph();
+                closeList();
+                flushTable();
+                html.push('<hr>');
+                continue;
+            }
+
+            if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+                flushParagraph();
+                closeList();
+                tableRows.push(trimmed);
+                continue;
+            } else {
+                flushTable();
+            }
+
+            if (trimmed.startsWith('# ')) {
+                flushParagraph();
+                closeList();
+                // Skip duplicate top-level H1 since article-header already renders it
                 continue;
             }
 
@@ -370,6 +412,7 @@
 
         flushParagraph();
         closeList();
+        flushTable();
         return html.join('\n');
     }
 
@@ -422,108 +465,6 @@
         } catch (err) {
             console.error('Failed to render article:', err);
             container.innerHTML = '<div class="empty-state">Failed to load this article. Please try again later.</div>';
-        }
-    }
-
-    /* ---------------- Live GitHub Data ---------------- */
-    async function initGitHubData() {
-        const reposEl = document.getElementById('gh-public-repos');
-        if (!reposEl) return;
-
-        const starsEl = document.getElementById('gh-total-stars');
-        const followersEl = document.getElementById('gh-followers');
-        const forksEl = document.getElementById('gh-total-forks');
-        const langBar = document.getElementById('gh-lang-bar');
-        const langLegend = document.getElementById('gh-lang-legend');
-        const topReposEl = document.getElementById('gh-top-repos');
-
-        try {
-            const [profileRes, reposRes] = await Promise.all([
-                fetch(`${GITHUB_API_BASE}/users/${GITHUB_USERNAME}`),
-                fetch(`${GITHUB_API_BASE}/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`)
-            ]);
-
-            if (!profileRes.ok || !reposRes.ok) {
-                throw new Error('GitHub API request failed');
-            }
-
-            const [profile, repos] = await Promise.all([profileRes.json(), reposRes.json()]);
-
-            const totalStars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
-            const totalForks = repos.reduce((sum, r) => sum + (r.forks_count || 0), 0);
-
-            reposEl.textContent = String(profile.public_repos ?? 0);
-            if (starsEl) starsEl.textContent = String(totalStars);
-            if (followersEl) followersEl.textContent = String(profile.followers ?? 0);
-            if (forksEl) forksEl.textContent = String(totalForks);
-
-            // Language breakdown (non-fork repos)
-            const counts = {};
-            repos.forEach(r => {
-                if (!r.fork && r.language) {
-                    counts[r.language] = (counts[r.language] || 0) + 1;
-                }
-            });
-            const totalLangRepos = Object.values(counts).reduce((a, b) => a + b, 0) || 1;
-            const sortedLangs = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
-
-            if (langBar && langLegend) {
-                if (!sortedLangs.length) {
-                    langLegend.innerHTML = '<div class="empty-state" style="padding: 1rem;">No language data available.</div>';
-                } else {
-                    langBar.innerHTML = sortedLangs.map(([lang, count], idx) => {
-                        const pct = ((count / totalLangRepos) * 100).toFixed(1);
-                        const color = LANG_COLORS[lang] || `hsl(${(idx * 55) % 360}, 65%, 55%)`;
-                        return `<div class="lang-segment" style="width:${pct}%;background:${color};" title="${escapeHTML(lang)}: ${pct}%"></div>`;
-                    }).join('');
-
-                    langLegend.innerHTML = sortedLangs.map(([lang, count], idx) => {
-                        const pct = ((count / totalLangRepos) * 100).toFixed(1);
-                        const color = LANG_COLORS[lang] || `hsl(${(idx * 55) % 360}, 65%, 55%)`;
-                        return `
-                            <div class="lang-row">
-                                <span class="lang-name-wrap">
-                                    <span class="lang-dot" style="background:${color};"></span>
-                                    <span>${escapeHTML(lang)}</span>
-                                </span>
-                                <span class="lang-pct">${pct}%</span>
-                            </div>
-                        `;
-                    }).join('');
-                }
-            }
-
-            // Top Repositories
-            if (topReposEl) {
-                const top = [...repos]
-                    .sort((a, b) => (b.stargazers_count - a.stargazers_count) || (new Date(b.updated_at) - new Date(a.updated_at)))
-                    .slice(0, 6);
-
-                if (!top.length) {
-                    topReposEl.innerHTML = '<div class="empty-state" style="padding: 1rem;">No public repositories found.</div>';
-                } else {
-                    topReposEl.innerHTML = top.map(repo => `
-                        <a href="${escapeHTML(repo.html_url)}" target="_blank" rel="noopener noreferrer" class="repo-row">
-                            <div>
-                                <span class="repo-name">${escapeHTML(repo.name)}</span>
-                                ${repo.language ? `<span class="repo-lang">${escapeHTML(repo.language)}</span>` : ''}
-                            </div>
-                            <div class="repo-stats">
-                                <span><i class="far fa-star" aria-hidden="true"></i> ${repo.stargazers_count}</span>
-                                <span><i class="fas fa-code-branch" aria-hidden="true"></i> ${repo.forks_count}</span>
-                            </div>
-                        </a>
-                    `).join('');
-                }
-            }
-        } catch (err) {
-            console.error('GitHub telemetry error:', err);
-            if (langLegend) {
-                langLegend.innerHTML = '<div class="empty-state" style="padding: 1rem;">GitHub API rate limit reached or offline.</div>';
-            }
-            if (topReposEl) {
-                topReposEl.innerHTML = '<div class="empty-state" style="padding: 1rem;">Unable to fetch repositories right now.</div>';
-            }
         }
     }
 
@@ -585,7 +526,6 @@
         initHomeWriting();
         initWritingPage();
         initArticlePage();
-        initGitHubData();
         initContactForm();
         initFooter();
     }
