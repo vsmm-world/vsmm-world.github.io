@@ -499,7 +499,10 @@ def main():
   </sitemap>
 </sitemapindex>
 """
-    (sitemaps_dir / "sitemap.xml").write_text(sitemap_index, encoding="utf-8")
+    (ROOT / "sitemap.xml").write_text(sitemap_index, encoding="utf-8")
+    old_nested = sitemaps_dir / "sitemap.xml"
+    if old_nested.exists():
+        old_nested.unlink()
     print(f"Built {len(pubs)} engineering HTML pages, {len(editorial)} editorial HTML pages, and 4 sitemaps.")
 
 
