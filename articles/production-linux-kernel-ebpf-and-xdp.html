@@ -467,7 +467,7 @@ async fn main() -&gt; Result&lt;(), anyhow::Error&gt; {
 <p><strong>Environment:</strong> 32-node bare-metal Kubernetes ingress cluster running an XDP-based Layer-4 load balancer and SYN flood mitigation filter across dual 100GbE interfaces.</p>
 <p><strong>Symptom:</strong> During a multi-vector DDoS attack delivering 60 million packets per second, packet drop rates collapsed from 55 Mpps down to 14 Mpps. Host server CPU utilization across all 64 cores locked at 100%, and cross-socket NUMA bus interconnect bandwidth (AMD Infinity Fabric) saturated completely.</p>
 <p><strong>Root Cause Analysis:</strong> The ingress filter was configured with a single global <code>BPF_MAP_TYPE_HASH</code> map to track incoming client IP connection attempts. Each incoming packet triggered a <code>bpf_map_lookup_elem()</code> followed by a <code>bpf_map_update_elem()</code> on the shared hash table. Under high concurrency, 64 physical cores across two CPU sockets attempted to acquire the internal spinlocks protecting identical hash buckets simultaneously. This triggered a catastrophic cache-line invalidation storm across the inter-socket NUMA bus. Over 80% of CPU cycles were spent spinning on memory bus locks (<code>queued_spin_lock_slowpath</code>) rather than processing network frames.</p>
-<p><strong>Engineering Remediation:</strong></p>
+<h2 id="engineering-remediation">Engineering Remediation:</h2>
 <ol>
 <li><strong>Per-CPU Partitioning:</strong> Migrated the connection tracking table to a combination of <code>BPF_MAP_TYPE_PERCPU_ARRAY</code> for rate limiting and an asynchronous user-space Ring Buffer. Each CPU core now operates strictly within its local NUMA memory cache without acquiring cross-core spinlocks.</li>
 </ol>
@@ -479,7 +479,7 @@ async fn main() -&gt; Result&lt;(), anyhow::Error&gt; {
 <p><strong>Environment:</strong> Mellanox ConnectX-6 Dx 100GbE adapters operating on Linux 6.5 with MTU configured to 9000 (Jumbo Frames) for high-performance Ceph storage traffic.</p>
 <p><strong>Symptom:</strong> The moment the XDP native driver program was attached to the interface (<code>ip link set dev eth0 xdpmode drv</code>), high-speed TCP storage throughput dropped by 90%, and <code>ethtool -S eth0 | grep rx_discards_phy</code> incremented at millions of packets per second.</p>
 <p><strong>Root Cause Analysis:</strong> In standard mode, modern NIC drivers (such as <code>mlx5_core</code>) allocate multi-page fragmented buffers (scatter-gather lists) to hold 9000-byte jumbo frames. However, the XDP specification strictly requires that a packet payload be linear and fit within a single contiguous physical memory page (typically 4096 bytes on x86-64). When XDP native driver mode was enabled on an interface with MTU 9000, the driver was forced to reconfigure its memory allocator to allocate compound multi-page order-2 pages (16KB) for each RX descriptor. Under peak load, the Linux kernel page allocator experienced severe internal memory fragmentation and failed to service high-order page allocations fast enough, causing the NIC RX ring buffer to starve and drop packets at the physical transceiver level.</p>
-<p><strong>Engineering Remediation:</strong></p>
+<h2 id="engineering-remediation-2">Engineering Remediation:</h2>
 <ol>
 <li><strong>Multi-Buffer XDP Support:</strong> Upgraded to Linux 6.8+ and recompiled the XDP program with Multi-Buffer XDP flags (<code>xdp.frags</code>), allowing XDP programs to process non-linear scattered jumbo frame buffers without requiring high-order contiguous page allocations.</li>
 </ol>
@@ -576,6 +576,12 @@ WantedBy=multi-user.target</code></pre></div>
                 <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="building-immutable-bare-metal.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Building an Immutable Bare-Metal Kubernetes Cluster with Talos Linux and Cilium eBPF in 2026: The Definitive Production Architecture Blueprint — Zero-Kube-Proxy, BGP Mesh Routing, Native WireGuard Encryption, and Hubble Observability</h4><span class="related-meta">Nov 11, 2026</span></a><a href="high-performance-linux-async-io-in-2026.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>High-Performance Linux Async I/O in 2026: io_uring vs epoll vs DPDK — Zero-Copy Sockets, Kernel Bypass, 10 Million Requests/sec Architecture, and Production Rust Systems</h4><span class="related-meta">Nov 15, 2026</span></a><a href="architecting-high-throughput.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Architecting High-Throughput Distributed Storage in 2026: Ceph vs TrueNAS ZFS on Bare Metal — NVMe-over-Fabrics, Erasure Coding Math, RoCEv2 Network Fabrics, and Production Disaster Recovery</h4><span class="related-meta">Nov 15, 2026</span></a></div></section>
             </article>
             
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-card">
+                <div class="toc-title">On this page</div>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#engineering-remediation">Engineering Remediation:</a></li><li class="toc-level-2"><a href="#engineering-remediation-2">Engineering Remediation:</a></li></ul>
+            </div>
+        </aside>
         </div>
     </main>
 

@@ -366,7 +366,7 @@ cpus_allowed=12-15</code></pre></div>
 <p><strong>Environment:</strong> 64-node disaggregated NVMe-oF RoCEv2 cluster connected via a 2-tier 400GbE Spine-Leaf Ethernet fabric (PFC enabled on CoS 3).</p>
 <p><strong>Symptom:</strong> Storage throughput dropped from 82M IOPS to zero within 1.2 seconds across all nodes. Client servers began reporting kernel I/O timeouts (<code>nvme_tcp: aborting cmd</code>) followed by widespread application crash loops.</p>
 <p><strong>Root Cause Analysis:</strong> A marginal fiber transceiver on a leaf switch began dropping packets at a 3% bit-error-rate (BER). The receiving NIC encountered packet loss, exhausting its receive buffer and emitting continuous 802.1Qbb PFC Pause frames upstream to the leaf switch. Because the leaf switch buffer thresholds for CoS 3 were set too aggressively (headroom buffer too small), the leaf switch immediately transmitted PFC Pause frames upstream to both spine switches. The spine switches, in turn, paused all incoming traffic on CoS 3 originating from every other leaf switch in the datacenter. Within 800 milliseconds, a cyclic PFC pause loop developed, freezing the entire storage fabric.</p>
-<p><strong>Engineering Remediation:</strong></p>
+<h2 id="engineering-remediation">Engineering Remediation:</h2>
 <ol>
 <li><strong>PFC Watchdog Timer Enforcement:</strong> Configured switch ASICs with strict PFC Deadlock Detection and Recovery timers (<code>pfc-watchdog timer 200ms recovery-time 500ms</code>). If a link remains in a continuous paused state exceeding 200ms, the switch forcibly drops paused packets and restores queue transmission.</li>
 </ol>
@@ -378,7 +378,7 @@ cpus_allowed=12-15</code></pre></div>
 <p><strong>Environment:</strong> Dual-socket AMD EPYC 9654 storage target running SPDK 24.x with 24x PCIe Gen5 NVMe drives connected through an external PCIe switch backplane.</p>
 <p><strong>Symptom:</strong> During sustained multi-hour 90M IOPS stress tests, SPDK target processes abruptly crashed with segmentation faults in <code>spdk_nvme_qpair_process_completions()</code>, resulting in instant target failover.</p>
 <p><strong>Root Cause Analysis:</strong> Kernel <code>dmesg</code> analysis revealed PCIe Advanced Error Reporting (AER) fatal events: <code>pcieport 0000:40:01.1: AER: Uncorrected (Fatal) error received: Completion Timeout (CplTimeout)</code>. Under extreme concurrent queue depths (iodepth=1024), transient PCIe link power-state transitions (ASPM L1) and PCIe switch backplane buffer congestion caused individual PCIe completion packets to take longer than the default 10-millisecond hardware completion timeout window. The PCIe root complex marked the device as dead and dropped it from the bus, causing SPDK to dereference unmapped MMIO memory.</p>
-<p><strong>Engineering Remediation:</strong></p>
+<h2 id="engineering-remediation-2">Engineering Remediation:</h2>
 <ol>
 <li><strong>Disable ASPM (Active State Power Management):</strong> Added <code>pcie_aspm=off</code> to the Linux kernel boot parameters to prevent PCIe lanes and switches from entering low-power sleep states during transient queue drainage.</li>
 </ol>
@@ -533,6 +533,12 @@ nvme connect   -t tcp   -a 192.168.100.10   -s 4420   -n &quot;nqn.2026-11.com.t
                 <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="architecting-high-throughput.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Architecting High-Throughput Distributed Storage in 2026: Ceph vs TrueNAS ZFS on Bare Metal — NVMe-over-Fabrics, Erasure Coding Math, RoCEv2 Network Fabrics, and Production Disaster Recovery</h4><span class="related-meta">Nov 15, 2026</span></a><a href="high-performance-linux-async-io-in-2026.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>High-Performance Linux Async I/O in 2026: io_uring vs epoll vs DPDK — Zero-Copy Sockets, Kernel Bypass, 10 Million Requests/sec Architecture, and Production Rust Systems</h4><span class="related-meta">Nov 15, 2026</span></a><a href="architecting-cxl-30-cxl-31-memory.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Architecting CXL 3.0 / CXL 3.1 Memory Pooling and Disaggregated NUMA Architectures in 2026: Direct-Attached CXL Type-3 Devices, Switch Fabrics, Kernel Tiered Memory (AutoNUMA/DAMON), and Heterogeneous AI Training Topologies</h4><span class="related-meta">Nov 21, 2026</span></a></div></section>
             </article>
             
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-card">
+                <div class="toc-title">On this page</div>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#engineering-remediation">Engineering Remediation:</a></li><li class="toc-level-2"><a href="#engineering-remediation-2">Engineering Remediation:</a></li></ul>
+            </div>
+        </aside>
         </div>
     </main>
 

@@ -73,6 +73,7 @@ def md_to_html_and_toc(md_text, article_title):
             return
         joined = " ".join(paragraph)
         img_only = re.match(r"^!\[([^\]]*)\]\(([^)\s]+)\)$", joined)
+        bold_heading = re.match(r"^\*\*([^*]{4,95})\*\*$", joined)
         if img_only:
             alt = html.escape(img_only.group(1))
             src = img_only.group(2)
@@ -80,6 +81,11 @@ def md_to_html_and_toc(md_text, article_title):
                 src = "../" + src
             cap = f"<figcaption>{alt}</figcaption>" if alt and alt != html.escape(article_title) else ""
             out.append(f'<figure><img src="{html.escape(src)}" alt="{alt}" loading="lazy" width="1200" height="675">{cap}</figure>')
+        elif bold_heading and not joined.endswith((".", "!", "?", ":")):
+            h_text = bold_heading.group(1).strip()
+            hid = unique_id(h_text)
+            toc.append((2, hid, h_text))
+            out.append(f'<h2 id="{hid}">{render_inline_md(h_text)}</h2>')
         else:
             out.append(f"<p>{render_inline_md(joined)}</p>")
         paragraph = []
@@ -370,7 +376,7 @@ def render_page(item, idx, all_items, channel_dir, back_href, back_label):
     </header>
 
     <main id="main-content">
-        <div class="article-layout">
+        <div class="article-layout{' article-layout--no-toc' if not toc_html else ''}">
             <article class="article-main">
                 <a href="../{back_href}" class="back-link">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>

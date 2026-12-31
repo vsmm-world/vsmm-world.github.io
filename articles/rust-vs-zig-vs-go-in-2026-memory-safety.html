@@ -104,7 +104,7 @@
 <li>Core Philosophy &amp; Memory Management Mechanics</li>
 </ol>
 <p>Choosing between Rust, Zig, and Go in 2026 begins with understanding how each language conceptualizes memory ownership and execution overhead. The fundamental trade-off is zero-cost abstractions versus operational simplicity versus developer velocity.</p>
-<p><strong>The Three Memory Parity Models:</strong></p>
+<h2 id="the-three-memory-parity-models">The Three Memory Parity Models:</h2>
 <ul>
 <li><strong>Rust (Affine Type System &amp; Lifetimes):</strong> Total deterministic memory safety without a garbage collector. Memory deallocations are computed entirely at compile time via strict ownership, borrow checking, and RAII (Resource Acquisition Is Initialization).</li>
 </ul>
@@ -302,7 +302,7 @@ func (wp *WorkerPool) Dispatch(ctx context.Context, data []byte) {
         <aside class="toc-sidebar" aria-label="Table of contents">
             <div class="toc-card">
                 <div class="toc-title">On this page</div>
-                <ul class="toc-list"><li class="toc-level-3"><a href="#rust-compile-time-memory-guarantees">Rust: Compile-Time Memory Guarantees</a></li><li class="toc-level-3"><a href="#zig-radical-transparency-and-allocator-injection">Zig: Radical Transparency and Allocator Injection</a></li><li class="toc-level-3"><a href="#go-escape-analysis-and-scalable-concurrency">Go: Escape Analysis and Scalable Concurrency</a></li><li class="toc-level-3"><a href="#benchmark-methodology">Benchmark Methodology:</a></li><li class="toc-level-3"><a href="#choose-rust-when">Choose Rust When:</a></li><li class="toc-level-3"><a href="#choose-zig-when">Choose Zig When:</a></li><li class="toc-level-3"><a href="#choose-go-when">Choose Go When:</a></li></ul>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#the-three-memory-parity-models">The Three Memory Parity Models:</a></li><li class="toc-level-3"><a href="#rust-compile-time-memory-guarantees">Rust: Compile-Time Memory Guarantees</a></li><li class="toc-level-3"><a href="#zig-radical-transparency-and-allocator-injection">Zig: Radical Transparency and Allocator Injection</a></li><li class="toc-level-3"><a href="#go-escape-analysis-and-scalable-concurrency">Go: Escape Analysis and Scalable Concurrency</a></li><li class="toc-level-3"><a href="#benchmark-methodology">Benchmark Methodology:</a></li><li class="toc-level-3"><a href="#choose-rust-when">Choose Rust When:</a></li><li class="toc-level-3"><a href="#choose-zig-when">Choose Zig When:</a></li><li class="toc-level-3"><a href="#choose-go-when">Choose Go When:</a></li></ul>
             </div>
         </aside>
         </div>

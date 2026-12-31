@@ -414,7 +414,7 @@ ${MLC_BIN} --loaded_latency -d0 -e -b1000m -R -W6</code></pre></div>
 <p><strong>Environment:</strong> Dual-socket AMD EPYC 9654 cluster with 8x CXL Type-3 512GB PCIe Gen5 memory expanders mounted via high-density riser cards.</p>
 <p><strong>Symptom:</strong> Under high-concurrency memory benchmarks (stream triad / memcached saturation), worker nodes crashed with fatal kernel panics: <code>mce: [Hardware Error]: CPU 14: Machine Check Exception: Processor Context Corrupt</code>.</p>
 <p><strong>Root Cause Analysis:</strong> High-frequency oscilloscopes and PCIe bus analyzers revealed that PCIe Gen5 signal eye-diagrams degraded significantly across the third-party flexible riser cables connecting the CXL add-in cards to the motherboard. At 32 GT/s NRZ signaling, marginal insertion loss (-36 dB at 16 GHz Nyquist frequency) caused intermittent multi-bit burst errors that overwhelmed the 68-byte Flit CRC detection. Rather than re-requesting the flit, the CXL controller asserted the <em>CXL Poison Bit</em> on corrupted cache lines returned to the host CPU. When the CPU execution core executed an instruction dereferencing the poisoned cache line, the processor triggered an uncorrectable Machine Check Exception, immediately halting the kernel.</p>
-<p><strong>Engineering Remediation:</strong></p>
+<h2 id="engineering-remediation">Engineering Remediation:</h2>
 <ol>
 <li><strong>PCIe Retimer Integration:</strong> Replaced passive flexible riser assemblies with active PCIe Gen5 retimer cards (Astera Labs PT5161L) that regenerate and re-time differential signals, recovering 12 dB of signal margin and restoring pristine eye diagrams.</li>
 </ol>
@@ -426,7 +426,7 @@ ${MLC_BIN} --loaded_latency -d0 -e -b1000m -R -W6</code></pre></div>
 <p><strong>Environment:</strong> 32-node inference cluster serving 70B parameter models with local DDR5 (Tier 0) and CXL Type-3 DRAM (Tier 1).</p>
 <p><strong>Symptom:</strong> 99.9th percentile inference request latency spiked from 45ms to 185ms during peak traffic shifts. CPU utilization on storage target nodes showed <code>kswapd0</code> and <code>kcompactd0</code> consuming 60% of total host CPU cycles.</p>
 <p><strong>Root Cause Analysis:</strong> The default Linux kernel AutoNUMA balancing algorithm was configured with identical migration thresholds for both sockets and memory tiers. When inference token batches arrived in bursts, worker threads repeatedly accessed cold KV-cache pages on CXL NUMA Node 2. The kernel immediately promoted these pages to Local DRAM (Tier 0). However, because Tier 0 DRAM was already 92% full, the arrival of newly promoted pages forced <code>kswapd</code> to aggressively demote adjacent pages back to CXL memory to maintain free memory watermarks. This created a catastrophic <em>ping-pong memory migration thrashing loop</em>, consuming over 80 GB/s of PCIe bandwidth purely moving memory pages back and forth.</p>
-<p><strong>Engineering Remediation:</strong></p>
+<h2 id="engineering-remediation-2">Engineering Remediation:</h2>
 <ol>
 <li><strong>Implement AutoNUMA Promotion Hysteresis:</strong> Set <code>kernel.numa_balancing_scan_delay_ms = 1500</code> and applied custom eBPF filters to prevent single-touch KV-cache pages from triggering immediate page promotions.</li>
 </ol>
@@ -497,6 +497,12 @@ ${MLC_BIN} --loaded_latency -d0 -e -b1000m -R -W6</code></pre></div>
                 <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="building-production-high-throughput.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Building a Production High-Throughput NVMe-over-Fabrics (NVMe-oF) Storage Architecture in 2026: SPDK Userspace Polled-Mode Drivers vs Linux Kernel Target, RoCEv2 vs TCP Latency Benchmarks, Asymmetric Namespace Access (ANA), and 100M IOPS Bare-Metal Topologies</h4><span class="related-meta">Nov 21, 2026</span></a><a href="architecting-multi-tenant-bare-metal.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Architecting Multi-Tenant Bare-Metal GPU Clusters in 2026: Dynamic MIG Slicing, Kubernetes Device Plugins, vLLM Prefill-Decode Disaggregation, and InfiniBand/RoCE Network QoS</h4><span class="related-meta">Nov 21, 2026</span></a><a href="engineering-100m-scale-vector-search-on.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Engineering 100M-Scale Vector Search on Bare Metal in 2026: DiskANN vs Milvus vs Qdrant, SIMD AVX-512 Quantization (Scalar vs Product Quantization), Direct I/O Asynchronous SSD Graph Traversal, and Sub-10ms Recall Topologies</h4><span class="related-meta">Nov 22, 2026</span></a></div></section>
             </article>
             
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-card">
+                <div class="toc-title">On this page</div>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#engineering-remediation">Engineering Remediation:</a></li><li class="toc-level-2"><a href="#engineering-remediation-2">Engineering Remediation:</a></li></ul>
+            </div>
+        </aside>
         </div>
     </main>
 

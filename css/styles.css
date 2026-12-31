@@ -227,6 +227,8 @@ button {
     font-size: 1.02rem;
     letter-spacing: -0.02em;
     color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .brand-mark {
@@ -691,7 +693,7 @@ button {
 
 .writing-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.5rem;
 }
 
@@ -702,6 +704,7 @@ button {
 }
 
 .article-card {
+    min-width: 0;
     background: var(--bg-elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -745,6 +748,7 @@ button {
     letter-spacing: -0.015em;
     color: var(--text-primary);
     margin-bottom: 0.55rem;
+    overflow-wrap: anywhere;
 }
 
 .article-card-title a:hover {
@@ -755,6 +759,7 @@ button {
     font-size: 0.91rem;
     color: var(--text-secondary);
     line-height: 1.6;
+    overflow-wrap: anywhere;
 }
 
 .article-card-footer {
@@ -1197,6 +1202,10 @@ textarea.form-control {
     align-items: start;
 }
 
+.article-layout--no-toc {
+    grid-template-columns: minmax(0, 760px);
+}
+
 .article-main {
     min-width: 0;
 }
@@ -1372,6 +1381,7 @@ textarea.form-control {
 
 .article-card-thumb {
     width: 100%;
+    height: auto;
     aspect-ratio: 16 / 9;
     object-fit: cover;
     border-radius: var(--radius-sm);
@@ -1483,7 +1493,6 @@ textarea.form-control {
 @media (max-width: 960px) {
     .hero-grid,
     .about-grid,
-    .github-panels,
     .contact-grid {
         grid-template-columns: 1fr;
     }
@@ -1493,11 +1502,7 @@ textarea.form-control {
     }
 
     .writing-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 

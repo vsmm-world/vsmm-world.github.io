@@ -75,7 +75,7 @@
     </header>
 
     <main id="main-content">
-        <div class="article-layout">
+        <div class="article-layout article-layout--no-toc">
             <article class="article-main">
                 <a href="../writing.html" class="back-link">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
@@ -100,7 +100,7 @@
 <p>If you run multi-turn agentic workloads, RAG pipelines, or repository-scale coding assistants in production, your GPUs are not compute-bound. They are drowning in redundant key-value (KV) tensor recomputation. Even on an 8x H200 HGX node with 1.12 TB of HBM3e, local prefix caching hits a hard capacity wall the moment your active working set of system prompts, tool schemas, and document chunks crosses 800 GB. At that boundary, every cache miss forces a full prefill pass over 32K–128K tokens, spiking Time-To-First-Token (TTFT) from 180 ms to 4.2 seconds and starving co-located decode batches.</p>
 <p>The architectural fix in 2026 is <strong>disaggregated KV-cache offloading</strong>: decoupling KV-cache retention from local GPU HBM3e by turning cluster-wide host DRAM, CXL 3.0 memory pools, and NVMe-oF namespaces into a single, RDMA-addressable KV fabric. Frameworks like <strong>LMCache</strong>, <strong>Mooncake (Mooncake Transfer Engine)</strong>, and NVIDIA <strong>NIXL</strong> bypass the Linux TCP/IP stack entirely, streaming pre-computed KV blocks directly between remote host memory and target GPU HBM over 400GbE RoCEv2 or NDR InfiniBand.</p>
 <p>This paper breaks down the exact tensor memory math, PCIe Gen5 and NIC bandwidth limits, production <code>vLLM</code> + <code>LMCache</code> configurations, Linux kernel/IOMMU pitfalls that silently halve RDMA throughput, and measured P99 latency benchmarks across 8K, 32K, and 128K context windows.</p>
-<p><strong>Engineering Takeaway:</strong></p>
+<h2 id="engineering-takeaway">Engineering Takeaway:</h2>
 <p>Recomputing 64K tokens of Llama-3.1-70B on 4x H100s consumes ~1.9 seconds of exclusive Tensor Core time. Fetching that exact 64K KV cache (20.97 GB in FP16, or 10.48 GB in FP8) over a properly tuned dual-400GbE GPUDirect RDMA link takes ~115 ms — a <strong>16.5x TTFT speedup</strong> with zero GPU SM occupancy consumed by prefill.</p>
 <p>##</p>
 <ol>

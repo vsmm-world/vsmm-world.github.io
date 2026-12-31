@@ -75,7 +75,7 @@
     </header>
 
     <main id="main-content">
-        <div class="article-layout">
+        <div class="article-layout article-layout--no-toc">
             <article class="article-main">
                 <a href="../writing.html" class="back-link">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
@@ -100,7 +100,7 @@
 <p>Autoregressive LLM decoding is one of the worst uses of a $40,000 H200 GPU ever devised. Generating a single token at batch size 1 requires reading 70B+ parameters (35–70 GB) from HBM3e just to perform 140 GFLOPs of math — an arithmetic intensity of roughly <strong>2 FLOPs/byte</strong> on a chip designed for <strong>415 FLOPs/byte</strong> (FP8). Your Tensor Cores sit 99% idle while the HBM memory bus runs red-hot.</p>
 <p><strong>Speculative decoding</strong> attacks that hardware imbalance directly. Instead of reading 70 GB of weights for one token at a time, a tiny, ultra-fast draft mechanism proposes γ candidate tokens (or a branching tree of candidates), and the target 70B/405B model verifies all γ+1 positions in a <strong>single parallel forward pass</strong> for almost the exact same HBM read cost.</p>
 <p>Yet deploying speculative decoding in production is notorious for backfiring under real concurrency. Turn it on blindly above batch size 32 and Time-Per-Output-Token (TPOT) gets <em>worse</em>, not better. This paper derives the exact acceptance-rate math, compares <strong>Draft-Model</strong>, <strong>EAGLE-3</strong>, <strong>Medusa</strong>, and <strong>N-gram Prompt Lookup</strong>, gives production vLLM/SGLang configurations, and maps the exact batch-size crossover cliff.</p>
-<p><strong>Engineering Takeaway:</strong></p>
+<h2 id="engineering-takeaway">Engineering Takeaway:</h2>
 <p>On Llama-3.1-70B FP8 (4x H100), <strong>EAGLE-3</strong> achieves an average acceptance length of 3.4–4.1 tokens/step on coding and reasoning workloads, cutting interactive TPOT from <strong>14.8 ms/token to 4.9 ms/token (3.0x faster)</strong> at batch size 1–8. Above batch size 32, however, Tensor Core compute saturates and you must dynamically disable speculation.</p>
 <p>##</p>
 <ol>

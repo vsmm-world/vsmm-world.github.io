@@ -120,7 +120,7 @@
 <ol>
 <li><strong>Speculation Barriers &amp; Retpolines:</strong> To protect against branch target injection attacks, indirect function calls within the kernel network stack are wrapped in retpolines or protected by hardware Indirect Branch Restricted Speculation (IBRS), stalling the CPU's branch predictor units.</li>
 </ol>
-<p><strong>The Microarchitectural Cycle Tax:</strong></p>
+<h2 id="the-microarchitectural-cycle-tax">The Microarchitectural Cycle Tax:</h2>
 <p>Prior to speculative execution hardware mitigations, a raw x86_64 system call round-trip cost approximately <strong>50 to 75 CPU clock cycles</strong>. On modern enterprise servers with KPTI, retpolines, and IBRS enabled, that cost has escalated to <strong>150 to 300 CPU clock cycles</strong> per individual invocation. If your network architecture relies on calling a system call to discover readiness (e.g., <code>epoll_wait</code>) followed immediately by syscalls to read and write data (e.g., <code>recv</code> and <code>send</code>), your application is burning hundreds of thousands of CPU cycles per second purely on privilege context transitions and TLB invalidations, long before executing a single line of business logic.</p>
 <p>Beyond raw CPU cycles, the second invisible killer of high-throughput networking is <strong>CPU cache pollution</strong>. Modern server processors depend on massive L1 (32KB–64KB per core), L2 (1MB per core), and shared L3 caches (up to 256MB–512MB per socket) to bridge the latency chasm between CPU execution registers (sub-nanosecond) and physical DDR5 DRAM (~70–100 nanoseconds).</p>
 <p>Every time an application transitions into the kernel to service an I/O operation, the kernel's execution routines, buffer allocation primitives (<code>sk_buff</code>), and driver interrupt handlers overwrite the CPU core's L1 instruction and data caches. When execution returns to user space, the application's hot working set has been evicted to slower L2 or L3 memory, incurring severe cache miss penalties. At 1,000,000 requests per second, cache bouncing and context switching consume up to 45% of total server CPU capacity.</p>
@@ -249,7 +249,7 @@
 <p><code>io_uring_enter(ring_fd, to_submit, min_complete, flags, sig);</code></p>
 <p>While batching 64 or 128 SQEs into a single <code>io_uring_enter()</code> call amortizes syscall cost dramatically compared to epoll, it still incurs a context switch.</p>
 <p>To eradicate system calls completely, io_uring provides <strong>SQPOLL (Submission Queue Polling)</strong> mode. When initialized with <code>IORING_SETUP_SQPOLL</code>, the Linux kernel spawns an internal dedicated kernel thread (named <code>io_uring-sq</code>). This kernel thread continuously polls the Submission Queue ring buffer in a tight loop.</p>
-<p><strong>The Zero-Syscall Reality:</strong></p>
+<h2 id="the-zero-syscall-reality">The Zero-Syscall Reality:</h2>
 <p>Under SQPOLL mode, the application writes SQEs into the shared memory ring buffer and updates the <code>tail</code> pointer with an atomic release barrier. The <code>io_uring-sq</code> kernel thread detects the pointer update in memory and immediately dispatches the hardware I/O operations to the storage controller or network card. When the operations complete, the kernel thread posts CQEs to the completion ring. <strong>The entire lifecycle of submitting, executing, and reaping millions of network and storage operations executes with literally ZERO system calls and ZERO context switches.</strong></p>
 <p>### D. Provided Buffers &amp; Buffer Rings (&lt;code&gt;IORING_SETUP_BUF_RING&lt;/code&gt;)</p>
 <p>In high-concurrency network servers managing 100,000+ open TCP connections, memory allocation poses a severe dilemma under traditional POSIX read models. If an application pre-allocates a 64KB read buffer for each of its 100,000 connections, it burns over 6.4 GB of system RAM purely on idle socket buffers waiting for data to arrive. Conversely, allocating buffers dynamically only after <code>epoll_wait</code> flags readiness triggers catastrophic memory allocator contention (e.g., inside <code>jemalloc</code> or glibc <code>malloc</code>).</p>
@@ -607,7 +607,7 @@ vm.max_map_count = 1048576
         <aside class="toc-sidebar" aria-label="Table of contents">
             <div class="toc-card">
                 <div class="toc-title">On this page</div>
-                <ul class="toc-list"><li class="toc-level-3"><a href="#stick-with-epoll-if">Stick with epoll If:</a></li><li class="toc-level-3"><a href="#deploy-iouring-if">Deploy io_uring If:</a></li><li class="toc-level-3"><a href="#reserve-dpdk-xdp-if">Reserve DPDK / XDP If:</a></li></ul>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#the-microarchitectural-cycle-tax">The Microarchitectural Cycle Tax:</a></li><li class="toc-level-2"><a href="#the-zero-syscall-reality">The Zero-Syscall Reality:</a></li><li class="toc-level-3"><a href="#stick-with-epoll-if">Stick with epoll If:</a></li><li class="toc-level-3"><a href="#deploy-iouring-if">Deploy io_uring If:</a></li><li class="toc-level-3"><a href="#reserve-dpdk-xdp-if">Reserve DPDK / XDP If:</a></li></ul>
             </div>
         </aside>
         </div>

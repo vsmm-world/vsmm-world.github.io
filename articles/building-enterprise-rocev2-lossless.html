@@ -118,7 +118,7 @@
 <ol>
 <li><strong>Interrupt &amp; Reverse Copy at Destination:</strong> When packets arrive at Node B, the receiving NIC fires hardware interrupts (IRQs) to host CPU cores. The kernel reassembles TCP streams, signals socket readiness, and executes another copy from kernel space into the receiving application's user buffer before finally dispatching a PCIe DMA write back into Node B's GPU VRAM.</li>
 </ol>
-<p><strong>The Microsecond Latency Penalty:</strong></p>
+<h2 id="the-microsecond-latency-penalty">The Microsecond Latency Penalty:</h2>
 <p>This multi-stage relay burns immense host CPU bandwidth, pollutes L1/L2 processor caches, and incurs an unavoidable round-trip network latency of <strong>25 to 60 microseconds</strong> per transaction. During an All-Reduce operation synchronizing a 14-billion-parameter gradient tensor across 32 nodes, accumulating tens of thousands of microsecond delays stalls the GPU streaming multiprocessors (SMs), degrading total training efficiency by 40% to 65%.</p>
 <p>### The Incast Problem and Buffer Exhaustion</p>
 <p>Distributed AI traffic does not behave like asynchronous web traffic. In standard microservices, thousands of independent clients request modest payloads at unpredictable intervals. In contrast, distributed AI collective communications exhibit extreme <strong>synchronized burstiness (traffic incast)</strong>.</p>
@@ -400,7 +400,7 @@ ethtool -S ens1f0np0 | grep -E &quot;rx_prio3_pause|tx_prio3_pause|np_cnp_sent|r
 <p>### The Elephant Flow Collision Problem</p>
 <p>Distributed AI training does not generate millions of small, ephemeral flows ("mice flows"). It generates a handful of massive, continuous, line-rate streams ("elephant flows").</p>
 <p>When an 8-GPU node begins an All-Reduce phase, it initiates exactly 8 or 16 massive flows. If a spine-leaf network has 8 parallel uplinks, statistical hashing guarantees that two or more elephant flows will inevitably hash to the exact same physical link—a phenomenon known as <strong>ECMP Hash Collision or Routing Polarization</strong>.</p>
-<p><strong>The Effective Bandwidth Penalty:</strong></p>
+<h2 id="the-effective-bandwidth-penalty">The Effective Bandwidth Penalty:</h2>
 <p>When two 100GbE elephant flows collide on a single 100GbE uplink, that uplink is immediately oversubscribed at 200%, triggering buffer congestion, ECN marking, and PFC pause frames. Meanwhile, neighboring parallel uplinks remain 100% idle. As a result, an enterprise cluster with 800 Gbps of aggregate fabric capacity frequently achieves less than 350 Gbps of effective throughput purely due to ECMP hash collisions.</p>
 <p>### Dynamic Packet Spraying (DLB) and Hardware Packet Reordering</p>
 <p>Modern 2026 enterprise AI fabrics resolve this through <strong>Dynamic Load Balancing (DLB)</strong> and <strong>Packet Spraying</strong> (supported natively in NVIDIA Spectrum-X and Broadcom Tomahawk 5 silicon):</p>
@@ -541,7 +541,7 @@ srun --export=ALL bash -c &quot;
         <aside class="toc-sidebar" aria-label="Table of contents">
             <div class="toc-card">
                 <div class="toc-title">On this page</div>
-                <ul class="toc-list"><li class="toc-level-3"><a href="#the-golden-rule-of-fabric-mtu-provisioning">The Golden Rule of Fabric MTU Provisioning:</a></li><li class="toc-level-3"><a href="#core-operational-directives">Core Operational Directives:</a></li></ul>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#the-microsecond-latency-penalty">The Microsecond Latency Penalty:</a></li><li class="toc-level-2"><a href="#the-effective-bandwidth-penalty">The Effective Bandwidth Penalty:</a></li><li class="toc-level-3"><a href="#the-golden-rule-of-fabric-mtu-provisioning">The Golden Rule of Fabric MTU Provisioning:</a></li><li class="toc-level-3"><a href="#core-operational-directives">Core Operational Directives:</a></li></ul>
             </div>
         </aside>
         </div>

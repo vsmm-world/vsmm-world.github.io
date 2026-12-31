@@ -104,7 +104,7 @@
 <li>Architectural Topology: Compute, Networking &amp; Quorum</li>
 </ol>
 <p>The foundation of a reliable Proxmox VE cluster is the strict isolation of network traffic domains. A catastrophic failure mode in multi-node clusters is <em>split-brain syndrome</em>, where network congestion on a shared physical interface causes Corosync cluster heartbeats to drop, triggering accidental node fencing and erratic VM reboots.</p>
-<p><strong>The Golden Rule of Corosync Latency:</strong></p>
+<h2 id="the-golden-rule-of-corosync-latency">The Golden Rule of Corosync Latency:</h2>
 <p>Corosync requires round-trip latency strictly under <strong>2 to 5 milliseconds</strong> with near-zero jitter. Never route Corosync traffic over interfaces carrying heavy Ceph replication, backup sync, or public VM traffic. Always establish dual physical Corosync links across independent network switches.</p>
 <h3 id="vlan-subnet-segmentation-blueprint">VLAN &amp; Subnet Segmentation Blueprint</h3>
 <p>In a production Proxmox installation, physical NICs should be bonded via LACP (802.3ad) or active-backup modes and carved into distinct 802.1Q tagged VLANs:</p>
@@ -155,7 +155,7 @@ zpool create -f -o ashift=12 -O compression=zstd -O atime=off rpool-data \
   mirror /dev/disk/by-id/nvme-WDS_SN850X_1 /dev/disk/by-id/nvme-WDS_SN850X_2</code></pre></div>
 <h3 id="option-b-ceph-reef-quincy-hci-true-zero-downtime-live-migration">Option B: Ceph Reef / Quincy HCI (True Zero-Downtime Live Migration)</h3>
 <p>When High Availability (HA) without storage replication lag is required, Ceph hyper-converged storage transforms local SSDs across 3+ Proxmox nodes into a unified, redundant distributed block store (RBD). If a physical node experiences sudden motherboard or power failure, surviving nodes immediately boot the affected VMs without data loss or disk copying.</p>
-<p><strong>Ceph Hardware Prerequisites for Production:</strong></p>
+<h2 id="ceph-hardware-prerequisites-for-production">Ceph Hardware Prerequisites for Production:</h2>
 <ul>
 <li><strong>Dedicated 10 GbE / 25 GbE Mesh or Switched Fabric:</strong> Ceph requires substantial network throughput for BlueStore write replication. Running Ceph over 1 GbE interfaces will trigger OSD flapping and system freezes.</li>
 </ul>
@@ -266,7 +266,7 @@ pvesm add pbs pbs-remote-backup \
         <aside class="toc-sidebar" aria-label="Table of contents">
             <div class="toc-card">
                 <div class="toc-title">On this page</div>
-                <ul class="toc-list"><li class="toc-level-3"><a href="#vlan-subnet-segmentation-blueprint">VLAN &amp; Subnet Segmentation Blueprint</a></li><li class="toc-level-3"><a href="#quorum-management-2-node-clusters-qdevice-arbitration">Quorum Management: 2-Node Clusters &amp; QDevice Arbitration</a></li><li class="toc-level-3"><a href="#option-a-local-zfs-storage-pools-maximum-iops">Option A: Local ZFS Storage Pools (Maximum IOPS)</a></li><li class="toc-level-3"><a href="#option-b-ceph-reef-quincy-hci-true-zero-downtime-live-migration">Option B: Ceph Reef / Quincy HCI (True Zero-Downtime Live Migration)</a></li></ul>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#the-golden-rule-of-corosync-latency">The Golden Rule of Corosync Latency:</a></li><li class="toc-level-3"><a href="#vlan-subnet-segmentation-blueprint">VLAN &amp; Subnet Segmentation Blueprint</a></li><li class="toc-level-3"><a href="#quorum-management-2-node-clusters-qdevice-arbitration">Quorum Management: 2-Node Clusters &amp; QDevice Arbitration</a></li><li class="toc-level-3"><a href="#option-a-local-zfs-storage-pools-maximum-iops">Option A: Local ZFS Storage Pools (Maximum IOPS)</a></li><li class="toc-level-3"><a href="#option-b-ceph-reef-quincy-hci-true-zero-downtime-live-migration">Option B: Ceph Reef / Quincy HCI (True Zero-Downtime Live Migration)</a></li><li class="toc-level-2"><a href="#ceph-hardware-prerequisites-for-production">Ceph Hardware Prerequisites for Production:</a></li></ul>
             </div>
         </aside>
         </div>

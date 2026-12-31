@@ -496,7 +496,7 @@ talosctl dmesg --nodes 10.10.10.21 -f</code></pre></div>
 <h3 id="case-study-c-the-bgp-flap-route-dampening-freeze">Case Study C: The BGP Flap Route Dampening Freeze</h3>
 <p><strong>The Incident:</strong> Following a routine rolling Talos OS upgrade of 6 worker nodes, external ingress traffic to LoadBalancer VIPs failed completely for 15 minutes, despite all Kubernetes pods reporting healthy ready states.</p>
 <p><strong>Root Cause Analysis:</strong> During the sequential reboot of the 6 nodes, each node tore down and re-established its BGP peering sessions with the Arista ToR switches in rapid succession. The physical switches detected frequent BGP route announcements and withdrawals (route flapping) and triggered <strong>BGP Route Flap Dampening</strong>. The switches penalized the Service VIP routes and placed them in a suppressed penalty hold-down state for 15 minutes, refusing to route traffic to healthy nodes.</p>
-<p><strong>Structural Resolution:</strong></p>
+<h2 id="structural-resolution">Structural Resolution:</h2>
 <ol>
 <li>Disable BGP Route Flap Dampening on Top-of-Rack switches for internal datacenter ASNs where node restarts are expected operational events.</li>
 </ol>
@@ -575,7 +575,7 @@ spec:
 <li>Operational Incident Runbook &amp; Diagnostic Cheat Sheet</li>
 </ol>
 <h4>Common Bare-Metal Production Triage Commands:</h4>
-<p><strong>1. Check Kernel Health &amp; Hardware Status on Talos:</strong></p>
+<h2 id="1-check-kernel-health-hardware-status-on-talos">1. Check Kernel Health &amp; Hardware Status on Talos:</h2>
 <div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># View live kernel ring buffer logs across physical nodes:
 talosctl -n 10.10.10.21 dmesg -f
 
@@ -584,7 +584,7 @@ talosctl -n 10.10.10.21 stats containers
 
 # Check etcd cluster health and Raft membership:
 talosctl -n 10.10.10.11 etcd members</code></pre></div>
-<p><strong>2. Audit Cilium eBPF Kernel State &amp; Routing:</strong></p>
+<h2 id="2-audit-cilium-ebpf-kernel-state-routing">2. Audit Cilium eBPF Kernel State &amp; Routing:</h2>
 <div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Verify eBPF map sizing and table capacity utilization:
 cilium bpf map list
 
@@ -593,7 +593,7 @@ cilium bpf lb list
 
 # Inspect WireGuard node peer encryption keys and transfer stats:
 cilium-dbg bpf tunnel list</code></pre></div>
-<p><strong>3. Triage Dropped Packets and Network Security Violations:</strong></p>
+<h2 id="3-triage-dropped-packets-and-network-security-violations">3. Triage Dropped Packets and Network Security Violations:</h2>
 <div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Stream all dropped network packets across the cluster in real time:
 hubble observe --verdict DROPPED --follow
 
@@ -652,7 +652,7 @@ hubble observe --verdict DROPPED --drop-reason PolicyDenied</code></pre></div>
         <aside class="toc-sidebar" aria-label="Table of contents">
             <div class="toc-card">
                 <div class="toc-title">On this page</div>
-                <ul class="toc-list"><li class="toc-level-3"><a href="#how-cilium-and-ebpf-replace-netfilter">How Cilium and eBPF Replace Netfilter</a></li><li class="toc-level-3"><a href="#hardware-specification-baseline">Hardware Specification Baseline:</a></li><li class="toc-level-3"><a href="#network-fabric-bgp-architecture">Network Fabric &amp; BGP Architecture:</a></li><li class="toc-level-3"><a href="#automated-pki-certificate-lifecycle">Automated PKI &amp; Certificate Lifecycle</a></li><li class="toc-level-3"><a href="#step-1-generate-hardened-cluster-secrets-machine-configs">Step 1: Generate Hardened Cluster Secrets &amp; Machine Configs</a></li><li class="toc-level-3"><a href="#step-2-hardening-the-control-plane-machineconfig">Step 2: Hardening the Control Plane MachineConfig</a></li><li class="toc-level-3"><a href="#ciliums-kernel-native-wireguard-architecture">Cilium&#x27;s Kernel-Native WireGuard Architecture:</a></li><li class="toc-level-3"><a href="#benchmark-methodology">Benchmark Methodology:</a></li><li class="toc-level-3"><a href="#case-study-a-the-bpf-map-sizing-exhaustion-under-high-pod-churn">Case Study A: The BPF Map Sizing Exhaustion under High Pod Churn</a></li><li class="toc-level-3"><a href="#case-study-b-the-wireguard-mtu-fragmentation-black-hole">Case Study B: The WireGuard MTU Fragmentation Black Hole</a></li><li class="toc-level-3"><a href="#case-study-c-the-bgp-flap-route-dampening-freeze">Case Study C: The BGP Flap Route Dampening Freeze</a></li><li class="toc-level-3"><a href="#option-a-rook-ceph-hyper-converged-storage">Option A: Rook-Ceph Hyper-Converged Storage</a></li><li class="toc-level-3"><a href="#option-b-openebs-mayastor-spdk-nvme-of">Option B: OpenEBS Mayastor (SPDK &amp; NVMe-oF)</a></li></ul>
+                <ul class="toc-list"><li class="toc-level-3"><a href="#how-cilium-and-ebpf-replace-netfilter">How Cilium and eBPF Replace Netfilter</a></li><li class="toc-level-3"><a href="#hardware-specification-baseline">Hardware Specification Baseline:</a></li><li class="toc-level-3"><a href="#network-fabric-bgp-architecture">Network Fabric &amp; BGP Architecture:</a></li><li class="toc-level-3"><a href="#automated-pki-certificate-lifecycle">Automated PKI &amp; Certificate Lifecycle</a></li><li class="toc-level-3"><a href="#step-1-generate-hardened-cluster-secrets-machine-configs">Step 1: Generate Hardened Cluster Secrets &amp; Machine Configs</a></li><li class="toc-level-3"><a href="#step-2-hardening-the-control-plane-machineconfig">Step 2: Hardening the Control Plane MachineConfig</a></li><li class="toc-level-3"><a href="#ciliums-kernel-native-wireguard-architecture">Cilium&#x27;s Kernel-Native WireGuard Architecture:</a></li><li class="toc-level-3"><a href="#benchmark-methodology">Benchmark Methodology:</a></li><li class="toc-level-3"><a href="#case-study-a-the-bpf-map-sizing-exhaustion-under-high-pod-churn">Case Study A: The BPF Map Sizing Exhaustion under High Pod Churn</a></li><li class="toc-level-3"><a href="#case-study-b-the-wireguard-mtu-fragmentation-black-hole">Case Study B: The WireGuard MTU Fragmentation Black Hole</a></li><li class="toc-level-3"><a href="#case-study-c-the-bgp-flap-route-dampening-freeze">Case Study C: The BGP Flap Route Dampening Freeze</a></li><li class="toc-level-2"><a href="#structural-resolution">Structural Resolution:</a></li><li class="toc-level-3"><a href="#option-a-rook-ceph-hyper-converged-storage">Option A: Rook-Ceph Hyper-Converged Storage</a></li><li class="toc-level-3"><a href="#option-b-openebs-mayastor-spdk-nvme-of">Option B: OpenEBS Mayastor (SPDK &amp; NVMe-oF)</a></li><li class="toc-level-2"><a href="#1-check-kernel-health-hardware-status-on-talos">1. Check Kernel Health &amp; Hardware Status on Talos:</a></li><li class="toc-level-2"><a href="#2-audit-cilium-ebpf-kernel-state-routing">2. Audit Cilium eBPF Kernel State &amp; Routing:</a></li><li class="toc-level-2"><a href="#3-triage-dropped-packets-and-network-security-violations">3. Triage Dropped Packets and Network Security Violations:</a></li></ul>
             </div>
         </aside>
         </div>

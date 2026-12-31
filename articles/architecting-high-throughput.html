@@ -134,7 +134,7 @@
 <li>This recursive update cascades all the way up the Merkle tree to the root of the filesystem: the <strong>uberblock</strong>.</li>
 </ol>
 <p>The transaction is committed atomically only when a single 1KB uberblock is written to disk. If power fails at any millisecond prior to the uberblock commit, the filesystem simply rolls back to the previous immutable uberblock snapshot on reboot. <strong>ZFS never requires an fsck (filesystem check)</strong>, and silent bit-rot is physically impossible because every single block pointer contains an independent checksum verified on every read.</p>
-<p><strong>The Architectural Trade-Off:</strong></p>
+<h2 id="the-architectural-trade-off">The Architectural Trade-Off:</h2>
 <p>Ceph trades single-node latency and raw IOPS efficiency to gain infinite horizontal scale-out resilience and multi-datacenter fault tolerance. ZFS trades multi-node scale-out elasticity to gain extreme raw NVMe microsecond latency, in-memory caching power, and mathematically bulletproof local integrity.</p>
 <hr>
 <p>##</p>
@@ -166,7 +166,7 @@
 <ul>
 <li><strong>RAIDZ3:</strong> Triple parity blocks per stripe. Survives 3 concurrent drive failures per vdev. Deployed on ultra-dense 60-bay to 102-bay JBOD chassis utilizing 24TB+ spinning drives where resilver operations take multiple days.</li>
 </ul>
-<p><strong>The Golden Rule of ZFS IOPS:</strong></p>
+<h2 id="the-golden-rule-of-zfs-iops">The Golden Rule of ZFS IOPS:</h2>
 <p>In ZFS, regardless of whether a RAIDZ2 vdev contains 6 disks, 10 disks, or 12 disks, <strong>the entire vdev delivers the random write IOPS of only a single physical disk</strong>. All drives in a parity stripe must synchronize head movement and block commits. If you build a 24-disk zpool consisting of two 12-disk RAIDZ2 vdevs, your entire pool yields the random write performance of exactly <strong>two disks</strong> (~300–400 IOPS for enterprise HDDs). To scale random IOPS in ZFS, you must use <strong>striped mirrors (RAID 10 equivalent)</strong>, where every 2-disk mirror vdev contributes independent random IOPS.</p>
 <p>### The Rebuild Blast Radius: Network Resilver vs Local Disk Scrub</p>
 <p>The starkest difference in resilience math emerges when an enterprise drive fails. Suppose a 20TB enterprise drive dies in an array:</p>
@@ -402,7 +402,7 @@ fio --name=seq-read-1m   --ioengine=libaio   --direct=1   --rw=read   --bs=1m   
 <ol>
 <li><strong>Lockless Concurrency:</strong> Threads communicate via lock-free ring buffers (message passing). Each CPU core operates an independent execution thread that owns its own NVMe submission/completion queue pairs and RDMA queue pairs without mutex contention.</li>
 </ol>
-<p><strong>Empirical Performance Difference:</strong></p>
+<h2 id="empirical-performance-difference">Empirical Performance Difference:</h2>
 <p>In production benchmarks utilizing Mellanox ConnectX-6 Dx NICs and Kioxia CM7 Gen 5 NVMe drives, SPDK delivers <strong>sub-4 microsecond p99 latency</strong> and over <strong>4,200,000 IOPS per single CPU core</strong>—a massive 5.5x throughput multiplier over the kernel <code>nvmet</code> driver. However, because SPDK cores run at 100% CPU utilization polling queues, those dedicated cores are completely unavailable for general-purpose computing tasks.</p>
 <p>Below is a production Bash snippet configuring a standard Linux kernel NVMe-oF RDMA target using <code>nvmetcli</code>:</p>
 <div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code>#!/usr/bin/env bash
@@ -545,7 +545,7 @@ echo &quot;NVMe-oF RoCEv2 Target active on 10.100.10.50:4420&quot;</code></pre><
         <aside class="toc-sidebar" aria-label="Table of contents">
             <div class="toc-card">
                 <div class="toc-title">On this page</div>
-                <ul class="toc-list"><li class="toc-level-3"><a href="#choose-ceph-if">Choose Ceph If:</a></li><li class="toc-level-3"><a href="#choose-truenas-openzfs-if">Choose TrueNAS / OpenZFS If:</a></li></ul>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#the-architectural-trade-off">The Architectural Trade-Off:</a></li><li class="toc-level-2"><a href="#the-golden-rule-of-zfs-iops">The Golden Rule of ZFS IOPS:</a></li><li class="toc-level-2"><a href="#empirical-performance-difference">Empirical Performance Difference:</a></li><li class="toc-level-3"><a href="#choose-ceph-if">Choose Ceph If:</a></li><li class="toc-level-3"><a href="#choose-truenas-openzfs-if">Choose TrueNAS / OpenZFS If:</a></li></ul>
             </div>
         </aside>
         </div>

@@ -75,7 +75,7 @@
     </header>
 
     <main id="main-content">
-        <div class="article-layout">
+        <div class="article-layout article-layout--no-toc">
             <article class="article-main">
                 <a href="../writing.html" class="back-link">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
@@ -119,7 +119,7 @@
 <p>1.2 Why Asymmetrical Packet Loss Breaks Naive Heartbeats</p>
 <p>Textbook diagrams draw network partitions as clean vertical dashed lines severing Node A from Nodes B and C. Real datacenter networks rarely fail so cleanly. On bare-metal clusters connected via 100GbE Mellanox ConnectX-6/7 NICs over leaf-spine Top-of-Rack (ToR) switches, the most destructive failures are <strong>gray failures and asymmetric packet loss</strong>. Imagine a flaky optical transceiver or an overloaded switch egress queue on Leaf-2 that drops 40% of inbound packets to Node C, while Node C's outbound packets to Node A and Node B arrive intact.</p>
 <p>Under vanilla Raft (without <code>PreVote</code> and <code>CheckQuorum</code>), this asymmetry triggers a cluster-wide brownout. Node C misses two consecutive <code>AppendEntries</code> heartbeats from Leader A. Node C's election timer expires, so it increments its term from <em>T</em> to <em>T + 1</em> and broadcasts <code>RequestVote</code> RPCs. Because Node C's outbound path works, Leader A and Follower B receive the higher term <em>T + 1</em>. By Raft's fundamental term rule, Leader A immediately steps down to Follower upon seeing a higher term, even though Node C's log is stale and Node C cannot win the election! The cluster stalls for a full election timeout, elects A (or B) at term <em>T + 1</em>, and then Node C repeats the cycle thirty seconds later, perpetually bumping the term number and freezing client writes.</p>
-<p><strong>Production Mandate: PreVote + CheckQuorum Are Non-Negotiable</strong></p>
+<h2 id="production-mandate-prevote-checkquorum-are-non-negotiable">Production Mandate: PreVote + CheckQuorum Are Non-Negotiable</h2>
 <p>Never run a Raft engine in production without <code>PreVote</code> enabled (in etcd, <code>--pre-vote=true</code>, default since v3.5; in TiKV/CockroachDB, enabled by default). With PreVote, a partitioned follower sends a speculative <code>MsgPreVote</code> without incrementing its term. Peers reject the PreVote if they have heard from a valid leader within the minimum election timeout, neutralizing asymmetric disruption. Simultaneously, <code>CheckQuorum</code> forces a leader to step down if it fails to receive heartbeat acknowledgments from a majority within an election window, preventing stale deposed leaders from serving zombie leases.</p>
 <p>###</p>
 <p>1.3 Membership Changes &amp; The Joint Consensus Trap</p>

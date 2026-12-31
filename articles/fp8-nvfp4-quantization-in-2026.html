@@ -75,7 +75,7 @@
     </header>
 
     <main id="main-content">
-        <div class="article-layout">
+        <div class="article-layout article-layout--no-toc">
             <article class="article-main">
                 <a href="../writing.html" class="back-link">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
@@ -99,7 +99,7 @@
 <p>Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware-native FP8 (E4M3) and NVFP4 micro-scaled block GEMMs to double compute density and halve HBM traffic.</p>
 <p>Quantizing a 70B or 405B LLM is trivial if you only measure WikiText-2 perplexity. It is brutal in production when a single quantized <code>down_proj</code> layer silently turns JSON tool calls into broken syntax or causes an agentic reasoning loop to hallucinate on 64K-token prompts. Between Hopper's <strong>W8A8 FP8</strong>, DeepSeek-V3's <strong>fine-grained block FP8</strong>, and Blackwell's hardware-native <strong>NVFP4 / MXFP4</strong>, low-precision inference in 2026 has evolved far beyond naive per-tensor scaling.</p>
 <p>This paper walks through the exact floating-point bit layouts, micro-scaling block math, activation outlier mechanics, production quantization configs for <code>vLLM</code> and <code>Transformer Engine</code>, and real MMLU / HumanEval accuracy vs. throughput numbers across BF16, FP8, INT4-AWQ, and NVFP4.</p>
-<p><strong>Engineering Takeaway:</strong></p>
+<h2 id="engineering-takeaway">Engineering Takeaway:</h2>
 <p>Per-tensor FP8 collapses on MoE and SwiGLU models due to 100x+ activation outliers in specific hidden channels. Switching to <strong>1x128 tile-wise activation scaling</strong> (for FP8) or <strong>16-element E4M3 micro-scaling</strong> (for NVFP4) preserves 99.6% of BF16 coding/reasoning accuracy while doubling memory capacity and cutting HBM decode bandwidth in half.</p>
 <p>##</p>
 <ol>

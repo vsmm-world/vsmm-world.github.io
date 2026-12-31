@@ -75,7 +75,7 @@
     </header>
 
     <main id="main-content">
-        <div class="article-layout">
+        <div class="article-layout article-layout--no-toc">
             <article class="article-main">
                 <a href="../writing.html" class="back-link">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i>
@@ -100,7 +100,7 @@
 <p>Buy eight H200s or B200s, wire them over 400GbE RoCEv2 or NDR InfiniBand, launch PyTorch FSDP2 in FP8, and watch <code>nvidia-smi</code>. Half the time, Model FLOPs Utilization (MFU) stalls at 31% while Tensor Cores sit starved waiting on the host CPU or a single straggler rank. The culprit is rarely raw FLOPs or cable bandwidth. It is the silent tax of <strong>host-side CUDA kernel launch jitter</strong>, suboptimal <strong>NCCL collective topologies</strong>, and <strong>microsecond-scale OS scheduling noise</strong> amplified across thousands of synchronous All-Reduce barriers.</p>
 <p>At 1,000-GPU scale, a single 400-microsecond CPU scheduler hiccup on Rank 17 stalls all 999 peer GPUs at the next <code>AllGather</code> or <code>ReduceScatter</code> barrier. Multiply that across 50,000 training steps and you burn millions of dollars of compute waiting on Linux C-states and Python interpreter overhead.</p>
 <p>This paper breaks down how to eliminate host-launch bubbles using <strong>CUDA Graphs</strong>, derive when NCCL switches between <strong>Ring, Tree, and NVLS (NVLink Sharp)</strong>, tune <code>NCCL_*</code> transport parameters for 400G fabrics, and debug real bare-metal stragglers before they wreck cluster MFU.</p>
-<p><strong>Engineering Takeaway:</strong></p>
+<h2 id="engineering-takeaway">Engineering Takeaway:</h2>
 <p>On FP8 micro-batches, individual RMSNorm, RoPE, and SwiGLU kernels execute in 2–4 μs on B200/H200 SMs, while a standard Python-to-CUDA host dispatch costs 5–9 μs. Capturing the step loop in a <strong>CUDA Graph</strong> collapses hundreds of host dispatches into a single ~3 μs graph launch, reclaiming 18–26% MFU on latency-sensitive training and decode loops.</p>
 <p>##</p>
 <ol>
