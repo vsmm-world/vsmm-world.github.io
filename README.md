@@ -9,7 +9,7 @@ Live at **[vsmm-world.github.io](https://vsmm-world.github.io/)** — a clean, p
 - **Articles & Publications (`writing.html` & `article.html`)**: JSON + Markdown publishing system supporting both internal Markdown articles and external publication links, with category filtering and live search.
 - **Selected Work**: Clear breakdown of private client product suites (*Anusutra Platform*, *Port Glint Suite*) and open-source repositories (*HRMS Platform*, *NestJS E-Commerce API*).
 - **Live GitHub Telemetry**: Fetches public profile metrics, language breakdown, and top repositories directly from the GitHub REST API (`@vsmm-world`).
-- **SEO & Google Search Console Ready**: Preserves Google Search Console site verification, canonical URLs, Open Graph/Twitter cards, JSON-LD structured data (`Person`, `WebSite`), `sitemap.xml`, and `robots.txt`.
+- **SEO & Google Search Console Ready**: Preserves Google Search Console site verification, canonical URLs, Open Graph/Twitter cards, JSON-LD structured data (`Person`, `WebSite`), `new/sitemap.xml`, and `robots.txt`.
 
 ## Project Structure
 
@@ -27,7 +27,7 @@ content/
 └── articles/           # Markdown source files for internal articles
 assets/
 └── images/             # Portrait assets
-sitemap.xml             # Search engine sitemap index
+new/sitemap.xml         # Search engine sitemap index (with Image Sitemap sub-sitemaps)
 robots.txt              # Crawler directives
 LICENSE                 # MIT License
 ```
@@ -54,7 +54,7 @@ All entries are indexed in `data/publications.json`.
    ```
    - Supported `type` values: `"Article"`, `"Publication"`, `"Engineering Note"`.
    - Set `"featured": true` to display the entry in the home page's **Articles & Publications** section.
-3. Run `python scripts/build_site.py` to regenerate static HTML pages and `sitemap.xml`.
+3. Run `python scripts/build_site.py` to regenerate static HTML pages and `new/sitemap.xml`.
 
 ### 2. Linking an External Publication
 For articles or papers hosted on external platforms (Medium, Dev.to, Hashnode, IEEE, etc.), omit `markdownPath` and provide `externalUrl`:

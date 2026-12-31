@@ -424,13 +424,34 @@ def render_page(item, idx, all_items, channel_dir, back_href, back_label):
 """
 
 
-def write_urlset(path, urls):
+def write_urlset(path, urls, include_images=False):
     entries = []
-    for loc, lastmod, freq, prio in urls:
+    for item in urls:
+        loc, lastmod, freq, prio = item[:4]
+        img_xml = ""
+        if include_images and len(item) > 4 and item[4]:
+            img_loc, img_title = item[4]
+            img_xml = (
+                f"\n    <image:image>\n"
+                f"      <image:loc>{html.escape(img_loc)}</image:loc>\n"
+                f"      <image:title>{html.escape(img_title)}</image:title>\n"
+                f"    </image:image>"
+            )
         entries.append(
-            f"  <url>\n    <loc>{html.escape(loc)}</loc>\n    <lastmod>{lastmod}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n  </url>"
+            f"  <url>\n"
+            f"    <loc>{html.escape(loc)}</loc>\n"
+            f"    <lastmod>{lastmod}</lastmod>\n"
+            f"    <changefreq>{freq}</changefreq>\n"
+            f"    <priority>{prio}</priority>{img_xml}\n"
+            f"  </url>"
         )
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n\n' + "\n\n".join(entries) + "\n\n</urlset>\n"
+    ns = (
+        'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+        '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+        if include_images
+        else 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+    )
+    xml = f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset {ns}>\n\n' + "\n\n".join(entries) + "\n\n</urlset>\n"
     path.write_text(xml, encoding="utf-8")
 
 
@@ -461,13 +482,14 @@ def main():
         html_str = render_page(item, idx, editorial, "editorial", "editorial.html", "Back to Editorial Chronicles")
         (editorial_dir / f"{item['slug']}.html").write_text(html_str, encoding="utf-8")
 
-    # Sitemaps
-    sitemaps_dir = ROOT / "sitemaps"
-    sitemaps_dir.mkdir(parents=True, exist_ok=True)
+    # Sitemaps under /new/
+    new_dir = ROOT / "new"
+    sub_dir = new_dir / "sitemaps"
+    sub_dir.mkdir(parents=True, exist_ok=True)
     today = datetime.now().strftime("%Y-%m-%d")
 
     write_urlset(
-        sitemaps_dir / "sitemap-core.xml",
+        sub_dir / "core.xml",
         [
             (f"{BASE_URL}/", today, "weekly", "1.0"),
             (f"{BASE_URL}/writing.html", today, "weekly", "0.9"),
@@ -475,35 +497,60 @@ def main():
         ],
     )
     write_urlset(
-        sitemaps_dir / "sitemap-engineering.xml",
-        [(f"{BASE_URL}/articles/{p['slug']}.html", p.get("date") or today, "monthly", "0.8") for p in pubs],
+        sub_dir / "engineering.xml",
+        [
+            (
+                f"{BASE_URL}/articles/{p['slug']}.html",
+                p.get("date") or today,
+                "monthly",
+                "0.8",
+                (f"{BASE_URL}/{p['coverImage']}", p["title"]) if p.get("coverImage") else None,
+            )
+            for p in pubs
+        ],
+        include_images=True,
     )
     write_urlset(
-        sitemaps_dir / "sitemap-editorial.xml",
-        [(f"{BASE_URL}/editorial/{p['slug']}.html", p.get("date") or today, "monthly", "0.7") for p in editorial],
+        sub_dir / "editorial.xml",
+        [
+            (
+                f"{BASE_URL}/editorial/{p['slug']}.html",
+                p.get("date") or today,
+                "monthly",
+                "0.7",
+                (f"{BASE_URL}/{p['coverImage']}", p["title"]) if p.get("coverImage") else None,
+            )
+            for p in editorial
+        ],
+        include_images=True,
     )
 
     sitemap_index = f"""<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>{BASE_URL}/sitemaps/sitemap-core.xml</loc>
+    <loc>{BASE_URL}/new/sitemaps/core.xml</loc>
     <lastmod>{today}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>{BASE_URL}/sitemaps/sitemap-engineering.xml</loc>
+    <loc>{BASE_URL}/new/sitemaps/engineering.xml</loc>
     <lastmod>{today}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>{BASE_URL}/sitemaps/sitemap-editorial.xml</loc>
+    <loc>{BASE_URL}/new/sitemaps/editorial.xml</loc>
     <lastmod>{today}</lastmod>
   </sitemap>
 </sitemapindex>
 """
-    (ROOT / "sitemap.xml").write_text(sitemap_index, encoding="utf-8")
-    old_nested = sitemaps_dir / "sitemap.xml"
-    if old_nested.exists():
-        old_nested.unlink()
-    print(f"Built {len(pubs)} engineering HTML pages, {len(editorial)} editorial HTML pages, and 4 sitemaps.")
+    (new_dir / "sitemap.xml").write_text(sitemap_index, encoding="utf-8")
+
+    # Clean up old sitemap locations
+    import shutil
+    if (ROOT / "sitemap.xml").exists():
+        (ROOT / "sitemap.xml").unlink()
+    if (ROOT / "sitemaps").exists():
+        shutil.rmtree(ROOT / "sitemaps")
+
+    print(f"Built {len(pubs)} engineering HTML pages, {len(editorial)} editorial HTML pages, and 4 sitemaps under /new/.")
 
 
 if __name__ == "__main__":

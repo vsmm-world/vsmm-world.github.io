@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/valkey-vs-dragonfly-vs-garnet-in-2026.html</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026.webp</image:loc>
+      <image:title>Valkey vs. Dragonfly vs. Garnet in 2026: Shared-Nothing Thread-Per-Core Engines, io_uring Pipelining, Tsavorite Hybrid Log, Memory Fragmentation &amp; 10M Ops/Sec Bare-Metal Benchmarks</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/distributed-consensus-raftpaxos-storage.html</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/distributed-consensus-raftpaxos-storage.webp</image:loc>
+      <image:title>Distributed Consensus &amp; Raft/Paxos Storage Engines in 2026: etcd vs. TiKV vs. CockroachDB vs. FoundationDB — Fsync Tail Latency, NVMe Write Amplification, Linearizable Reads, Split-Brain Post-Mortems &amp; Bare-Metal Production Tuning</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/caddy-vs-traefik-vs-envoy-in-2026-tls.html</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/caddy-vs-traefik-vs-envoy-in-2026-tls.webp</image:loc>
+      <image:title>Caddy vs. Traefik vs. Envoy in 2026: TLS 1.3 Termination, HTTP/3 QUIC Benchmarks &amp; Production Reverse-Proxy Architecture</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/fp8-nvfp4-quantization-in-2026.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/fp8-nvfp4-quantization-in-2026.webp</image:loc>
+      <image:title>FP8 &amp; NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers &amp; Lossless Production LLM Serving</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/speculative-decoding-eagle-3-in-2026.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/speculative-decoding-eagle-3-in-2026.webp</image:loc>
+      <image:title>Speculative Decoding &amp; EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification &amp; Sub-8ms TPOT on H100/H200 Clusters</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/cuda-graphs-nccl-all-reduce-rings.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/cuda-graphs-nccl-all-reduce-rings.webp</image:loc>
+      <image:title>CUDA Graphs, NCCL All-Reduce Rings &amp; NVLink/NVSwitch Tuning in 2026: Eliminating Host-Launch Jitter and Tail-Latency Stragglers on Multi-Node FP8 Clusters</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/disaggregated-kv-cache-offloading-in.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/disaggregated-kv-cache-offloading-in.webp</image:loc>
+      <image:title>Disaggregated KV-Cache Offloading in 2026: Mooncake, LMCache, GPUDirect RDMA (RoCEv2) &amp; CXL 3.0 Tiered Memory for Multi-Node LLM Serving</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/clickhouse-vs-duckdb-vs-timescaledb-in.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/clickhouse-vs-duckdb-vs-timescaledb-in.webp</image:loc>
+      <image:title>ClickHouse vs. DuckDB vs. TimescaleDB in 2026: Columnar Storage, SIMD Execution &amp; 1B-Row Benchmarks</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/vllm-vs-sglang-vs-tensorrt-llm-in-2026.html</loc>
+    <lastmod>2026-12-02</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/vllm-vs-sglang-vs-tensorrt-llm-in-2026.svg</image:loc>
+      <image:title>vLLM vs. SGLang vs. TensorRT-LLM in 2026: Production LLM Inference, RadixAttention &amp; KV-Cache Benchmarks</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/engineering-100m-scale-vector-search-on.html</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/engineering-100m-scale-vector-search-on.webp</image:loc>
+      <image:title>Engineering 100M-Scale Vector Search on Bare Metal in 2026: DiskANN vs Milvus vs Qdrant, SIMD AVX-512 Quantization (Scalar vs Product Quantization), Direct I/O Asynchronous SSD Graph Traversal, and Sub-10ms Recall Topologies</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/architecting-cxl-30-cxl-31-memory.html</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/architecting-cxl-30-cxl-31-memory.webp</image:loc>
+      <image:title>Architecting CXL 3.0 / CXL 3.1 Memory Pooling and Disaggregated NUMA Architectures in 2026: Direct-Attached CXL Type-3 Devices, Switch Fabrics, Kernel Tiered Memory (AutoNUMA/DAMON), and Heterogeneous AI Training Topologies</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/production-linux-kernel-ebpf-and-xdp.html</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/production-linux-kernel-ebpf-and-xdp.svg</image:loc>
+      <image:title>Production Linux Kernel eBPF and XDP Architecture in 2026: 100GbE Line-Rate Packet Processing at 148M PPS, Zero-Overhead Systems Observability, Rust (Aya) Userspace Toolchains, and Kernel Lock Contention Post-Mortems</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/building-production-high-throughput.html</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/building-production-high-throughput.webp</image:loc>
+      <image:title>Building a Production High-Throughput NVMe-over-Fabrics (NVMe-oF) Storage Architecture in 2026: SPDK Userspace Polled-Mode Drivers vs Linux Kernel Target, RoCEv2 vs TCP Latency Benchmarks, Asymmetric Namespace Access (ANA), and 100M IOPS Bare-Metal Topologies</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/architecting-multi-tenant-bare-metal.html</loc>
+    <lastmod>2026-11-21</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/architecting-multi-tenant-bare-metal.svg</image:loc>
+      <image:title>Architecting Multi-Tenant Bare-Metal GPU Clusters in 2026: Dynamic MIG Slicing, Kubernetes Device Plugins, vLLM Prefill-Decode Disaggregation, and InfiniBand/RoCE Network QoS</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/building-enterprise-rocev2-lossless.html</loc>
+    <lastmod>2026-11-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/building-enterprise-rocev2-lossless.webp</image:loc>
+      <image:title>Building an Enterprise RoCEv2 Lossless RDMA Fabric for Multi-Node AI Clusters in 2026: Priority Flow Control (PFC), ECN Congestion Tuning, Mellanox ConnectX-6/7 Optimization, and NCCL All-Reduce Benchmarks</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/multi-repo-product-suites-architecture.html</loc>
+    <lastmod>2026-11-18</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/articles/multi-repo-architecture.jpg</image:loc>
+      <image:title>Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/high-performance-linux-async-io-in-2026.html</loc>
+    <lastmod>2026-11-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/high-performance-linux-async-io-in-2026.svg</image:loc>
+      <image:title>High-Performance Linux Async I/O in 2026: io_uring vs epoll vs DPDK — Zero-Copy Sockets, Kernel Bypass, 10 Million Requests/sec Architecture, and Production Rust Systems</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/architecting-high-throughput.html</loc>
+    <lastmod>2026-11-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/architecting-high-throughput.svg</image:loc>
+      <image:title>Architecting High-Throughput Distributed Storage in 2026: Ceph vs TrueNAS ZFS on Bare Metal — NVMe-over-Fabrics, Erasure Coding Math, RoCEv2 Network Fabrics, and Production Disaster Recovery</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/high-throughput-llm-inference-on-bare.html</loc>
+    <lastmod>2026-11-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/high-throughput-llm-inference-on-bare.svg</image:loc>
+      <image:title>High-Throughput LLM Inference on Bare-Metal GPU Clusters in 2026: The Production Architecture Guide — vLLM vs TensorRT-LLM, PagedAttention Memory Allocation, Continuous Batching, and Speculative Decoding at Scale</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/building-immutable-bare-metal.html</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/building-immutable-bare-metal.svg</image:loc>
+      <image:title>Building an Immutable Bare-Metal Kubernetes Cluster with Talos Linux and Cilium eBPF in 2026: The Definitive Production Architecture Blueprint — Zero-Kube-Proxy, BGP Mesh Routing, Native WireGuard Encryption, and Hubble Observability</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/deploying-deepseek-r1-and-70b-reasoning.html</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/deploying-deepseek-r1-and-70b-reasoning.svg</image:loc>
+      <image:title>Deploying DeepSeek-R1 and 70B+ Reasoning LLMs on Bare Metal in 2026: The Definitive Enterprise Architecture Guide — Multi-GPU Tensor Parallelism, vLLM vs SGLang Benchmarks, FP8/INT4 KV Cache Sizing, and Zero-Downtime Production Serving</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/production-grade-proxmox-ve-8x.html</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/production-grade-proxmox-ve-8x.webp</image:loc>
+      <image:title>Production-Grade Proxmox VE 8.x Architecture: ZFS Storage Pools, Ceph HCI, High Availability Clustering, and Automated PBS Backups</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/rust-vs-zig-vs-go-in-2026-memory-safety.html</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/rust-vs-zig-vs-go-in-2026-memory-safety.webp</image:loc>
+      <image:title>Rust vs Zig vs Go in 2026: Memory Safety Without Garbage Collection, Async Runtimes, and Systems Programming Benchmarks</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/nvme-over-fabrics-nvme-of-vs-iscsi-vs.html</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/nvme-over-fabrics-nvme-of-vs-iscsi-vs.webp</image:loc>
+      <image:title>NVMe-over-Fabrics (NVMe-oF) vs iSCSI vs NFS in 2026: Low-Latency Block Storage Architectures for Distributed AI Clusters and Private Clouds</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/postgresql-17-18-performance-tuning.html</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/postgresql-17-18-performance-tuning.webp</image:loc>
+      <image:title>PostgreSQL 17 &amp; 18 Performance Tuning: Memory Allocation (work_mem), Huge Pages, and IO Concurrency for Production OLTP</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/zero-trust-homelabs-with-headscale-and.html</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/zero-trust-homelabs-with-headscale-and.webp</image:loc>
+      <image:title>Zero-Trust Homelabs with Headscale and WireGuard: Self-Hosting an Encrypted Mesh VPN Without Corporate Coordination Servers</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/docker-swarm-vs-lightweight-kubernetes.html</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/docker-swarm-vs-lightweight-kubernetes.webp</image:loc>
+      <image:title>Docker Swarm vs Lightweight Kubernetes (K3s, Talos) in 2026: Why Simple Container Orchestration Wins for Small Teams</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/hardware-security-keys-in-2026-yubikey.html</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/hardware-security-keys-in-2026-yubikey.webp</image:loc>
+      <image:title>Hardware Security Keys in 2026: YubiKey 5 vs Nitrokey 3 vs SoloKeys — FIDO2, WebAuthn &amp; Passkey Hardening</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/self-hosted-web-analytics-in-2026-umami.html</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/self-hosted-web-analytics-in-2026-umami.svg</image:loc>
+      <image:title>Self-Hosted Web Analytics in 2026: Umami vs Plausible vs Matomo — Zero-Cookie GDPR-Compliant Tracking Architecture</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/the-definitive-home-server-hardware.html</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/migrated/the-definitive-home-server-hardware.webp</image:loc>
+      <image:title>The Definitive Home Server Hardware Guide (2026 Edition): Low-Power Homelabs, Mini-PCs vs Custom Builds, and ZFS Topologies</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/postgresql-pgvector-vs-dedicated-vector.html</loc>
+    <lastmod>2026-11-06</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/postgresql-pgvector-vs-dedicated-vector.svg</image:loc>
+      <image:title>PostgreSQL pgvector vs Dedicated Vector Databases (Pinecone, Qdrant, Milvus): Architectural Benchmarks for Production RAG in 2026</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/running-local-llms-in-2026-vram-scaling.html</loc>
+    <lastmod>2026-11-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/covers/running-local-llms-in-2026-vram-scaling.svg</image:loc>
+      <image:title>Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/nestjs-prisma-redis-hrms-patterns.html</loc>
+    <lastmod>2026-10-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/articles/nestjs-prisma-redis.svg</image:loc>
+      <image:title>Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets</image:title>
+    </image:image>
+  </url>
+
+  <url>
+    <loc>https://vsmm-world.github.io/articles/dual-payment-gateways-stripe-razorpay.html</loc>
+    <lastmod>2026-08-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <image:image>
+      <image:loc>https://vsmm-world.github.io/assets/images/articles/dual-payment-pipeline.svg</image:loc>
+      <image:title>Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB</image:title>
+    </image:image>
+  </url>
+
+</urlset>

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://vsmm-world.github.io/sitemaps/sitemap-core.xml</loc>
+    <loc>https://vsmm-world.github.io/new/sitemaps/core.xml</loc>
     <lastmod>2026-12-31</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://vsmm-world.github.io/sitemaps/sitemap-engineering.xml</loc>
+    <loc>https://vsmm-world.github.io/new/sitemaps/engineering.xml</loc>
     <lastmod>2026-12-31</lastmod>
   </sitemap>
   <sitemap>
-    <loc>https://vsmm-world.github.io/sitemaps/sitemap-editorial.xml</loc>
+    <loc>https://vsmm-world.github.io/new/sitemaps/editorial.xml</loc>
     <lastmod>2026-12-31</lastmod>
   </sitemap>
 </sitemapindex>
