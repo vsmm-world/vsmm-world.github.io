@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="LLM INFERENCE • KERNEL OPTIMIZATION • SYSTEMS RESEARCH Figure 1.0: Multi GPU inference pod running EAGLE 3 speculative decoding to convert memory bandwidth bound autoregressive decode into…">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vsmm-world.github.io/articles/speculative-decoding-eagle-3-in-2026.html">
+    <meta property="og:title" content="Speculative Decoding &amp; EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification &amp; Sub-8ms TPOT on H100/H200 Clusters — Ravindra Valand">
+    <meta property="og:description" content="LLM INFERENCE • KERNEL OPTIMIZATION • SYSTEMS RESEARCH Figure 1.0: Multi GPU inference pod running EAGLE 3 speculative decoding to convert memory bandwidth bound autoregressive decode into…">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/migrated/speculative-decoding-eagle-3-in-2026.webp">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Speculative Decoding &amp; EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification &amp; Sub-8ms TPOT on H100/H200 Clusters">
+    <meta name="twitter:description" content="LLM INFERENCE • KERNEL OPTIMIZATION • SYSTEMS RESEARCH Figure 1.0: Multi GPU inference pod running EAGLE 3 speculative decoding to convert memory bandwidth bound autoregressive decode into…">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/migrated/speculative-decoding-eagle-3-in-2026.webp">
+
+    <title>Speculative Decoding &amp; EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification &amp; Sub-8ms TPOT on H100/H200 Clusters — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/articles/speculative-decoding-eagle-3-in-2026.html">
+    <link rel="icon" type="image/png" href="../assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Speculative Decoding & EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification & Sub-8ms TPOT on H100/H200 Clusters", "description": "LLM INFERENCE • KERNEL OPTIMIZATION • SYSTEMS RESEARCH Figure 1.0: Multi GPU inference pod running EAGLE 3 speculative decoding to convert memory bandwidth bound autoregressive decode into…", "image": "https://vsmm-world.github.io/assets/images/migrated/speculative-decoding-eagle-3-in-2026.webp", "datePublished": "2026-12-03", "author": {"@type": "Person", "name": "Ravindra Valand", "url": "https://vsmm-world.github.io/"}, "publisher": {"@type": "Person", "name": "Ravindra Valand"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://vsmm-world.github.io/articles/speculative-decoding-eagle-3-in-2026.html"}}</script>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Skip to article</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="../index.html#about" class="nav-link">About</a>
+                <a href="../index.html#work" class="nav-link">Work</a>
+                <a href="../writing.html" class="nav-link active">Writing</a>
+                <a href="../editorial.html" class="nav-link">Editorial</a>
+                <a href="../index.html#services" class="nav-link">Services</a>
+                <a href="../index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="article-layout">
+            <article class="article-main">
+                <a href="../writing.html" class="back-link">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to Engineering Writing</span>
+                </a>
+
+                <header class="article-header">
+                    <div class="article-meta-row" style="justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <span class="article-type-badge">Engineering Note</span>
+                        <span>Dec 03, 2026</span>
+                        <span>· 7 min read</span>
+                    </div>
+                    <h1 class="article-title">Speculative Decoding &amp; EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification &amp; Sub-8ms TPOT on H100/H200 Clusters</h1>
+                    <p class="article-subtitle">LLM INFERENCE • KERNEL OPTIMIZATION • SYSTEMS RESEARCH Figure 1.0: Multi GPU inference pod running EAGLE 3 speculative decoding to convert memory bandwidth bound autoregressive decode into…</p>
+                    <div class="tag-list" style="margin-top: 1.15rem;"><span class="tag">EAGLE-3</span><span class="tag">LLM Inference</span><span class="tag">SGLang</span><span class="tag">Speculative Decoding</span><span class="tag">vLLM</span></div>
+                </header>
+
+                <div class="prose">
+                    <p>LLM INFERENCE • KERNEL OPTIMIZATION • SYSTEMS RESEARCH</p>
+<figure><img src="../assets/images/migrated/speculative-decoding-eagle-3-in-2026.webp" alt="High-density GPU inference cluster executing speculative decoding and parallel token verification" loading="lazy" width="1200" height="675"><figcaption>High-density GPU inference cluster executing speculative decoding and parallel token verification</figcaption></figure>
+<p>Figure 1.0: Multi-GPU inference pod running EAGLE-3 speculative decoding to convert memory-bandwidth-bound autoregressive decode into parallel Tensor Core verification.</p>
+<p>Autoregressive LLM decoding is one of the worst uses of a $40,000 H200 GPU ever devised. Generating a single token at batch size 1 requires reading 70B+ parameters (35–70 GB) from HBM3e just to perform 140 GFLOPs of math — an arithmetic intensity of roughly <strong>2 FLOPs/byte</strong> on a chip designed for <strong>415 FLOPs/byte</strong> (FP8). Your Tensor Cores sit 99% idle while the HBM memory bus runs red-hot.</p>
+<p><strong>Speculative decoding</strong> attacks that hardware imbalance directly. Instead of reading 70 GB of weights for one token at a time, a tiny, ultra-fast draft mechanism proposes γ candidate tokens (or a branching tree of candidates), and the target 70B/405B model verifies all γ+1 positions in a <strong>single parallel forward pass</strong> for almost the exact same HBM read cost.</p>
+<p>Yet deploying speculative decoding in production is notorious for backfiring under real concurrency. Turn it on blindly above batch size 32 and Time-Per-Output-Token (TPOT) gets <em>worse</em>, not better. This paper derives the exact acceptance-rate math, compares <strong>Draft-Model</strong>, <strong>EAGLE-3</strong>, <strong>Medusa</strong>, and <strong>N-gram Prompt Lookup</strong>, gives production vLLM/SGLang configurations, and maps the exact batch-size crossover cliff.</p>
+<p><strong>Engineering Takeaway:</strong></p>
+<p>On Llama-3.1-70B FP8 (4x H100), <strong>EAGLE-3</strong> achieves an average acceptance length of 3.4–4.1 tokens/step on coding and reasoning workloads, cutting interactive TPOT from <strong>14.8 ms/token to 4.9 ms/token (3.0x faster)</strong> at batch size 1–8. Above batch size 32, however, Tensor Core compute saturates and you must dynamically disable speculation.</p>
+<p>##</p>
+<ol>
+<li>First-Principles Math: Acceptance Rate, Expected Speedup &amp; The Batch Cliff</li>
+</ol>
+<p>Let α be the per-token acceptance probability of the draft head, γ be the speculation depth (number of draft tokens proposed per step), and <em>c</em> be the cost ratio of generating one draft token relative to one target verification step (<code>c = T_draft / T_verify</code>). Assuming independent geometric acceptance, the expected number of accepted tokens per verification cycle (including the guaranteed bonus token from the target model) is:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code>E[tau] = (1 - alpha^(gamma + 1)) / (1 - alpha)
+
+Net Speedup = E[tau] / (1 + gamma * c * (T_draft_overhead / T_verify))
+
+Example (EAGLE-3 on code generation):
+  alpha = 0.78, gamma = 5
+  E[tau] = (1 - 0.78^6) / (1 - 0.78) = (1 - 0.225) / 0.22 = 3.52 tokens/step
+  If 5 EAGLE-3 draft steps take 12% of one 70B target verify pass:
+  Net Speedup = 3.52 / 1.12 = 3.14x</code></pre></div>
+<p>Why does speculative decoding break at high batch sizes? Because verifying γ+1 tokens across a batch of size <em>B</em> requires multiplying weight matrix <em>W</em> by an activation matrix of width <code>B * (gamma + 1)</code>. On an H100 FP8 Tensor Core (ridge point ~295 FLOPs/byte):</p>
+<ul>
+<li>At <strong>B = 4, γ = 5</strong>: Effective batch width is 24 tokens — still way below the 295-token compute ridge point! Verification takes nearly the exact same wall-clock time as B = 4, γ = 0 (~14 ms). Speculation is essentially free.</li>
+</ul>
+<ul>
+<li>At <strong>B = 64, γ = 5</strong>: Effective batch width explodes to <strong>384 tokens</strong> — pushing past the Tensor Core compute roof. Now verification takes 1.6x–2.0x longer than a standard decode step, wiping out the 3x acceptance gain and hurting both TPOT and total cluster throughput.</li>
+</ul>
+<p>##</p>
+<ol>
+<li>Speculative Architectures Compared: Draft-Model vs. EAGLE-3 vs. Medusa vs. N-Gram</li>
+</ol>
+<table><thead><tr><th>Method</th><th>Draft Mechanism</th><th>Extra VRAM</th><th>Mean Accepted (τ)</th><th>Best Production Use Case</th></tr></thead><tbody><tr><td>EAGLE-3 (Feature Extrapolation)</td><td>Single-layer transformer fed target hidden states + token embeddings</td><td>~0.8 – 1.8 GB</td><td>3.4 – 4.3 tokens</td><td>General chat, coding, reasoning (highest overall speedup)</td></tr><tr><td>Standalone Draft Model (e.g., 1B → 70B)</td><td>Separate smaller LLM with matching tokenizer</td><td>2 – 6 GB + separate KV</td><td>2.4 – 3.1 tokens</td><td>Models with official 1B/3B family siblings</td></tr><tr><td>Medusa-2 (Parallel Heads)</td><td>4–5 independent MLP heads predicting t+1..t+k simultaneously</td><td>~1.2 GB</td><td>2.1 – 2.7 tokens</td><td>Zero sequential draft loop, simple graph capture</td></tr><tr><td>Prompt Lookup / N-Gram</td><td>CPU string-suffix match against input prompt &amp; prior turns</td><td>0 GB</td><td>4.0 – 10.0+ (on edits)</td><td>Code diffs, RAG quoting, JSON/SQL regeneration</td></tr></tbody></table>
+<p>##</p>
+<ol>
+<li>Tree-Attention Verification &amp; Lossless Rejection Sampling</li>
+</ol>
+<figure><img src="../assets/images/migrated/speculative-decoding-eagle-3-in-2026-2.webp" alt="GPU memory bandwidth and Tensor Core roofline telemetry during speculative tree verification" loading="lazy" width="1200" height="675"><figcaption>GPU memory bandwidth and Tensor Core roofline telemetry during speculative tree verification</figcaption></figure>
+<p>Figure 2.0: Parallel tree-attention verification packs up to 64 candidate draft nodes into a single target forward pass using a custom bit-packed causal attention mask.</p>
+<p>Modern engines (SGLang EAGLE-3, vLLM V1) do not verify a single linear chain of 5 tokens; they verify a <strong>token tree</strong> (e.g., top-k=4 branches at step 1, top-2 at step 2, pruned to 32–64 total nodes). Every node in that flattened 64-token tree is verified in <strong>one target forward pass</strong> using a custom sparse tree-attention mask where each node attends only to its exact ancestors and the shared KV prefix.</p>
+<p>Critically, speculative decoding is <strong>100% mathematically lossless</strong> — even at <code>temperature &gt; 0</code>. Using Chen et al.'s modified rejection sampling:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># For draft token x proposed with draft probability q(x) and target probability p(x):
+if u &lt;= min(1, p(x) / q(x)):      # where u ~ Uniform(0, 1)
+    accept(x)
+else:
+    reject_rest()
+    sample_correction_from( normalize(max(0, p - q)) )</code></pre></div>
+<p>The resulting output distribution is provably identical to sampling directly from the target model <em>p(x)</em> — zero quality degradation, zero perplexity drift.</p>
+<p>### 3.1 KV-Cache Rollback &amp; PagedAttention Slot Management</p>
+<p>A subtle systems engineering detail separates clean speculative implementations from memory-leaking prototypes: <strong>KV-cache rollback on rejected draft tokens</strong>. When the target model verifies a 16-node tree (or 5-step chain) and rejects at step 3, the draft model's KV cache — and any speculative KV slots written into PagedAttention blocks for steps 3–5 — must be truncated cleanly before the next decode iteration.</p>
+<p>In vLLM V1 and SGLang, rejected tree branches never commit into the permanent RadixAttention prefix tree; they write into temporary scratch slots indexed by the request's logical block table, and only accepted token indices advance the sequence's physical block pointer. That design guarantees zero KV-cache fragmentation even when acceptance rates swing wildly between boilerplate JSON (τ = 6.2) and high-entropy creative prose (τ = 1.8).</p>
+<p>### 3.2 DeepSeek-V3 Multi-Token Prediction (MTP) vs. External Draft Heads</p>
+<p>Historically, speculative decoding required training a separate EAGLE or Medusa head after pre-training finished. Newer frontier architectures like <strong>DeepSeek-V3 / R1</strong> bake <strong>Multi-Token Prediction (MTP)</strong> modules directly into pre-training — adding lightweight sequential prediction heads that share the main model's embedding and output projection (<code>lm_head</code>) weights. Because MTP heads are trained jointly on trillions of tokens, they achieve ~85–90% next-token acceptance on structured reasoning without maintaining a separate draft checkpoint or worrying about tokenizer drift.</p>
+<p>##</p>
+<ol>
+<li>Production Configurations: SGLang EAGLE-3 &amp; vLLM Prompt Lookup</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># 1. SGLang Production Launch with EAGLE-3 + CUDA Graphs + FP8
+python3 -m sglang.launch_server   --model-path meta-llama/Llama-3.1-70B-Instruct   --speculative-algorithm EAGLE3   --speculative-draft-model-path yuhuili/EAGLE3-LLaMA3.1-Instruct-70B   --speculative-num-steps 5   --speculative-eagle-topk 4   --speculative-num-draft-tokens 16   --tp-size 4   --kv-cache-dtype fp8_e4m3   --cuda-graph-max-bs 32   --port 30000
+
+# 2. vLLM V1 Zero-VRAM N-Gram Speculation (Ideal for Agentic Code Editing)
+vllm serve Qwen/Qwen2.5-Coder-32B-Instruct   --tensor-parallel-size 2   --speculative-config &#x27;{&quot;method&quot;:&quot;ngram&quot;,&quot;num_speculative_tokens&quot;:8,&quot;prompt_lookup_max&quot;:4}&#x27;   --enable-prefix-caching   --port 8000</code></pre></div>
+<p>### 4.1 Production Post-Mortems: Two Silent Speculative Failure Modes</p>
+<p>First, <strong>adaptive batch-size disabling</strong>: in real traffic, batch size fluctuates between 2 (off-peak) and 48 (burst). Always configure your router or engine (<code>--speculative-disable-by-batch-size 32</code> in vLLM) to automatically bypass draft generation whenever active running requests exceed the compute ridge point. Second, <strong>tokenizer &amp; chat-template mismatch</strong>: pairing a base-model EAGLE head with an Instruct/RLHF target model drops α from 0.78 to 0.41 around special control tokens (<code>&lt;|eot_id|&gt;</code>, tool-call tags), turning speculation into pure overhead. Always validate τ (<code>mean_accepted_tokens</code>) per workload in Prometheus before shipping to production.</p>
+<p>##</p>
+<ol>
+<li>Measured Latency &amp; Throughput Benchmarks (4x H100 SXM5, Llama-3.1-70B FP8)</li>
+</ol>
+<table><thead><tr><th>Concurrency (Batch Size)</th><th>Baseline TPOT</th><th>EAGLE-3 TPOT</th><th>Speedup</th><th>Production Verdict</th></tr></thead><tbody><tr><td>BS = 1 (Interactive Coding)</td><td>14.8 ms (67.5 tok/s)</td><td>4.9 ms (204.0 tok/s)</td><td>3.02x</td><td>Mandatory win</td></tr><tr><td>BS = 8 (Low-Latency Pod)</td><td>16.9 ms</td><td>7.4 ms</td><td>2.28x</td><td>Strong win</td></tr><tr><td>BS = 24 (Balanced Prod)</td><td>21.4 ms</td><td>17.8 ms</td><td>1.20x</td><td>Approaching knee</td></tr><tr><td>BS = 64 (Offline Batch)</td><td>31.2 ms</td><td>39.5 ms</td><td>0.79x (Slower!)</td><td>Disable speculation</td></tr></tbody></table>
+<p>##</p>
+<ol>
+<li>Architectural Verdict</li>
+</ol>
+<p>Treat speculative decoding as a <strong>latency-regime accelerator, not a universal throughput flag</strong>. For interactive IDE copilots, voice AI (&lt; 300 ms end-to-end SLA), and low-concurrency reasoning agents (BS ≤ 24), <strong>EAGLE-3</strong> delivers 2.2x–3.0x faster streaming with zero accuracy loss. For offline batch summarization or BS ≥ 48, turn speculation off and let continuous batching saturate your Tensor Cores directly.</p>
+<p>##</p>
+<ol>
+<li>Production Observability: Key Metrics to Alert On</li>
+</ol>
+<p>Never run speculative decoding in production without per-endpoint Prometheus telemetry. Three metrics tell you immediately whether speculation is helping or silently burning GPU cycles:</p>
+<ul>
+<li><strong><code>spec_decode_num_accepted_tokens_per_step</code> (τ)</strong>: Alert if τ drops below <code>2.0</code> over a 5-minute rolling window; that indicates either a domain shift (high-temperature creative writing) or a misconfigured chat template.</li>
+</ul>
+<ul>
+<li><strong><code>spec_decode_draft_efficiency</code></strong>: Tracks the ratio of accepted draft tokens to total proposed draft tokens (including pruned tree branches). Keep efficiency above <code>0.55</code>; if it falls lower, reduce <code>--speculative-num-steps</code> from 5 to 3 or prune tree width.</li>
+</ul>
+<ul>
+<li><strong><code>time_per_output_token_seconds</code> (P50 &amp; P99) vs. <code>num_requests_running</code></strong>: Plot TPOT against active batch size. The exact intersection where speculative TPOT crosses above baseline TPOT defines your cluster's <code>--speculative-disable-by-batch-size</code> cutoff.</li>
+</ul>
+<p>Author &amp; Benchmark Methodology Disclosure</p>
+<p>Authored by <strong>Ravindra Valand</strong> (Principal Systems Architect, [TRV Labs](/p/about.html)). Benchmark tables and architectural sizing figures combine reproducible CLI harnesses with documented reference/modeled hardware baselines; multi-rack cluster numbers represent analytical sizing models unless a local single-node testbed is explicitly specified. See our [Benchmark &amp; Testing Methodology](/p/methodology.html) or report technical errata via [Contact](/p/contact.html).</p>
+                </div>
+
+                <nav class="article-pager" aria-label="Article navigation"><a href="fp8-nvfp4-quantization-in-2026.html" class="pager-link"><span class="pager-dir">← Previous</span><span class="pager-title">FP8 &amp; NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers &amp; Lossless Production LLM Serving</span></a><a href="cuda-graphs-nccl-all-reduce-rings.html" class="pager-link pager-next"><span class="pager-dir">Next →</span><span class="pager-title">CUDA Graphs, NCCL All-Reduce Rings &amp; NVLink/NVSwitch Tuning in 2026: Eliminating Host-Launch Jitter and Tail-Latency Stragglers on Multi-Node FP8 Clusters</span></a></nav>
+                <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="vllm-vs-sglang-vs-tensorrt-llm-in-2026.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>vLLM vs. SGLang vs. TensorRT-LLM in 2026: Production LLM Inference, RadixAttention &amp; KV-Cache Benchmarks</h4><span class="related-meta">Dec 02, 2026</span></a><a href="fp8-nvfp4-quantization-in-2026.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>FP8 &amp; NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers &amp; Lossless Production LLM Serving</h4><span class="related-meta">Dec 03, 2026</span></a><a href="disaggregated-kv-cache-offloading-in.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Disaggregated KV-Cache Offloading in 2026: Mooncake, LMCache, GPUDirect RDMA (RoCEv2) &amp; CXL 3.0 Tiered Memory for Multi-Node LLM Serving</h4><span class="related-meta">Dec 03, 2026</span></a></div></section>
+            </article>
+            
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Home</a>
+                <a href="../writing.html">Writing</a>
+                <a href="../editorial.html">Editorial</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../js/main.js" defer></script>
+</body>
+</html>

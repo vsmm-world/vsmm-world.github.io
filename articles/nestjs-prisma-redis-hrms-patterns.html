@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="A practical breakdown of structuring role-based dashboards, OTP-verified JWT flows, and background job processing in an HRMS backend.">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vsmm-world.github.io/articles/nestjs-prisma-redis-hrms-patterns.html">
+    <meta property="og:title" content="Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets — Ravindra Valand">
+    <meta property="og:description" content="A practical breakdown of structuring role-based dashboards, OTP-verified JWT flows, and background job processing in an HRMS backend.">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/articles/nestjs-prisma-redis.svg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets">
+    <meta name="twitter:description" content="A practical breakdown of structuring role-based dashboards, OTP-verified JWT flows, and background job processing in an HRMS backend.">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/articles/nestjs-prisma-redis.svg">
+
+    <title>Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/articles/nestjs-prisma-redis-hrms-patterns.html">
+    <link rel="icon" type="image/png" href="../assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets", "description": "A practical breakdown of structuring role-based dashboards, OTP-verified JWT flows, and background job processing in an HRMS backend.", "image": "https://vsmm-world.github.io/assets/images/articles/nestjs-prisma-redis.svg", "datePublished": "2026-10-04", "author": {"@type": "Person", "name": "Ravindra Valand", "url": "https://vsmm-world.github.io/"}, "publisher": {"@type": "Person", "name": "Ravindra Valand"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://vsmm-world.github.io/articles/nestjs-prisma-redis-hrms-patterns.html"}}</script>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Skip to article</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="../index.html#about" class="nav-link">About</a>
+                <a href="../index.html#work" class="nav-link">Work</a>
+                <a href="../writing.html" class="nav-link active">Writing</a>
+                <a href="../editorial.html" class="nav-link">Editorial</a>
+                <a href="../index.html#services" class="nav-link">Services</a>
+                <a href="../index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="article-layout">
+            <article class="article-main">
+                <a href="../writing.html" class="back-link">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to Engineering Writing</span>
+                </a>
+
+                <header class="article-header">
+                    <div class="article-meta-row" style="justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <span class="article-type-badge">Engineering Note</span>
+                        <span>Oct 04, 2026</span>
+                        <span>· 25 min read</span>
+                    </div>
+                    <h1 class="article-title">Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets</h1>
+                    <p class="article-subtitle">A practical breakdown of structuring role-based dashboards, OTP-verified JWT flows, and background job processing in an HRMS backend.</p>
+                    <div class="tag-list" style="margin-top: 1.15rem;"><span class="tag">NestJS</span><span class="tag">Prisma</span><span class="tag">Redis</span><span class="tag">Backend</span></div>
+                </header>
+
+                <div class="prose">
+                    <figure><img src="../assets/images/articles/nestjs-prisma-redis.svg" alt="Event-driven NestJS, Prisma, Redis, and WebSocket backend architecture" loading="lazy" width="1200" height="675"><figcaption>Event-driven NestJS, Prisma, Redis, and WebSocket backend architecture</figcaption></figure>
+<p>Building an enterprise Human Resource Management System (HRMS) is deceptively complex. On paper, it looks like a collection of CRUD resources: employees, departments, attendance logs, leave requests, and payroll runs. In production, however, an HRMS sits at the intersection of strict multi-tenant data isolation, role-based access control (RBAC), high-stakes security workflows, heavy asynchronous batch processing, and real-time operational visibility.</p>
+<p>When an employee clocks in at 9:00 AM, a manager approves a leave request, or an HR administrator triggers a monthly attendance export for 10,000 employees, the backend cannot afford to block HTTP threads, leak cross-tenant data, or drop state updates. A naive monolith that couples synchronous database writes, inline SMTP calls, and polling-based dashboards will buckle under load and fail security audits.</p>
+<p>This guide details production-tested architectural patterns for building and scaling an HRMS platform using <strong>NestJS</strong>, <strong>Prisma</strong> (PostgreSQL), <strong>Redis</strong> (caching, rate limiting, Pub/Sub, and <strong>BullMQ</strong>), <strong>WebSockets</strong> (Socket.IO), and a <strong>React + TypeScript + Vite</strong> multi-role frontend.</p>
+<table><thead><tr><th>Layer</th><th>Primary Technology</th><th>Core Responsibility</th><th>Key Production Pattern</th></tr></thead><tbody><tr><td><strong>Persistence</strong></td><td>PostgreSQL + Prisma</td><td>Multi-tenant HRMS domain state &amp; audit trails</td><td>Soft deletes via Prisma Extensions, partial unique indexes, PgBouncer pooling</td></tr><tr><td><strong>Authentication</strong></td><td>Redis + JWT + Crypto</td><td>Passwordless/2FA OTP login &amp; session lifecycle</td><td>HMAC-SHA256 OTPs, sliding-window rate limits, refresh token family rotation</td></tr><tr><td><strong>Async Jobs</strong></td><td>Redis + BullMQ</td><td>Email dispatch, CSV ingestion, report generation</td><td>Separate priority queues, exponential backoff, DLQs, idempotent workers</td></tr><tr><td><strong>Real-Time</strong></td><td>NestJS + Socket.IO + Redis</td><td>Live attendance, leave approvals, job completion</td><td>Redis Pub/Sub adapter, JWT handshake auth, org/role-scoped rooms</td></tr><tr><td><strong>Frontend</strong></td><td>React + TypeScript + Vite</td><td>Multi-role dashboards (Admin, HR, Manager, Employee)</td><td>Route guards, optimistic TanStack Query mutations, WebSocket cache sync</td></tr><tr><td><strong>Observability</strong></td><td>Pino + OpenTelemetry + Terminus</td><td>End-to-end tracing &amp; health readiness</td><td>Correlation IDs across HTTP/Queues/WS, queue depth &amp; DB pool metrics</td></tr></tbody></table>
+<hr>
+<h2 id="1-domain-modeling-with-prisma">1. Domain Modeling with Prisma</h2>
+<p>An HRMS database schema must balance strict relational integrity with multi-tenant isolation and regulatory auditability. Every query must be scoped to an organization (<code>organizationId</code>), sensitive mutations must leave an immutable trail, and deleting an employee must never orphan historical payroll or attendance records.</p>
+<h3 id="multi-role-rbac-and-organizational-hierarchy">Multi-Role RBAC and Organizational Hierarchy</h3>
+<p>Most HRMS platforms require at least four distinct roles:</p>
+<ol>
+<li><strong>Admin (<code>ADMIN</code>)</strong>: Manages organization-wide settings, billing, integrations, and role assignments.</li>
+<li><strong>HR (<code>HR</code>)</strong>: Manages employee onboarding/offboarding, leave policies, attendance overrides, and payroll exports.</li>
+<li><strong>Manager (<code>MANAGER</code>)</strong>: Views and approves attendance/leave requests only for their direct or department reports.</li>
+<li><strong>Employee (<code>EMPLOYEE</code>)</strong>: Manages their own profile, clocks in/out, submits leave requests, and downloads personal payslips.</li>
+</ol>
+<p>Modeling this cleanly in Prisma requires separating identity (<code>User</code>) from organizational membership or embedding role and reporting-line references directly when a user belongs to a single tenant. For an enterprise HRMS where a user belongs to one organization, including <code>organizationId</code>, <code>role</code>, and a self-referential <code>managerId</code> on the <code>User</code> model keeps authorization checks fast without excessive joins.</p>
+<h3 id="attendance-leave-requests-payroll-and-audit-logs">Attendance, Leave Requests, Payroll, and Audit Logs</h3>
+<p>Consider the following production-grade <code>schema.prisma</code> excerpt covering RBAC, attendance, leave workflows with optimistic concurrency, and immutable audit logs:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="prisma"><code>generator client {
+  provider = &quot;prisma-client-js&quot;
+}
+
+datasource db {
+  provider  = &quot;postgresql&quot;
+  url       = env(&quot;DATABASE_URL&quot;)
+  directUrl = env(&quot;DIRECT_URL&quot;) // Used by Prisma Migrate to bypass PgBouncer
+}
+
+enum Role {
+  ADMIN
+  HR
+  MANAGER
+  EMPLOYEE
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  HALF_DAY
+  ABSENT
+  ON_LEAVE
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model Organization {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique
+  timezone  String   @default(&quot;UTC&quot;)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  users       User[]
+  departments Department[]
+  attendances AttendanceRecord[]
+  leaves      LeaveRequest[]
+  auditLogs   AuditLog[]
+}
+
+model Department {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  name           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  users        User[]
+
+  @@index([organizationId, deletedAt])
+}
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @db.Uuid
+  departmentId   String?   @db.Uuid
+  managerId      String?   @db.Uuid
+  email          String
+  fullName       String
+  role           Role      @default(EMPLOYEE)
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  department   Department?  @relation(fields: [departmentId], references: [id])
+  manager      User?        @relation(&quot;ManagerToReports&quot;, fields: [managerId], references: [id])
+  reports      User[]       @relation(&quot;ManagerToReports&quot;)
+
+  attendances     AttendanceRecord[]
+  leaveRequests   LeaveRequest[]     @relation(&quot;EmployeeLeaves&quot;)
+  approvedLeaves  LeaveRequest[]     @relation(&quot;ApproverLeaves&quot;)
+  refreshTokens   RefreshToken[]
+
+  @@index([organizationId, role, deletedAt])
+  @@index([organizationId, managerId, deletedAt])
+}
+
+model AttendanceRecord {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  userId         String           @db.Uuid
+  workDate       DateTime         @db.Date
+  checkInAt      DateTime?
+  checkOutAt     DateTime?
+  status         AttendanceStatus @default(PRESENT)
+  source         String           @default(&quot;WEB&quot;) // WEB, BIOMETRIC, CSV_IMPORT
+  notes          String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  user         User         @relation(fields: [userId], references: [id])
+
+  @@unique([organizationId, userId, workDate])
+  @@index([organizationId, workDate, status])
+}
+
+model LeaveRequest {
+  id             String      @id @default(uuid()) @db.Uuid
+  organizationId String      @db.Uuid
+  userId         String      @db.Uuid
+  approverId     String?     @db.Uuid
+  startDate      DateTime    @db.Date
+  endDate        DateTime    @db.Date
+  leaveType      String
+  reason         String?
+  status         LeaveStatus @default(PENDING)
+  version        Int         @default(1) // Optimistic concurrency control
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  user         User         @relation(&quot;EmployeeLeaves&quot;, fields: [userId], references: [id])
+  approver     User?        @relation(&quot;ApproverLeaves&quot;, fields: [approverId], references: [id])
+
+  @@index([organizationId, status, createdAt(sort: Desc)])
+  @@index([organizationId, userId, startDate, endDate])
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  familyId  String    @db.Uuid
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, familyId])
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.Uuid
+  organizationId String   @db.Uuid
+  actorId        String?  @db.Uuid
+  entityType     String
+  entityId       String
+  action         String   // e.g., LEAVE_APPROVED, ROLE_CHANGED, PAYROLL_EXPORTED
+  beforeState    Json?
+  afterState     Json?
+  ipAddress      String?
+  correlationId  String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+
+  @@index([organizationId, entityType, entityId])
+  @@index([organizationId, createdAt(sort: Desc)])
+}</code></pre></div>
+<h3 id="soft-deletes-partial-unique-indexes-and-prisma-extensions">Soft Deletes, Partial Unique Indexes, and Prisma Extensions</h3>
+<p>Notice two critical details in the schema above:</p>
+<ol>
+<li><strong><code>User.email</code> does not have a global <code>@unique</code> constraint in Prisma.</strong> Why? Because in a soft-delete system, if <code>alice@acme.com</code> leaves the company (<code>deletedAt</code> is set) and is later rehired with a new user record, a standard <code>UNIQUE(organizationId, email)</code> constraint would reject the rehire. Instead, create a <strong>PostgreSQL partial unique index</strong> in a custom SQL migration:</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="sql"><code>CREATE UNIQUE INDEX &quot;User_org_email_active_key&quot;
+ON &quot;User&quot; (&quot;organizationId&quot;, &quot;email&quot;)
+WHERE &quot;deletedAt&quot; IS NULL;</code></pre></div>
+<ol>
+<li><strong>Enforcing soft-delete filtering automatically.</strong> Relying on every developer to remember <code>where: { deletedAt: null }</code> in every service method is a guaranteed source of data leaks. Instead of deprecated Prisma middleware (<code>$use</code>), use <strong>Prisma Client Extensions (<code>$extends</code>)</strong> to automatically inject <code>deletedAt: null</code> on read operations and intercept <code>delete</code> calls on soft-deletable models:</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>import { Prisma, PrismaClient } from &#x27;@prisma/client&#x27;;
+
+const SOFT_DELETE_MODELS = new Set&lt;string&gt;([&#x27;Organization&#x27;, &#x27;Department&#x27;, &#x27;User&#x27;, &#x27;LeaveRequest&#x27;]);
+
+export function createExtendedPrismaClient() {
+  const base = new PrismaClient({
+    log: process.env.NODE_ENV === &#x27;production&#x27; ? [&#x27;error&#x27;, &#x27;warn&#x27;] : [&#x27;query&#x27;, &#x27;error&#x27;, &#x27;warn&#x27;],
+  });
+
+  return base.$extends({
+    name: &#x27;soft-delete-extension&#x27;,
+    query: {
+      $allModels: {
+        async findMany({ model, args, query }) {
+          if (SOFT_DELETE_MODELS.has(model)) {
+            args.where = { deletedAt: null, ...args.where };
+          }
+          return query(args);
+        },
+        async findFirst({ model, args, query }) {
+          if (SOFT_DELETE_MODELS.has(model)) {
+            args.where = { deletedAt: null, ...args.where };
+          }
+          return query(args);
+        },
+        async count({ model, args, query }) {
+          if (SOFT_DELETE_MODELS.has(model)) {
+            args.where = { deletedAt: null, ...args.where };
+          }
+          return query(args);
+        },
+        async delete({ model, args, query }) {
+          if (SOFT_DELETE_MODELS.has(model)) {
+            // Convert hard delete into soft delete
+            return (base as any)[model].update({
+              where: args.where,
+              data: { deletedAt: new Date() },
+            });
+          }
+          return query(args);
+        },
+      },
+    },
+  });
+}</code></pre></div>
+<blockquote><p><strong>Note on <code>findUnique</code>:</strong> Prisma's <code>findUnique</code> only accepts unique fields in its <code>where</code> clause, so adding <code>deletedAt: null</code> directly to <code>findUnique</code> will fail type/runtime validation unless <code>findUnique</code> is rewritten to <code>findFirst</code> inside the extension or your services use <code>findFirst</code> for soft-deletable entities.</p></blockquote>
+<h3 id="optimistic-concurrency-for-leave-approvals">Optimistic Concurrency for Leave Approvals</h3>
+<p>In an HRMS, two HR managers might open the same pending leave request simultaneously—one clicks <strong>Approve</strong> while the other clicks <strong>Reject</strong>. By including <code>version Int @default(1)</code> on <code>LeaveRequest</code> and performing an atomic conditional update, you prevent silent overwrites:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>const updated = await this.prisma.leaveRequest.updateMany({
+  where: {
+    id: leaveId,
+    organizationId,
+    status: &#x27;PENDING&#x27;,
+    version: expectedVersion,
+  },
+  data: {
+    status: &#x27;APPROVED&#x27;,
+    approverId: actorId,
+    version: { increment: 1 },
+  },
+});
+
+if (updated.count === 0) {
+  throw new ConflictException(&#x27;Leave request was already processed or modified by another user.&#x27;);
+}</code></pre></div>
+<h3 id="indexing-and-connection-pooling-strategy">Indexing and Connection Pooling Strategy</h3>
+<p>In production NestJS deployments running multiple pods behind a load balancer, PostgreSQL connection exhaustion is one of the most common failure modes. Each NestJS instance spawns a Prisma connection pool (<code>connection_limit</code>, defaulting to <code>num_physical_cpus * 2 + 1</code>). If you scale to 12 pods with a limit of 10 each, that is 120 idle/active connections before accounting for BullMQ workers.</p>
+<table><thead><tr><th>Configuration Parameter</th><th>Recommended Production Setting</th><th>Rationale</th></tr></thead><tbody><tr><td><strong>PgBouncer Mode</strong></td><td><code>transaction</code></td><td>Allows hundreds of NestJS/worker clients to share a small pool of real PostgreSQL backends</td></tr><tr><td><strong><code>DATABASE_URL</code> flags</strong></td><td><code>?pgbouncer=true&amp;connection_limit=10&amp;pool_timeout=15</code></td><td>Disables Prisma prepared statement caching incompatible with PgBouncer transaction pooling</td></tr><tr><td><strong><code>DIRECT_URL</code></strong></td><td>Direct Postgres connection string</td><td>Ensures <code>prisma migrate deploy</code> can acquire advisory locks outside PgBouncer</td></tr><tr><td><strong>Composite Indexes</strong></td><td><code>(organizationId, ...filterCols, sortCol)</code></td><td>Always lead with <code>organizationId</code> so tenant queries scan a narrow B-tree slice</td></tr><tr><td><strong>JSONB Audit Queries</strong></td><td>GIN index only if querying inside <code>afterState</code></td><td>Avoid unnecessary GIN write amplification on high-throughput <code>AuditLog</code> tables</td></tr></tbody></table>
+<hr>
+<h2 id="2-otp-verified-jwt-authentication">2. OTP-Verified JWT Authentication</h2>
+<p>Static passwords alone are increasingly insufficient for HRMS platforms that house tax identifiers, bank account numbers, and salary data. Pairing short-lived JWTs with <strong>One-Time Passcode (OTP)</strong> verification provides strong security for passwordless logins, sensitive profile updates, and payroll actions—without bloating the PostgreSQL database with transient verification rows.</p>
+<h3 id="cryptographically-random-otps-and-hmac-hashing">Cryptographically Random OTPs and HMAC Hashing</h3>
+<p>Never use <code>Math.random()</code> to generate OTPs; it is a non-cryptographic PRNG whose internal state can be inferred. Use Node's <code>crypto.randomInt</code>, which relies on the OS CSPRNG:</p>
+<ol>
+<li><strong>Generate</strong>: <code>crypto.randomInt(0, 1_000_000).toString().padStart(6, '0')</code>.</li>
+<li><strong>Hash with Pepper</strong>: Store an <strong>HMAC-SHA256</strong> digest in Redis using a server-side secret (<code>OTP_HMAC_SECRET</code>), never the plaintext OTP. Even if Redis memory is dumped or a backup leaks, attackers cannot recover active codes.</li>
+<li><strong>Constant-Time Verification</strong>: Use <code>crypto.timingSafeEqual</code> when comparing the submitted OTP's HMAC against the stored digest to eliminate timing side channels.</li>
+<li><strong>Strict TTL</strong>: Store the digest in Redis with <code>EX 300</code> (5 minutes) and delete it immediately upon successful verification (single-use guarantee).</li>
+</ol>
+<h3 id="sliding-window-rate-limiting-and-brute-force-lockouts">Sliding-Window Rate Limiting and Brute-Force Lockouts</h3>
+<p>A 6-digit OTP has only 1,000,000 combinations. Without aggressive rate limiting and lockouts, an attacker can brute-force a code within seconds. We enforce two independent controls in Redis:</p>
+<ul>
+<li><strong>Resend / Generation Rate Limit (Sliding Window)</strong>: Using a Redis Sorted Set (<code>ZSET</code>), track timestamps of OTP generation requests per <code>userId</code> and per <code>ipAddress</code> (e.g., max 3 OTPs per 10 minutes).</li>
+<li><strong>Verification Attempt Lockout</strong>: Track failed verification attempts in a Redis counter (<code>otp:fail:{email}</code>). After 5 failed attempts, delete the active OTP and set a lockout key (<code>otp:lock:{email}</code>) with an exponential or fixed cooldown (e.g., 15 minutes).</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>import { Injectable, HttpException, HttpStatus, UnauthorizedException } from &#x27;@nestjs/common&#x27;;
+import { ConfigService } from &#x27;@nestjs/config&#x27;;
+import * as crypto from &#x27;crypto&#x27;;
+import Redis from &#x27;ioredis&#x27;;
+
+@Injectable()
+export class OtpService {
+  private readonly otpTtlSeconds = 300;
+  private readonly maxVerifyAttempts = 5;
+  private readonly lockoutSeconds = 900;
+  private readonly pepper: string;
+
+  constructor(
+    private readonly redis: Redis,
+    private readonly config: ConfigService,
+  ) {
+    this.pepper = this.config.getOrThrow&lt;string&gt;(&#x27;OTP_HMAC_SECRET&#x27;);
+  }
+
+  private hashOtp(identifier: string, otp: string): string {
+    return crypto
+      .createHmac(&#x27;sha256&#x27;, this.pepper)
+      .update(`${identifier}:${otp}`)
+      .digest(&#x27;hex&#x27;);
+  }
+
+  /**
+   * Sliding-window rate limiter using Redis ZSET.
+   * Allows `limit` requests within `windowSeconds`.
+   */
+  async assertWithinSlidingWindow(key: string, limit: number, windowSeconds: number): Promise&lt;void&gt; {
+    const now = Date.now();
+    const windowStart = now - windowSeconds * 1000;
+    const member = `${now}-${crypto.randomBytes(4).toString(&#x27;hex&#x27;)}`;
+
+    const pipeline = this.redis.multi();
+    pipeline.zremrangebyscore(key, 0, windowStart);
+    pipeline.zadd(key, now, member);
+    pipeline.zcard(key);
+    pipeline.expire(key, windowSeconds);
+
+    const results = await pipeline.exec();
+    const count = results?.[2]?.[1] as number;
+
+    if (count &gt; limit) {
+      throw new HttpException(
+        &#x27;Too many OTP requests. Please wait before requesting another code.&#x27;,
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  async issueOtp(email: string, ipAddress: string): Promise&lt;string&gt; {
+    const normalizedEmail = email.trim().toLowerCase();
+    const lockKey = `otp:lock:${normalizedEmail}`;
+
+    if (await this.redis.exists(lockKey)) {
+      throw new HttpException(&#x27;Account temporarily locked due to failed attempts.&#x27;, HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    await Promise.all([
+      this.assertWithinSlidingWindow(`otp:rl:email:${normalizedEmail}`, 3, 600),
+      this.assertWithinSlidingWindow(`otp:rl:ip:${ipAddress}`, 10, 600),
+    ]);
+
+    const otp = crypto.randomInt(0, 1_000_000).toString().padStart(6, &#x27;0&#x27;);
+    const digest = this.hashOtp(normalizedEmail, otp);
+
+    const otpKey = `otp:code:${normalizedEmail}`;
+    await this.redis.set(otpKey, digest, &#x27;EX&#x27;, this.otpTtlSeconds);
+    await this.redis.del(`otp:fail:${normalizedEmail}`);
+
+    return otp; // Hand off to BullMQ email queue; never log or return in HTTP response
+  }
+
+  async verifyOtp(email: string, candidateOtp: string): Promise&lt;void&gt; {
+    const normalizedEmail = email.trim().toLowerCase();
+    const lockKey = `otp:lock:${normalizedEmail}`;
+    const otpKey = `otp:code:${normalizedEmail}`;
+    const failKey = `otp:fail:${normalizedEmail}`;
+
+    if (await this.redis.exists(lockKey)) {
+      throw new HttpException(&#x27;Too many failed attempts. Try again later.&#x27;, HttpStatus.TOO_MANY_REQUESTS);
+    }
+
+    const storedDigest = await this.redis.get(otpKey);
+    if (!storedDigest) {
+      throw new UnauthorizedException(&#x27;OTP expired or not found.&#x27;);
+    }
+
+    const candidateDigest = this.hashOtp(normalizedEmail, candidateOtp.trim());
+    const storedBuf = Buffer.from(storedDigest, &#x27;hex&#x27;);
+    const candidateBuf = Buffer.from(candidateDigest, &#x27;hex&#x27;);
+
+    const isValid =
+      storedBuf.length === candidateBuf.length &amp;&amp; crypto.timingSafeEqual(storedBuf, candidateBuf);
+
+    if (!isValid) {
+      const attempts = await this.redis.incr(failKey);
+      if (attempts === 1) {
+        await this.redis.expire(failKey, this.otpTtlSeconds);
+      }
+      if (attempts &gt;= this.maxVerifyAttempts) {
+        await this.redis.set(lockKey, &#x27;1&#x27;, &#x27;EX&#x27;, this.lockoutSeconds);
+        await this.redis.del(otpKey, failKey);
+        throw new HttpException(&#x27;Maximum attempts exceeded. Account locked for 15 minutes.&#x27;, HttpStatus.TOO_MANY_REQUESTS);
+      }
+      throw new UnauthorizedException(&#x27;Invalid OTP code.&#x27;);
+    }
+
+    // Consume OTP atomically to prevent replay
+    await this.redis.del(otpKey, failKey);
+  }
+}</code></pre></div>
+<h3 id="jwt-access-refresh-token-rotation">JWT Access + Refresh Token Rotation</h3>
+<p>Once the OTP is verified, the server issues a <strong>short-lived Access Token</strong> (15 minutes) and a <strong>long-lived Refresh Token</strong> (7–30 days) stored in an <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code> cookie.</p>
+<p>Keeping the access token payload compact (<code>sub</code>, <code>orgId</code>, <code>role</code>, <code>jti</code>) minimizes header overhead on every HTTP and WebSocket request. For refresh tokens, <strong>rotation with reuse detection</strong> protects against token theft:</p>
+<ol>
+<li>Every refresh token belongs to a <code>familyId</code> stored in PostgreSQL (<code>RefreshToken</code> model) and cached in Redis for fast revocation checks.</li>
+<li>When <code>/auth/refresh</code> is called, the server hashes the incoming refresh token (<code>SHA-256</code>) and looks up the record.</li>
+<li><strong>If <code>revokedAt</code> is already set</strong>, someone is replaying a previously rotated token (either the legitimate user after an attacker stole and rotated it, or the attacker after the user rotated it). The server immediately <strong>revokes the entire <code>familyId</code></strong>, forcing re-authentication.</li>
+<li>Otherwise, the server marks the current token as revoked and issues a brand-new refresh token in the same <code>familyId</code> inside a database transaction.</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>import { Injectable, UnauthorizedException } from &#x27;@nestjs/common&#x27;;
+import { JwtService } from &#x27;@nestjs/jwt&#x27;;
+import * as crypto from &#x27;crypto&#x27;;
+import { PrismaService } from &#x27;../prisma/prisma.service&#x27;;
+
+export interface AccessTokenPayload {
+  sub: string;
+  orgId: string;
+  role: string;
+  jti: string;
+}
+
+@Injectable()
+export class TokenService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  private hashToken(rawToken: string): string {
+    return crypto.createHash(&#x27;sha256&#x27;).update(rawToken).digest(&#x27;hex&#x27;);
+  }
+
+  async issueTokenPair(user: { id: string; organizationId: string; role: string }, existingFamilyId?: string) {
+    const familyId = existingFamilyId ?? crypto.randomUUID();
+    const rawRefreshToken = crypto.randomBytes(48).toString(&#x27;base64url&#x27;);
+    const tokenHash = this.hashToken(rawRefreshToken);
+    const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000); // 14 days
+
+    await this.prisma.refreshToken.create({
+      data: {
+        userId: user.id,
+        familyId,
+        tokenHash,
+        expiresAt,
+      },
+    });
+
+    const payload: AccessTokenPayload = {
+      sub: user.id,
+      orgId: user.organizationId,
+      role: user.role,
+      jti: crypto.randomUUID(),
+    };
+
+    const accessToken = await this.jwtService.signAsync(payload, { expiresIn: &#x27;15m&#x27; });
+    return { accessToken, refreshToken: rawRefreshToken };
+  }
+
+  async rotateRefreshToken(rawRefreshToken: string) {
+    const tokenHash = this.hashToken(rawRefreshToken);
+    const existing = await this.prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (!existing) {
+      throw new UnauthorizedException(&#x27;Invalid refresh token.&#x27;);
+    }
+
+    // Reuse detection: token was already rotated/revoked
+    if (existing.revokedAt !== null) {
+      await this.prisma.refreshToken.updateMany({
+        where: { familyId: existing.familyId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      throw new UnauthorizedException(&#x27;Refresh token reuse detected. Session revoked.&#x27;);
+    }
+
+    if (existing.expiresAt &lt; new Date() || !existing.user.isActive || existing.user.deletedAt) {
+      throw new UnauthorizedException(&#x27;Refresh token expired or user inactive.&#x27;);
+    }
+
+    // Atomically revoke old token and issue new pair in same family
+    await this.prisma.refreshToken.update({
+      where: { id: existing.id },
+      data: { revokedAt: new Date() },
+    });
+
+    return this.issueTokenPair(existing.user, existing.familyId);
+  }
+}</code></pre></div>
+<h3 id="custom-nestjs-guards-and-decorators">Custom NestJS Guards and Decorators</h3>
+<p>With JWTs verified, enforce RBAC declaratively across controllers using <code>@Public()</code>, <code>@Roles(...)</code>, and <code>@CurrentUser()</code> decorators backed by global <code>APP_GUARD</code> providers. Registering <code>JwtAuthGuard</code> and <code>RolesGuard</code> globally ensures endpoints are <strong>deny-by-default</strong> unless explicitly marked <code>@Public()</code>.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// auth/decorators.ts
+import { createParamDecorator, ExecutionContext, SetMetadata } from &#x27;@nestjs/common&#x27;;
+import { Role } from &#x27;@prisma/client&#x27;;
+
+export const IS_PUBLIC_KEY = &#x27;isPublic&#x27;;
+export const ROLES_KEY = &#x27;roles&#x27;;
+
+export const Public = () =&gt; SetMetadata(IS_PUBLIC_KEY, true);
+export const Roles = (...roles: Role[]) =&gt; SetMetadata(ROLES_KEY, roles);
+
+export const CurrentUser = createParamDecorator((_data: unknown, ctx: ExecutionContext) =&gt; {
+  const request = ctx.switchToHttp().getRequest();
+  return request.user;
+});
+
+// auth/roles.guard.ts
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from &#x27;@nestjs/common&#x27;;
+import { Reflector } from &#x27;@nestjs/core&#x27;;
+import { Role } from &#x27;@prisma/client&#x27;;
+import { IS_PUBLIC_KEY, ROLES_KEY } from &#x27;./decorators&#x27;;
+
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const isPublic = this.reflector.getAllAndOverride&lt;boolean&gt;(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) return true;
+
+    const requiredRoles = this.reflector.getAllAndOverride&lt;Role[]&gt;(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (!requiredRoles || requiredRoles.length === 0) {
+      return true;
+    }
+
+    const { user } = context.switchToHttp().getRequest();
+    if (!user || !requiredRoles.includes(user.role)) {
+      throw new ForbiddenException(&#x27;Insufficient role permissions for this resource.&#x27;);
+    }
+    return true;
+  }
+}</code></pre></div>
+<hr>
+<h2 id="3-asynchronous-job-processing-with-redis-bullmq">3. Asynchronous Job Processing with Redis &amp; BullMQ</h2>
+<p>An HRMS performs several operations that must never run inside an HTTP request lifecycle:</p>
+<ul>
+<li><strong>Transactional OTP and notification emails</strong> (latency-sensitive, external SMTP/API calls).</li>
+<li><strong>Bulk attendance CSV imports</strong> (CPU + DB write intensive, thousands of rows).</li>
+<li><strong>Monthly payroll and attendance report generation</strong> (heavy aggregations, file streaming to S3/R2).</li>
+</ul>
+<p>Using <strong>BullMQ</strong> on top of Redis gives us durable job persistence, delayed retries, concurrency limits, rate limiting, and worker isolation.</p>
+<h3 id="queue-topology-and-retry-strategies">Queue Topology and Retry Strategies</h3>
+<p>A common mistake is dumping all background jobs into a single <code>default</code> queue. If an HR admin uploads a 50,000-row attendance CSV that saturates all worker slots for 4 minutes, OTP login emails queued behind it will time out for every user trying to log in.</p>
+<p>Separate queues by <strong>latency SLA and resource profile</strong>:</p>
+<table><thead><tr><th>Queue Name</th><th>Workload</th><th>Concurrency</th><th>Retry Strategy</th><th>Failure Handling</th></tr></thead><tbody><tr><td><code>notifications</code></td><td>OTP emails, leave alerts</td><td>High (20–50)</td><td>5 attempts, exponential backoff (<code>1000ms</code> base + jitter)</td><td>Alert on-call; fallback SMTP provider</td></tr><tr><td><code>attendance-import</code></td><td>Bulk CSV parsing &amp; upserts</td><td>Low (2–4)</td><td>3 attempts, exponential backoff (<code>5000ms</code> base)</td><td>Move permanent validation errors to DLQ immediately</td></tr><tr><td><code>reports</code></td><td>Payroll / attendance PDF/CSV</td><td>Low (2–5)</td><td>3 attempts, exponential backoff (<code>10000ms</code> base)</td><td>Emit <code>report.failed</code> WS event to requester</td></tr></tbody></table>
+<h3 id="idempotent-workers-and-dead-letter-queues-dlq">Idempotent Workers and Dead-Letter Queues (DLQ)</h3>
+<p>In distributed systems, <strong>at-least-once delivery</strong> means a worker may execute the same job twice (for example, if a pod crashes right after committing to PostgreSQL but before acknowledging the Redis lock). Workers must therefore be <strong>idempotent</strong>:</p>
+<ol>
+<li><strong>Deterministic <code>jobId</code> deduplication</strong>: When enqueueing a monthly report or an OTP email, supply a deterministic <code>jobId</code> (e.g., <code>attendance-report:${orgId}:${month}</code>). BullMQ ignores duplicate additions while a job with that ID is active or waiting.</li>
+<li><strong>Idempotent database writes</strong>: For bulk attendance imports, use <code>prisma.attendanceRecord.createMany({ data: rows, skipDuplicates: true })</code> or PostgreSQL <code>INSERT ... ON CONFLICT ("organizationId", "userId", "workDate") DO UPDATE</code> so re-running a failed chunk never creates duplicate records.</li>
+<li><strong>Dead-Letter Queues &amp; <code>UnrecoverableError</code></strong>: Transient errors (network timeouts, DB deadlocks) should retry with exponential backoff. Permanent errors (malformed CSV headers, missing <code>organizationId</code>) should throw BullMQ's <code>UnrecoverableError</code> to skip useless retries and move straight to a <code>failed</code> state or dedicated DLQ for admin inspection.</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>import { Processor, WorkerHost, OnWorkerEvent } from &#x27;@nestjs/bullmq&#x27;;
+import { Injectable, Logger, OnModuleDestroy } from &#x27;@nestjs/common&#x27;;
+import { InjectQueue } from &#x27;@nestjs/bullmq&#x27;;
+import { Job, Queue, UnrecoverableError } from &#x27;bullmq&#x27;;
+import { PrismaService } from &#x27;../prisma/prisma.service&#x27;;
+import { RealtimeGateway } from &#x27;../realtime/realtime.gateway&#x27;;
+
+export interface AttendanceImportJobData {
+  organizationId: string;
+  requestedByUserId: string;
+  fileKey: string;
+  batchId: string;
+}
+
+@Injectable()
+export class JobsProducer {
+  constructor(
+    @InjectQueue(&#x27;attendance-import&#x27;) private readonly importQueue: Queue,
+    @InjectQueue(&#x27;notifications&#x27;) private readonly notificationQueue: Queue,
+  ) {}
+
+  async enqueueAttendanceImport(data: AttendanceImportJobData) {
+    return this.importQueue.add(&#x27;process-csv&#x27;, data, {
+      jobId: `import-${data.organizationId}-${data.batchId}`, // Deduplicates accidental double-clicks
+      attempts: 3,
+      backoff: { type: &#x27;exponential&#x27;, delay: 5000 },
+      removeOnComplete: { age: 3600, count: 500 },
+      removeOnFail: false, // Retain failed jobs for DLQ inspection/replay
+    });
+  }
+
+  async enqueueOtpEmail(email: string, otp: string, correlationId: string) {
+    return this.notificationQueue.add(
+      &#x27;send-otp&#x27;,
+      { email, otp, correlationId },
+      {
+        attempts: 5,
+        backoff: { type: &#x27;exponential&#x27;, delay: 1000 },
+        removeOnComplete: true,
+        removeOnFail: { age: 86400 },
+      },
+    );
+  }
+}
+
+@Processor(&#x27;attendance-import&#x27;, {
+  concurrency: 2,
+  lockDuration: 60_000, // 60s lock; worker renews automatically while event loop is healthy
+})
+export class AttendanceImportProcessor extends WorkerHost implements OnModuleDestroy {
+  private readonly logger = new Logger(AttendanceImportProcessor.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtime: RealtimeGateway,
+    @InjectQueue(&#x27;attendance-import-dlq&#x27;) private readonly dlq: Queue,
+  ) {
+    super();
+  }
+
+  async process(job: Job&lt;AttendanceImportJobData&gt;): Promise&lt;{ inserted: number }&gt; {
+    const { organizationId, requestedByUserId, fileKey, batchId } = job.data;
+    this.logger.log(`Processing attendance batch ${batchId} for org ${organizationId}`);
+
+    const parsedRows = await this.parseAndValidateCsv(fileKey);
+    if (parsedRows.length === 0) {
+      // Permanent failure: do not retry
+      throw new UnrecoverableError(`CSV ${fileKey} contained no valid attendance rows.`);
+    }
+
+    // Chunked idempotent upserts inside bounded batches
+    const CHUNK_SIZE = 500;
+    let totalProcessed = 0;
+
+    for (let i = 0; i &lt; parsedRows.length; i += CHUNK_SIZE) {
+      const chunk = parsedRows.slice(i, i + CHUNK_SIZE);
+      await this.prisma.attendanceRecord.createMany({
+        data: chunk.map((row) =&gt; ({
+          organizationId,
+          userId: row.userId,
+          workDate: row.workDate,
+          checkInAt: row.checkInAt,
+          checkOutAt: row.checkOutAt,
+          status: row.status,
+          source: &#x27;CSV_IMPORT&#x27;,
+        })),
+        skipDuplicates: true,
+      });
+
+      totalProcessed += chunk.length;
+      await job.updateProgress(Math.round((totalProcessed / parsedRows.length) * 100));
+    }
+
+    // Notify the initiating HR user over WebSockets
+    this.realtime.emitToUser(requestedByUserId, &#x27;attendance.import.completed&#x27;, {
+      batchId,
+      processed: totalProcessed,
+    });
+
+    return { inserted: totalProcessed };
+  }
+
+  @OnWorkerEvent(&#x27;failed&#x27;)
+  async onFailed(job: Job&lt;AttendanceImportJobData&gt;, error: Error) {
+    const isExhausted = job.attemptsMade &gt;= (job.opts.attempts ?? 1);
+    if (isExhausted || error instanceof UnrecoverableError) {
+      this.logger.error(`Job ${job.id} permanently failed; routing to DLQ: ${error.message}`);
+      await this.dlq.add(&#x27;dead-letter&#x27;, {
+        originalJobId: job.id,
+        data: job.data,
+        error: error.message,
+        failedAt: new Date().toISOString(),
+      });
+    }
+  }
+
+  async onModuleDestroy() {
+    // Graceful shutdown: wait for active jobs to finish before SIGTERM exits
+    this.logger.log(&#x27;Closing attendance-import worker gracefully...&#x27;);
+    await this.worker.close();
+  }
+
+  private async parseAndValidateCsv(_fileKey: string): Promise&lt;any[]&gt; {
+    // Stream from S3/R2 and validate rows with Zod/csv-parse
+    return [];
+  }
+}</code></pre></div>
+<h3 id="graceful-shutdown">Graceful Shutdown</h3>
+<p>In Kubernetes or ECS, deployments send <code>SIGTERM</code> to old pods while new pods spin up. If NestJS terminates immediately, an active BullMQ job is left dangling until its <code>lockDuration</code> expires, causing stalled-job delays or partial processing. Enabling <code>app.enableShutdownHooks()</code> in <code>main.ts</code> and calling <code>await this.worker.close()</code> inside <code>OnModuleDestroy</code> ensures BullMQ stops picking up new jobs and waits for in-flight jobs to complete before the process exits.</p>
+<hr>
+<h2 id="4-real-time-state-synchronization-with-nestjs-websockets">4. Real-Time State Synchronization with NestJS WebSockets</h2>
+<p>HRMS dashboards feel broken when a manager approves a leave request and the employee still sees <code>PENDING</code> until they hit refresh, or when HR triggers a bulk attendance export and has to poll an endpoint every 3 seconds. NestJS WebSockets (backed by <strong>Socket.IO</strong>) solve this cleanly—provided you design for horizontal scaling, strict authentication, and intermittent client networks.</p>
+<h3 id="horizontal-scaling-with-the-redis-pubsub-adapter">Horizontal Scaling with the Redis Pub/Sub Adapter</h3>
+<p>A single NestJS instance holds WebSocket connections in local memory. The moment you scale to two or more pods behind a load balancer, a socket connected to Pod A will miss events emitted by a REST controller or BullMQ worker running on Pod B.</p>
+<p>To bridge pods, attach <code>@socket.io/redis-adapter</code> using a custom NestJS <code>IoAdapter</code>. The adapter maintains dedicated <code>pubClient</code> and <code>subClient</code> Redis connections so any <code>server.to(room).emit(...)</code> call is broadcast across all pods via Redis Pub/Sub.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>import { INestApplicationContext, Logger } from &#x27;@nestjs/common&#x27;;
+import { IoAdapter } from &#x27;@nestjs/platform-socket.io&#x27;;
+import { createAdapter } from &#x27;@socket.io/redis-adapter&#x27;;
+import { ServerOptions } from &#x27;socket.io&#x27;;
+import Redis from &#x27;ioredis&#x27;;
+
+export class RedisIoAdapter extends IoAdapter {
+  private adapterConstructor: ReturnType&lt;typeof createAdapter&gt;;
+  private readonly logger = new Logger(RedisIoAdapter.name);
+
+  constructor(
+    app: INestApplicationContext,
+    private readonly redisUrl: string,
+  ) {
+    super(app);
+  }
+
+  async connectToRedis(): Promise&lt;void&gt; {
+    const pubClient = new Redis(this.redisUrl, { maxRetriesPerRequest: null });
+    const subClient = pubClient.duplicate();
+
+    await Promise.all([
+      new Promise&lt;void&gt;((resolve) =&gt; pubClient.once(&#x27;ready&#x27;, resolve)),
+      new Promise&lt;void&gt;((resolve) =&gt; subClient.once(&#x27;ready&#x27;, resolve)),
+    ]);
+
+    this.adapterConstructor = createAdapter(pubClient, subClient);
+    this.logger.log(&#x27;Socket.IO Redis Pub/Sub adapter connected&#x27;);
+  }
+
+  createIOServer(port: number, options?: ServerOptions) {
+    const server = super.createIOServer(port, {
+      ...options,
+      cors: {
+        origin: process.env.FRONTEND_ORIGIN,
+        credentials: true,
+      },
+      pingInterval: 25_000,
+      pingTimeout: 20_000,
+    });
+    server.adapter(this.adapterConstructor);
+    return server;
+  }
+}</code></pre></div>
+<h3 id="jwt-handshake-authentication-and-room-based-broadcasting">JWT Handshake Authentication and Room-Based Broadcasting</h3>
+<p>Never trust client-emitted <code>joinRoom</code> events with raw <code>organizationId</code> or <code>role</code> strings—an attacker could simply emit <code>{ organizationId: 'victim-org' }</code> and eavesdrop on another company's leave approvals. Instead:</p>
+<ol>
+<li><strong>Authenticate during the handshake</strong>: Extract the JWT from <code>socket.handshake.auth?.token</code> (never from URL query strings, which leak into access logs). Verify it with <code>JwtService.verifyAsync</code> inside <code>handleConnection</code> (or an <code>io.use()</code> middleware). If verification fails, call <code>client.disconnect(true)</code> immediately.</li>
+<li><strong>Server-derived room membership</strong>: Derive rooms exclusively from the verified JWT claims (<code>sub</code>, <code>orgId</code>, <code>role</code>):</li>
+</ol>
+<ul>
+<li><code>org:${orgId}</code> — Organization-wide announcements (e.g., holiday calendar updates).</li>
+<li><code>org:${orgId}:role:HR</code> and <code>org:${orgId}:role:ADMIN</code> — Privileged events (e.g., new leave requests submitted, bulk import status).</li>
+<li><code>user:${userId}</code> — Personal notifications (e.g., your leave request was approved, your report download is ready).</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>import {
+  OnGatewayConnection,
+  OnGatewayDisconnect,
+  WebSocketGateway,
+  WebSocketServer,
+} from &#x27;@nestjs/websockets&#x27;;
+import { Logger } from &#x27;@nestjs/common&#x27;;
+import { JwtService } from &#x27;@nestjs/jwt&#x27;;
+import { Server, Socket } from &#x27;socket.io&#x27;;
+import { AccessTokenPayload } from &#x27;../auth/token.service&#x27;;
+
+@WebSocketGateway({ namespace: &#x27;/realtime&#x27; })
+export class RealtimeGateway implements OnGatewayConnection, OnGatewayDisconnect {
+  @WebSocketServer()
+  server: Server;
+
+  private readonly logger = new Logger(RealtimeGateway.name);
+
+  constructor(private readonly jwtService: JwtService) {}
+
+  async handleConnection(client: Socket) {
+    try {
+      const token = client.handshake.auth?.token as string | undefined;
+      if (!token) {
+        client.disconnect(true);
+        return;
+      }
+
+      const payload = await this.jwtService.verifyAsync&lt;AccessTokenPayload&gt;(token);
+      client.data.user = payload;
+
+      // Join server-authoritative tenant, role, and personal rooms
+      await client.join([
+        `org:${payload.orgId}`,
+        `org:${payload.orgId}:role:${payload.role}`,
+        `user:${payload.sub}`,
+      ]);
+
+      this.logger.debug(`Socket ${client.id} joined org=${payload.orgId} role=${payload.role}`);
+    } catch {
+      this.logger.warn(`Rejected unauthenticated socket ${client.id}`);
+      client.disconnect(true);
+    }
+  }
+
+  handleDisconnect(client: Socket) {
+    this.logger.debug(`Socket ${client.id} disconnected`);
+  }
+
+  emitToUser(userId: string, event: string, data: unknown) {
+    this.server.to(`user:${userId}`).emit(event, data);
+  }
+
+  emitToOrgRoles(orgId: string, roles: string[], event: string, data: unknown) {
+    const rooms = roles.map((role) =&gt; `org:${orgId}:role:${role}`);
+    this.server.to(rooms).emit(event, data);
+  }
+}</code></pre></div>
+<h3 id="handling-reconnecting-clients-and-missed-events">Handling Reconnecting Clients and Missed Events</h3>
+<p>Corporate VPNs drop, laptops sleep, and mobile browsers background tabs. When a Socket.IO client reconnects, it may have missed events emitted while offline. Relying solely on WebSockets for state durability is fragile. Treat WebSockets as a <strong>real-time invalidation and delta channel</strong>, backed by REST catch-up on reconnect:</p>
+<ul>
+<li>Configure exponential backoff with randomization (<code>reconnectionDelay: 1000</code>, <code>reconnectionDelayMax: 30000</code>, <code>randomizationFactor: 0.5</code>) so a brief pod restart does not trigger a thundering-herd reconnect storm.</li>
+<li>Refresh the JWT before reconnecting if the access token has expired, using a callback in <code>auth: (cb) =&gt; cb({ token: getAccessToken() })</code>.</li>
+<li>On the <code>connect</code> event (specifically when <code>socket.recovered === false</code> after a disconnect), invalidate active TanStack Query caches so the client reconciles any missed state from PostgreSQL.</li>
+</ul>
+<hr>
+<h2 id="5-multi-role-frontend-architecture-in-react-typescript-vite">5. Multi-Role Frontend Architecture in React + TypeScript + Vite</h2>
+<p>A multi-role HRMS frontend must enforce clear UI boundaries between <strong>Admin</strong>, <strong>HR</strong>, <strong>Manager</strong>, and <strong>Employee</strong> views while keeping bundle sizes lean and synchronizing live WebSocket updates with server state without race conditions.</p>
+<h3 id="role-aware-route-guards-and-lazy-loaded-bundles">Role-Aware Route Guards and Lazy-Loaded Bundles</h3>
+<p>Using React Router and <code>React.lazy</code>, split heavy administrative modules (such as Payroll Runs or Bulk Attendance CSV Importers) into separate Vite chunks. Employees never download HR/Admin JavaScript bundles, and <code>RoleGuard</code> prevents unauthorized navigation cleanly:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="tsx"><code>import { Navigate, Outlet, useLocation } from &#x27;react-router-dom&#x27;;
+import { useAuthStore, Role } from &#x27;../stores/auth.store&#x27;;
+
+interface RoleGuardProps {
+  allowedRoles: Role[];
+}
+
+export function RoleGuard({ allowedRoles }: RoleGuardProps) {
+  const { user, isBootstrapping } = useAuthStore();
+  const location = useLocation();
+
+  if (isBootstrapping) {
+    return &lt;div className=&quot;p-8 text-sm text-slate-500&quot;&gt;Verifying session...&lt;/div&gt;;
+  }
+
+  if (!user) {
+    return &lt;Navigate to=&quot;/login&quot; state={{ from: location }} replace /&gt;;
+  }
+
+  if (!allowedRoles.includes(user.role)) {
+    return &lt;Navigate to=&quot;/unauthorized&quot; replace /&gt;;
+  }
+
+  return &lt;Outlet /&gt;;
+}</code></pre></div>
+<h3 id="optimistic-updates-with-tanstack-query">Optimistic Updates with TanStack Query</h3>
+<p>When a manager clicks <strong>Approve</strong> on a leave request, waiting 300–600ms for the round-trip before updating the UI feels sluggish. With TanStack Query, we apply an <strong>optimistic update</strong> inside <code>onMutate</code>, snapshot the previous cache for rollback on <code>onError</code> (for example, if the server returns <code>409 Conflict</code> due to optimistic concurrency), and reconcile on <code>onSettled</code>:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="tsx"><code>import { useMutation, useQueryClient } from &#x27;@tanstack/react-query&#x27;;
+import { apiClient } from &#x27;../lib/api-client&#x27;;
+
+export interface LeaveItem {
+  id: string;
+  status: &#x27;PENDING&#x27; | &#x27;APPROVED&#x27; | &#x27;REJECTED&#x27; | &#x27;CANCELLED&#x27;;
+  version: number;
+}
+
+export const leaveKeys = {
+  all: (orgId: string) =&gt; [&#x27;leaves&#x27;, orgId] as const,
+  list: (orgId: string, status: string) =&gt; [...leaveKeys.all(orgId), &#x27;list&#x27;, status] as const,
+};
+
+export function useApproveLeave(orgId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ leaveId, version }: { leaveId: string; version: number }) =&gt; {
+      const { data } = await apiClient.patch&lt;LeaveItem&gt;(`/leaves/${leaveId}/approve`, { version });
+      return data;
+    },
+    onMutate: async ({ leaveId }) =&gt; {
+      await queryClient.cancelQueries({ queryKey: leaveKeys.all(orgId) });
+      const previousPending = queryClient.getQueryData&lt;LeaveItem[]&gt;(leaveKeys.list(orgId, &#x27;PENDING&#x27;));
+
+      queryClient.setQueryData&lt;LeaveItem[]&gt;(leaveKeys.list(orgId, &#x27;PENDING&#x27;), (old) =&gt;
+        old ? old.filter((item) =&gt; item.id !== leaveId) : [],
+      );
+
+      return { previousPending };
+    },
+    onError: (_err, _vars, context) =&gt; {
+      if (context?.previousPending) {
+        queryClient.setQueryData(leaveKeys.list(orgId, &#x27;PENDING&#x27;), context.previousPending);
+      }
+    },
+    onSettled: () =&gt; {
+      queryClient.invalidateQueries({ queryKey: leaveKeys.all(orgId) });
+    },
+  });
+}</code></pre></div>
+<h3 id="websocket-event-reconciliation-with-the-query-cache">WebSocket Event Reconciliation with the Query Cache</h3>
+<p>Rather than opening WebSocket listeners inside individual page components (which causes duplicate listeners and memory leaks), mount a single <code>useRealtimeSync</code> hook at the authenticated layout root. It subscribes to typed server events and reconciles them directly with TanStack Query:</p>
+<ul>
+<li><strong>Direct cache patching</strong> (<code>setQueryData</code>) for small, self-contained deltas (such as updating a single leave status badge).</li>
+<li><strong>Targeted invalidation</strong> (<code>invalidateQueries</code>) for aggregate views (such as attendance summary counters or paginated tables where sort order/counts change).</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="tsx"><code>import { useEffect } from &#x27;react&#x27;;
+import { useQueryClient } from &#x27;@tanstack/react-query&#x27;;
+import { io, Socket } from &#x27;socket.io-client&#x27;;
+import { useAuthStore } from &#x27;../stores/auth.store&#x27;;
+import { leaveKeys } from &#x27;../hooks/useApproveLeave&#x27;;
+
+export function useRealtimeSync() {
+  const queryClient = useQueryClient();
+  const { user, getFreshAccessToken } = useAuthStore();
+
+  useEffect(() =&gt; {
+    if (!user) return;
+
+    const socket: Socket = io(`${import.meta.env.VITE_WS_URL}/realtime`, {
+      transports: [&#x27;websocket&#x27;],
+      auth: async (cb) =&gt; {
+        const token = await getFreshAccessToken();
+        cb({ token });
+      },
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 30000,
+      randomizationFactor: 0.5,
+    });
+
+    let hasConnectedBefore = false;
+
+    socket.on(&#x27;connect&#x27;, () =&gt; {
+      if (hasConnectedBefore &amp;&amp; !socket.recovered) {
+        // Reconcile any state missed while offline
+        queryClient.invalidateQueries({ queryKey: leaveKeys.all(user.organizationId) });
+        queryClient.invalidateQueries({ queryKey: [&#x27;attendance&#x27;, user.organizationId] });
+      }
+      hasConnectedBefore = true;
+    });
+
+    socket.on(&#x27;leave.updated&#x27;, (event: { leaveId: string; status: string }) =&gt; {
+      queryClient.invalidateQueries({ queryKey: leaveKeys.all(user.organizationId) });
+    });
+
+    socket.on(&#x27;attendance.import.completed&#x27;, () =&gt; {
+      queryClient.invalidateQueries({ queryKey: [&#x27;attendance&#x27;, user.organizationId] });
+    });
+
+    return () =&gt; {
+      socket.disconnect();
+    };
+  }, [user, queryClient, getFreshAccessToken]);
+}</code></pre></div>
+<hr>
+<h2 id="6-performance-caching-testing-and-production-observability">6. Performance, Caching, Testing, and Production Observability</h2>
+<h3 id="multi-layer-caching-and-prisma-query-hygiene">Multi-Layer Caching and Prisma Query Hygiene</h3>
+<p>Not every read should hit PostgreSQL. Organization-level settings (leave policies, holiday calendars, timezone) change rarely but are read on almost every request. Use a <strong>cache-aside pattern</strong> in Redis with a short-to-medium TTL (e.g., 5–15 minutes) and explicit cache invalidation (<code>redis.del</code>) whenever HR updates a policy.</p>
+<p>At the Prisma layer, enforce three non-negotiable rules in code reviews:</p>
+<ol>
+<li><strong>Always project with <code>select</code></strong>: Never return full <code>User</code> models when only <code>id</code>, <code>fullName</code>, and <code>role</code> are needed—especially inside list endpoints.</li>
+<li><strong>Use cursor-based pagination for <code>AuditLog</code> and <code>AttendanceRecord</code></strong>: Offset pagination (<code>skip: 50000, take: 50</code>) forces PostgreSQL to scan and discard 50,000 rows. Cursor pagination (<code>cursor: { id: lastId }, take: 50</code>) uses the B-tree index in $O(\log N)$ time.</li>
+<li><strong>Keep transactions short</strong>: Never perform HTTP calls, S3 uploads, or BullMQ enqueueing inside <code>prisma.$transaction(...)</code> unless using a transactional outbox table, as holding a DB connection open starves the PgBouncer pool.</li>
+</ol>
+<h3 id="integration-testing-with-testcontainers">Integration Testing with Testcontainers</h3>
+<p>Mocking Prisma and Redis in unit tests is fast for pure business logic, but mocks cannot catch PostgreSQL partial unique index violations, Prisma <code>$extends</code> edge cases, or Redis Lua/ZSET rate-limiting bugs. Pair unit tests with <strong>Testcontainers</strong> integration tests that spin up real ephemeral PostgreSQL and Redis containers in CI:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>import { Test } from &#x27;@nestjs/testing&#x27;;
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from &#x27;@testcontainers/postgresql&#x27;;
+import { RedisContainer, StartedRedisContainer } from &#x27;@testcontainers/redis&#x27;;
+import { execSync } from &#x27;child_process&#x27;;
+import Redis from &#x27;ioredis&#x27;;
+import { OtpService } from &#x27;../src/auth/otp.service&#x27;;
+import { ConfigService } from &#x27;@nestjs/config&#x27;;
+
+describe(&#x27;OtpService (Integration with Redis)&#x27;, () =&gt; {
+  let redisContainer: StartedRedisContainer;
+  let redis: Redis;
+  let otpService: OtpService;
+
+  beforeAll(async () =&gt; {
+    redisContainer = await new RedisContainer(&#x27;redis:7-alpine&#x27;).start();
+    redis = new Redis(redisContainer.getConnectionUrl());
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        OtpService,
+        { provide: Redis, useValue: redis },
+        {
+          provide: ConfigService,
+          useValue: { getOrThrow: () =&gt; &#x27;test-hmac-pepper-secret-value&#x27; },
+        },
+      ],
+    }).compile();
+
+    otpService = moduleRef.get(OtpService);
+  }, 60_000);
+
+  afterAll(async () =&gt; {
+    await redis.quit();
+    await redisContainer.stop();
+  });
+
+  it(&#x27;locks out user after 5 failed OTP verification attempts&#x27;, async () =&gt; {
+    const email = &#x27;hr.admin@acme.test&#x27;;
+    const otp = await otpService.issueOtp(email, &#x27;127.0.0.1&#x27;);
+    expect(otp).toHaveLength(6);
+
+    for (let i = 0; i &lt; 4; i++) {
+      await expect(otpService.verifyOtp(email, &#x27;000000&#x27;)).rejects.toThrow(&#x27;Invalid OTP code.&#x27;);
+    }
+
+    // 5th failure triggers 15-minute lockout
+    await expect(otpService.verifyOtp(email, &#x27;000000&#x27;)).rejects.toThrow(&#x27;Maximum attempts exceeded&#x27;);
+    // Even the valid OTP is now rejected while locked
+    await expect(otpService.verifyOtp(email, otp)).rejects.toThrow(&#x27;Too many failed attempts&#x27;);
+  });
+});</code></pre></div>
+<h3 id="production-observability-correlation-ids-and-health-probes">Production Observability, Correlation IDs, and Health Probes</h3>
+<p>When a user reports "my attendance import never showed up," you need to trace a single request across HTTP -&gt; BullMQ -&gt; PostgreSQL -&gt; Socket.IO.</p>
+<ol>
+<li><strong>Structured JSON Logging (<code>nestjs-pino</code>)</strong>: Attach a <code>correlationId</code> (<code>x-request-id</code> header or generated UUID) to every incoming request, pass it inside BullMQ job payloads (<code>{ ..., correlationId }</code>), and log it in every worker and WebSocket event.</li>
+<li><strong>Readiness &amp; Liveness Probes (<code>@nestjs/terminus</code>)</strong>: Expose <code>/health/live</code> (process up) and <code>/health/ready</code> (verifies <code>SELECT 1</code> on Prisma and <code>PING</code> on Redis) so Kubernetes stops routing traffic to pods experiencing Redis or database connectivity drops.</li>
+<li><strong>Key Production Metrics &amp; Alerting</strong>:</li>
+</ol>
+<table><thead><tr><th>Signal</th><th>Source</th><th>Warning Threshold</th><th>Actionable Remediation</th></tr></thead><tbody><tr><td><strong>Queue Waiting Depth</strong></td><td>BullMQ (<code>notifications</code>)</td><td>&gt; 200 jobs for 2 mins</td><td>Scale worker replicas or check SMTP provider latency</td></tr><tr><td><strong>DLQ Count</strong></td><td>BullMQ (<code>*-dlq</code>)</td><td>&gt; 0 new jobs</td><td>Inspect malformed payloads or schema regressions</td></tr><tr><td><strong>DB Pool Wait Time</strong></td><td>Prisma / PgBouncer</td><td>&gt; 100ms p95 wait</td><td>Reduce transaction duration or increase PgBouncer <code>default_pool_size</code></td></tr><tr><td><strong>Redis Memory Usage</strong></td><td>Redis <code>INFO memory</code></td><td>&gt; 75% <code>maxmemory</code></td><td>Audit keys missing TTLs; separate BullMQ Redis from cache Redis</td></tr><tr><td><strong>WS Disconnect Rate</strong></td><td>Socket.IO metrics</td><td>&gt; 5% spike in 1 min</td><td>Check load balancer idle timeouts and sticky-session / WS upgrade config</td></tr></tbody></table>
+<hr>
+<h2 id="production-deployment-checklist">Production Deployment Checklist</h2>
+<p>Before shipping this NestJS + Prisma + Redis + WebSocket HRMS architecture to production, verify every item below:</p>
+<ul>
+<li><strong>Database</strong>: <code>pgbouncer=true</code> enabled in <code>DATABASE_URL</code>, <code>DIRECT_URL</code> configured for migrations, partial unique indexes applied for soft-deleted models, and cursor pagination enforced on audit/attendance tables.</li>
+<li><strong>Auth &amp; Security</strong>: <code>OTP_HMAC_SECRET</code> stored in a secrets manager, Redis sliding-window rate limits active on <code>/auth/otp</code>, refresh token reuse detection revoking token families, and <code>RolesGuard</code> registered globally.</li>
+<li><strong>Queues</strong>: Latency-sensitive <code>notifications</code> queue isolated from heavy <code>attendance-import</code> and <code>reports</code> queues, <code>UnrecoverableError</code> used for permanent validation failures, and <code>OnModuleDestroy</code> closing BullMQ workers gracefully.</li>
+<li><strong>WebSockets</strong>: <code>@socket.io/redis-adapter</code> configured for multi-pod broadcasting, JWT verified on <code>handleConnection</code>, rooms derived strictly from token claims, and React clients reconciling missed state on reconnect.</li>
+<li><strong>Observability</strong>: Correlation IDs propagated from HTTP to BullMQ and WebSockets, <code>/health/ready</code> checking both PostgreSQL and Redis, and Prometheus alerts configured for queue depth and DLQ growth.</li>
+</ul>
+                </div>
+
+                <nav class="article-pager" aria-label="Article navigation"><a href="running-local-llms-in-2026-vram-scaling.html" class="pager-link"><span class="pager-dir">← Previous</span><span class="pager-title">Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines</span></a><a href="dual-payment-gateways-stripe-razorpay.html" class="pager-link pager-next"><span class="pager-dir">Next →</span><span class="pager-title">Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB</span></a></nav>
+                <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="dual-payment-gateways-stripe-razorpay.html" class="related-card"><span class="article-type-badge">Publication</span><h4>Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB</h4><span class="related-meta">Aug 22, 2026</span></a><a href="postgresql-17-18-performance-tuning.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>PostgreSQL 17 &amp; 18 Performance Tuning: Memory Allocation (work_mem), Huge Pages, and IO Concurrency for Production OLTP</h4><span class="related-meta">Nov 06, 2026</span></a><a href="multi-repo-product-suites-architecture.html" class="related-card"><span class="article-type-badge">Article</span><h4>Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients</h4><span class="related-meta">Nov 18, 2026</span></a></div></section>
+            </article>
+            
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-card">
+                <div class="toc-title">On this page</div>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#1-domain-modeling-with-prisma">1. Domain Modeling with Prisma</a></li><li class="toc-level-3"><a href="#multi-role-rbac-and-organizational-hierarchy">Multi-Role RBAC and Organizational Hierarchy</a></li><li class="toc-level-3"><a href="#attendance-leave-requests-payroll-and-audit-logs">Attendance, Leave Requests, Payroll, and Audit Logs</a></li><li class="toc-level-3"><a href="#soft-deletes-partial-unique-indexes-and-prisma-extensions">Soft Deletes, Partial Unique Indexes, and Prisma Extensions</a></li><li class="toc-level-3"><a href="#optimistic-concurrency-for-leave-approvals">Optimistic Concurrency for Leave Approvals</a></li><li class="toc-level-3"><a href="#indexing-and-connection-pooling-strategy">Indexing and Connection Pooling Strategy</a></li><li class="toc-level-2"><a href="#2-otp-verified-jwt-authentication">2. OTP-Verified JWT Authentication</a></li><li class="toc-level-3"><a href="#cryptographically-random-otps-and-hmac-hashing">Cryptographically Random OTPs and HMAC Hashing</a></li><li class="toc-level-3"><a href="#sliding-window-rate-limiting-and-brute-force-lockouts">Sliding-Window Rate Limiting and Brute-Force Lockouts</a></li><li class="toc-level-3"><a href="#jwt-access-refresh-token-rotation">JWT Access + Refresh Token Rotation</a></li><li class="toc-level-3"><a href="#custom-nestjs-guards-and-decorators">Custom NestJS Guards and Decorators</a></li><li class="toc-level-2"><a href="#3-asynchronous-job-processing-with-redis-bullmq">3. Asynchronous Job Processing with Redis &amp; BullMQ</a></li><li class="toc-level-3"><a href="#queue-topology-and-retry-strategies">Queue Topology and Retry Strategies</a></li><li class="toc-level-3"><a href="#idempotent-workers-and-dead-letter-queues-dlq">Idempotent Workers and Dead-Letter Queues (DLQ)</a></li><li class="toc-level-3"><a href="#graceful-shutdown">Graceful Shutdown</a></li><li class="toc-level-2"><a href="#4-real-time-state-synchronization-with-nestjs-websockets">4. Real-Time State Synchronization with NestJS WebSockets</a></li><li class="toc-level-3"><a href="#horizontal-scaling-with-the-redis-pubsub-adapter">Horizontal Scaling with the Redis Pub/Sub Adapter</a></li><li class="toc-level-3"><a href="#jwt-handshake-authentication-and-room-based-broadcasting">JWT Handshake Authentication and Room-Based Broadcasting</a></li><li class="toc-level-3"><a href="#handling-reconnecting-clients-and-missed-events">Handling Reconnecting Clients and Missed Events</a></li><li class="toc-level-2"><a href="#5-multi-role-frontend-architecture-in-react-typescript-vite">5. Multi-Role Frontend Architecture in React + TypeScript + Vite</a></li><li class="toc-level-3"><a href="#role-aware-route-guards-and-lazy-loaded-bundles">Role-Aware Route Guards and Lazy-Loaded Bundles</a></li><li class="toc-level-3"><a href="#optimistic-updates-with-tanstack-query">Optimistic Updates with TanStack Query</a></li><li class="toc-level-3"><a href="#websocket-event-reconciliation-with-the-query-cache">WebSocket Event Reconciliation with the Query Cache</a></li><li class="toc-level-2"><a href="#6-performance-caching-testing-and-production-observability">6. Performance, Caching, Testing, and Production Observability</a></li><li class="toc-level-3"><a href="#multi-layer-caching-and-prisma-query-hygiene">Multi-Layer Caching and Prisma Query Hygiene</a></li><li class="toc-level-3"><a href="#integration-testing-with-testcontainers">Integration Testing with Testcontainers</a></li><li class="toc-level-3"><a href="#production-observability-correlation-ids-and-health-probes">Production Observability, Correlation IDs, and Health Probes</a></li><li class="toc-level-2"><a href="#production-deployment-checklist">Production Deployment Checklist</a></li></ul>
+            </div>
+        </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Home</a>
+                <a href="../writing.html">Writing</a>
+                <a href="../editorial.html">Editorial</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../js/main.js" defer></script>
+</body>
+</html>

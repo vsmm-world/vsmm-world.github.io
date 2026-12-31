@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <defs>
+    <linearGradient id="g_the-fantas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14090b"/>
+      <stop offset="100%" stop-color="#2a0f14"/>
+    </linearGradient>
+    <linearGradient id="l_the-fantas" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f87171"/>
+      <stop offset="100%" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#g_the-fantas)"/>
+  <g stroke="#ffffff" stroke-opacity="0.05" stroke-width="1">
+    <path d="M0 135 H1200 M0 270 H1200 M0 405 H1200 M0 540 H1200"/>
+    <path d="M200 0 V675 M400 0 V675 M600 0 V675 M800 0 V675 M1000 0 V675"/>
+  </g>
+  <circle cx="998" cy="308" r="210" fill="#f87171" fill-opacity="0.08"/>
+  <circle cx="998" cy="308" r="130" fill="none" stroke="#fbbf24" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>
+  <rect x="72" y="150" width="96" height="5" rx="2.5" fill="url(#l_the-fantas)"/>
+  <text x="72" y="195" fill="#f87171" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON & CINEMATIC CHRONICLES</text>
+  <text x="72" y="265" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">The Fantastic Four: First Steps: 1960s</text>
+<text x="72" y="319" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Retro Earth, Galactus’ Cosmic Hunger, and</text>
+<text x="72" y="373" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">the Jump to Earth-616 (Phase 6 Master…</text>
+
+  <rect x="72" y="520" width="154" height="34" rx="17" fill="#1e293b" stroke="#f87171" stroke-opacity="0.45"/><text x="149.0" y="542" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13">Fantastic Four</text><rect x="238" y="520" width="100" height="34" rx="17" fill="#1e293b" stroke="#f87171" stroke-opacity="0.45"/><text x="288.0" y="542" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13">Galactus</text><rect x="350" y="520" width="82" height="34" rx="17" fill="#1e293b" stroke="#f87171" stroke-opacity="0.45"/><text x="391.0" y="542" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13">Marvel</text><rect x="444" y="520" width="127" height="34" rx="17" fill="#1e293b" stroke="#f87171" stroke-opacity="0.45"/><text x="507.5" y="542" text-anchor="middle" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="13">MCU Phase 6</text>
+  <text x="72" y="615" fill="#94a3b8" font-family="ui-monospace, monospace" font-size="14">ravindra valand · vsmm-world.github.io</text>
+</svg>

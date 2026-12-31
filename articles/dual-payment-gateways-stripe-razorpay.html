@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="How to abstract multiple payment providers, handle webhook idempotency, and automate PDF invoice generation and scheduled notifications.">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vsmm-world.github.io/articles/dual-payment-gateways-stripe-razorpay.html">
+    <meta property="og:title" content="Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB — Ravindra Valand">
+    <meta property="og:description" content="How to abstract multiple payment providers, handle webhook idempotency, and automate PDF invoice generation and scheduled notifications.">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/articles/dual-payment-pipeline.svg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB">
+    <meta name="twitter:description" content="How to abstract multiple payment providers, handle webhook idempotency, and automate PDF invoice generation and scheduled notifications.">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/articles/dual-payment-pipeline.svg">
+
+    <title>Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/articles/dual-payment-gateways-stripe-razorpay.html">
+    <link rel="icon" type="image/png" href="../assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Designing Reliable Payment & Invoice Pipelines with Stripe, Razorpay, and MongoDB", "description": "How to abstract multiple payment providers, handle webhook idempotency, and automate PDF invoice generation and scheduled notifications.", "image": "https://vsmm-world.github.io/assets/images/articles/dual-payment-pipeline.svg", "datePublished": "2026-08-22", "author": {"@type": "Person", "name": "Ravindra Valand", "url": "https://vsmm-world.github.io/"}, "publisher": {"@type": "Person", "name": "Ravindra Valand"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://vsmm-world.github.io/articles/dual-payment-gateways-stripe-razorpay.html"}}</script>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Skip to article</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="../index.html#about" class="nav-link">About</a>
+                <a href="../index.html#work" class="nav-link">Work</a>
+                <a href="../writing.html" class="nav-link active">Writing</a>
+                <a href="../editorial.html" class="nav-link">Editorial</a>
+                <a href="../index.html#services" class="nav-link">Services</a>
+                <a href="../index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="article-layout">
+            <article class="article-main">
+                <a href="../writing.html" class="back-link">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to Engineering Writing</span>
+                </a>
+
+                <header class="article-header">
+                    <div class="article-meta-row" style="justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <span class="article-type-badge">Publication</span>
+                        <span>Aug 22, 2026</span>
+                        <span>· 35 min read</span>
+                    </div>
+                    <h1 class="article-title">Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB</h1>
+                    <p class="article-subtitle">How to abstract multiple payment providers, handle webhook idempotency, and automate PDF invoice generation and scheduled notifications.</p>
+                    <div class="tag-list" style="margin-top: 1.15rem;"><span class="tag">Payments</span><span class="tag">NestJS</span><span class="tag">MongoDB</span><span class="tag">E-Commerce</span></div>
+                </header>
+
+                <div class="prose">
+                    <figure><img src="../assets/images/articles/dual-payment-pipeline.svg" alt="Dual payment gateway pipeline with Stripe, Razorpay, webhook idempotency, and automated PDF invoicing" loading="lazy" width="1200" height="675"><figcaption>Dual payment gateway pipeline with Stripe, Razorpay, webhook idempotency, and automated PDF invoicing</figcaption></figure>
+<p>E-commerce payment backends rarely fail because an API call to a payment gateway returns an error. They fail in the seams between systems: when two shoppers race to buy the last unit of a SKU, when a payment gateway delivers the same webhook three times out of order, when floating-point arithmetic silently drops a cent on a multi-item tax calculation, or when a PDF invoice generator blocks the webhook handler long enough to trigger a gateway timeout and retry storm.</p>
+<p>Supporting a single payment gateway already forces you to reason about asynchronous state transitions, idempotency, and eventual consistency. Supporting <strong>two</strong> gateways—such as <strong>Stripe</strong> for international multi-currency cards and <strong>Razorpay</strong> for regional Indian UPI, netbanking, and domestic cards—multiplies that complexity unless your architecture enforces strict boundaries between catalog/inventory management, gateway-specific protocol translation, atomic order state transitions, and post-payment automation.</p>
+<p>This guide walks through the end-to-end design and implementation of a production-grade e-commerce backend built with <strong>NestJS</strong>, <strong>Prisma</strong>, and <strong>MongoDB</strong> (configured as a replica set). We will cover:</p>
+<ol>
+<li><strong>Product Catalog Variants, Carts &amp; Inventory Reservations</strong>: Modeling variants and snapshots in Prisma + MongoDB, integer minor-unit arithmetic, and atomic stock reservations that prevent overselling under concurrent load.</li>
+<li><strong>Dual-Gateway Abstraction Layer in NestJS</strong>: Designing a clean <code>PaymentProvider</code> interface, Strategy/Factory routing, and normalizing Stripe <code>PaymentIntent</code> flows alongside Razorpay <code>Order</code> and UPI flows.</li>
+<li><strong>Cryptographic Webhook Verification &amp; Idempotency</strong>: Preserving raw request bodies in NestJS, timing-safe signature verification, MongoDB unique-index deduplication, and atomic state transitions.</li>
+<li><strong>Order State Machine &amp; Edge Cases</strong>: Handling authorizations, captures, partial refunds, chargebacks/disputes, and distributed reconciliation cron jobs for missed webhooks.</li>
+<li><strong>Post-Payment Automation Pipeline</strong>: Generating tax-compliant PDF invoices with embedded tracking QR codes, uploading to object storage, and dispatching transactional emails via a reliable MongoDB outbox and scheduled jobs.</li>
+<li><strong>Security, PCI-DSS Scope Minimization, Testing &amp; Auditing</strong>: Keeping cardholder data off your servers, testing webhooks locally and in CI, and maintaining an immutable financial audit trail.</li>
+</ol>
+<hr>
+<h2 id="1-product-catalog-variants-carts-inventory-reservations">1. Product Catalog Variants, Carts &amp; Inventory Reservations</h2>
+<p>A reliable payment pipeline starts long before a user clicks "Pay." If your catalog, cart, and inventory models allow prices to drift mid-checkout or let two concurrent requests claim the same inventory unit, no amount of webhook idempotency will save you from manual customer-support refunds.</p>
+<h3 id="11-mongodb-prisma-schema-design">1.1 MongoDB + Prisma Schema Design</h3>
+<p>When using Prisma with MongoDB, there are two foundational rules for financial and inventory workloads:</p>
+<ol>
+<li><strong>Run MongoDB as a Replica Set</strong>: Prisma's <code>$transaction</code> API relies on MongoDB multi-document ACID transactions, which are only supported on replica sets (including single-node replica sets in development or MongoDB Atlas in production). Without a replica set, you cannot atomically decrement stock, create an order, and record an inventory reservation together.</li>
+<li><strong>Snapshot Prices and Variant Metadata at Checkout</strong>: A <code>CartItem</code> should reference a live <code>ProductVariant</code> so the shopper sees current pricing while browsing, but an <code>OrderItem</code> must <strong>snapshot</strong> the SKU, title, attributes, unit price, and tax rate at the moment the order is created. Catalog updates must never retroactively mutate historical orders or invoices.</li>
+</ol>
+<p>Below is a production-oriented Prisma schema (<code>prisma/schema.prisma</code>) covering catalog variants, carts, inventory reservations, orders, payments, webhooks, shipments, and invoices.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="prisma"><code>generator client {
+  provider = &quot;prisma-client-js&quot;
+}
+
+datasource db {
+  provider = &quot;mongodb&quot;
+  url      = env(&quot;DATABASE_URL&quot;)
+}
+
+enum Currency {
+  USD
+  EUR
+  GBP
+  INR
+}
+
+enum PaymentGateway {
+  STRIPE
+  RAZORPAY
+}
+
+enum OrderStatus {
+  PENDING
+  REQUIRES_ACTION
+  AUTHORIZED
+  CAPTURED
+  PARTIALLY_REFUNDED
+  REFUNDED
+  DISPUTED
+  CHARGEBACK_WON
+  CHARGEBACK_LOST
+  FAILED
+  EXPIRED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  ACTIVE
+  COMMITTED
+  RELEASED
+  EXPIRED
+}
+
+enum WebhookStatus {
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+model Product {
+  id          String           @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  slug        String           @unique
+  name        String
+  description String
+  taxRateBps  Int              @default(0) // Basis points: 1800 = 18.00%
+  isActive    Boolean          @default(true)
+  variants    ProductVariant[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model ProductVariant {
+  id            String   @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  productId     String   @db.ObjectId
+  product       Product  @relation(fields: [productId], references: [id])
+  sku           String   @unique
+  title         String   // e.g., &quot;Matte Black / 500ml&quot;
+  attributes    Json     // { color: &quot;Matte Black&quot;, capacity: &quot;500ml&quot; }
+  // Prices stored in minor units (e.g., cents for USD, paise for INR)
+  prices        VariantPrice[]
+  stockOnHand   Int      @default(0)
+  reservedStock Int      @default(0)
+  version       Int      @default(0) // Optimistic concurrency counter
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([productId])
+}
+
+type VariantPrice {
+  currency   Currency
+  unitAmount Int // Integer minor units (e.g., 2499 = $24.99 or ₹24.99)
+}
+
+model Cart {
+  id        String     @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  userId    String?    @db.ObjectId
+  sessionId String     @unique
+  currency  Currency   @default(USD)
+  items     CartItem[]
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+type CartItem {
+  variantId String @db.ObjectId
+  sku       String
+  quantity  Int
+}
+
+model InventoryReservation {
+  id        String            @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  orderId   String            @db.ObjectId
+  variantId String            @db.ObjectId
+  quantity  Int
+  status    ReservationStatus @default(ACTIVE)
+  expiresAt DateTime
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([orderId, variantId])
+  @@index([status, expiresAt])
+  @@index([variantId, status])
+}
+
+type OrderItemSnapshot {
+  variantId      String   @db.ObjectId
+  sku            String
+  name           String
+  variantTitle   String
+  quantity       Int
+  unitAmount     Int      // Minor units
+  taxRateBps     Int      // Snapshot of tax rate in basis points
+  taxAmount      Int      // Calculated line tax in minor units
+  lineTotal      Int      // (unitAmount * quantity) + taxAmount
+}
+
+type AddressSnapshot {
+  fullName   String
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String
+  country    String // ISO 3166-1 alpha-2
+  phone      String?
+}
+
+model Order {
+  id                String              @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  orderNumber       String              @unique // Human-readable, e.g., ORD-2026-000142
+  userId            String?             @db.ObjectId
+  customerEmail     String
+  currency          Currency
+  items             OrderItemSnapshot[]
+  subtotalAmount    Int                 // Minor units
+  taxAmount         Int                 // Minor units
+  shippingAmount    Int                 // Minor units
+  discountAmount    Int                 @default(0)
+  totalAmount       Int                 // Minor units
+  refundedAmount    Int                 @default(0)
+  status            OrderStatus         @default(PENDING)
+  gateway           PaymentGateway?
+  gatewayOrderId    String?             // Stripe PaymentIntent ID or Razorpay Order ID
+  gatewayPaymentId  String?             // Stripe Charge/PI ID or Razorpay Payment ID
+  shippingAddress   AddressSnapshot
+  billingAddress    AddressSnapshot
+  shipment          Shipment?
+  invoice           Invoice?
+  paymentAttempts   PaymentAttempt[]
+  expiresAt         DateTime
+  paidAt            DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  @@index([status, expiresAt])
+  @@index([gateway, gatewayOrderId])
+  @@index([customerEmail])
+}
+
+model PaymentAttempt {
+  id               String         @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  orderId          String         @db.ObjectId
+  order            Order          @relation(fields: [orderId], references: [id])
+  gateway          PaymentGateway
+  gatewayOrderId   String
+  gatewayPaymentId String?
+  idempotencyKey   String         @unique
+  amount           Int
+  currency         Currency
+  status           String
+  rawResponse      Json?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@index([orderId])
+  @@index([gateway, gatewayOrderId])
+}
+
+model WebhookEvent {
+  id          String         @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  gateway     PaymentGateway
+  eventId     String         // Stripe evt_... or Razorpay x-razorpay-event-id
+  eventType   String
+  payloadHash String         // SHA-256 of raw payload for audit integrity
+  status      WebhookStatus  @default(PROCESSING)
+  attempts    Int            @default(1)
+  lastError   String?
+  processedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@unique([gateway, eventId])
+  @@index([status, createdAt])
+}
+
+model Shipment {
+  id             String   @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  orderId        String   @unique @db.ObjectId
+  order          Order    @relation(fields: [orderId], references: [id])
+  trackingNumber String   @unique
+  carrier        String
+  trackingUrl    String
+  qrToken        String   @unique // HMAC-signed or random high-entropy verification token
+  status         String   @default(&quot;LABEL_PENDING&quot;)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Invoice {
+  id            String   @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  orderId       String   @unique @db.ObjectId
+  order         Order    @relation(fields: [orderId], references: [id])
+  invoiceNumber String   @unique // e.g., INV-2026-000142
+  storageKey    String   // S3 / R2 object key
+  sha256        String   // Integrity checksum of generated PDF
+  issuedAt      DateTime @default(now())
+}
+
+model EmailOutbox {
+  id           String       @id @default(auto()) @map(&quot;_id&quot;) @db.ObjectId
+  orderId      String       @db.ObjectId
+  recipient    String
+  template     String       // e.g., &quot;ORDER_CONFIRMED_WITH_INVOICE&quot;
+  payload      Json
+  status       OutboxStatus @default(PENDING)
+  attempts     Int          @default(0)
+  nextRetryAt  DateTime     @default(now())
+  lastError    String?
+  sentAt       DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([orderId, template])
+  @@index([status, nextRetryAt])
+}</code></pre></div>
+<p>Notice how <code>OrderItemSnapshot</code> and <code>VariantPrice</code> use Prisma <code>type</code> (MongoDB embedded documents) while <code>InventoryReservation</code>, <code>WebhookEvent</code>, and <code>EmailOutbox</code> are top-level collections with compound unique indexes. This hybrid modeling gives us single-query reads for order details and invoices while preserving strict uniqueness guarantees on webhook events and inventory reservations.</p>
+<h3 id="12-integer-minor-unit-arithmetic-currency-precision">1.2 Integer Minor-Unit Arithmetic &amp; Currency Precision</h3>
+<p>Never represent monetary amounts as IEEE-754 <code>number</code> floats (e.g., <code>19.99</code>). In JavaScript, <code>0.1 + 0.2 === 0.30000000000000004</code>, and <code>19.99 * 100 === 1998.9999999999998</code>. When calculating taxes, discounts, or multi-currency totals, floating-point drift causes penny discrepancies that trigger gateway rejections (<code>amount_mismatch</code>) or accounting reconciliation failures.</p>
+<p>All amounts in the database, APIs, and payment provider layers must be <strong>integer minor units</strong>—the smallest indivisible unit of the currency.</p>
+<table><thead><tr><th>Currency</th><th>ISO 4217</th><th>Minor Unit Name</th><th>Decimal Exponent</th><th>Major <code>10.50</code> in Minor Units</th><th>Stripe Minimum Charge</th></tr></thead><tbody><tr><td>US Dollar</td><td><code>USD</code></td><td>Cent</td><td><code>2</code> ($10^2$)</td><td><code>1050</code></td><td><code>50</code> ($0.50)</td></tr><tr><td>Euro</td><td><code>EUR</code></td><td>Cent</td><td><code>2</code> ($10^2$)</td><td><code>1050</code></td><td><code>50</code> (€0.50)</td></tr><tr><td>Indian Rupee</td><td><code>INR</code></td><td>Paise</td><td><code>2</code> ($10^2$)</td><td><code>1050</code></td><td><code>50</code> (₹0.50 / Razorpay ₹1.00 = <code>100</code>)</td></tr><tr><td>Japanese Yen</td><td><code>JPY</code></td><td>Yen</td><td><code>0</code> ($10^0$)</td><td><code>11</code> (no decimals)</td><td><code>50</code> (¥50)</td></tr><tr><td>Bahraini Dinar</td><td><code>BHD</code></td><td>Fils</td><td><code>3</code> ($10^3$)</td><td><code>10500</code></td><td><code>100</code> (0.100 BHD)</td></tr></tbody></table>
+<p>When applying percentage taxes or discounts in integer math, use <strong>basis points</strong> (<code>1% = 100 bps</code>, <code>18.00% = 1800 bps</code>) and <strong>banker's rounding (round half to even)</strong> or explicit remainder allocation so that <code>sum(lineTotals) === orderTotal</code>:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/common/money.util.ts
+import { Currency } from &#x27;@prisma/client&#x27;;
+
+const CURRENCY_EXPONENTS: Record&lt;Currency, number&gt; = {
+  USD: 2,
+  EUR: 2,
+  GBP: 2,
+  INR: 2,
+};
+
+/**
+ * Computes percentage tax in integer minor units using round-half-to-even
+ * (banker&#x27;s rounding) to avoid systematic upward/downward bias.
+ */
+export function calculateTaxMinorUnits(
+  taxableMinorUnits: number,
+  taxRateBps: number,
+): number {
+  if (!Number.isSafeInteger(taxableMinorUnits) || taxableMinorUnits &lt; 0) {
+    throw new Error(`Invalid taxable amount: ${taxableMinorUnits}`);
+  }
+  if (!Number.isSafeInteger(taxRateBps) || taxRateBps &lt; 0) {
+    throw new Error(`Invalid tax rate bps: ${taxRateBps}`);
+  }
+
+  const numerator = taxableMinorUnits * taxRateBps;
+  const denominator = 10_000;
+  const quotient = Math.floor(numerator / denominator);
+  const remainder = numerator % denominator;
+  const half = denominator / 2;
+
+  if (remainder &gt; half) return quotient + 1;
+  if (remainder &lt; half) return quotient;
+  // Tie-break: round to even
+  return quotient % 2 === 0 ? quotient : quotient + 1;
+}
+
+export function formatMinorUnits(amount: number, currency: Currency): string {
+  const exponent = CURRENCY_EXPONENTS[currency] ?? 2;
+  const major = amount / Math.pow(10, exponent);
+  return new Intl.NumberFormat(&#x27;en-US&#x27;, {
+    style: &#x27;currency&#x27;,
+    currency,
+    minimumFractionDigits: exponent,
+    maximumFractionDigits: exponent,
+  }).format(major);
+}</code></pre></div>
+<h3 id="13-preventing-overselling-with-atomic-stock-reservations">1.3 Preventing Overselling with Atomic Stock Reservations</h3>
+<p>A classic e-commerce bug is the <strong>Check-Then-Act race condition</strong>:</p>
+<ol>
+<li>Request A reads <code>variant.stockOnHand = 1</code>.</li>
+<li>Request B reads <code>variant.stockOnHand = 1</code>.</li>
+<li>Request A decrements stock to <code>0</code> and creates Order A.</li>
+<li>Request B decrements stock to <code>-1</code> (or overwrites <code>0</code>) and creates Order B.</li>
+</ol>
+<p>In MongoDB, you can prevent overselling without distributed locks by combining <strong>two-phase inventory reservation</strong> (<code>stockOnHand</code> vs. <code>reservedStock</code>) with <strong>atomic conditional updates</strong> inside a Prisma transaction.</p>
+<ul>
+<li><code>availableStock</code> is always computed as <code>stockOnHand - reservedStock</code>.</li>
+<li>When checkout starts, we do <strong>not</strong> decrement <code>stockOnHand</code> immediately; instead, we atomically increment <code>reservedStock</code> <strong>only if</strong> <code>stockOnHand - reservedStock &gt;= quantity</code>, and insert an <code>InventoryReservation</code> with a 15-minute <code>expiresAt</code>.</li>
+<li>When payment is <code>CAPTURED</code>, we commit the reservation: decrement both <code>stockOnHand</code> and <code>reservedStock</code> by <code>quantity</code>, and mark the reservation <code>COMMITTED</code>.</li>
+<li>If payment fails or the checkout expires, a cleanup job (or failure handler) decrements <code>reservedStock</code> and marks the reservation <code>EXPIRED</code> or <code>RELEASED</code>.</li>
+</ul>
+<p>Because Prisma's <code>updateMany</code> cannot compare two fields (<code>stockOnHand - reservedStock &gt;= qty</code>) in a single <code>where</code> clause on MongoDB, we execute a raw MongoDB <code>findAndModify</code> command via <code>prisma.$runCommandRaw</code> (or use optimistic concurrency with the <code>version</code> field and bounded retries). Using <code>$runCommandRaw</code> with <code>$expr</code> inside a transaction or directly on the collection guarantees single-document atomicity at the storage engine level:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/inventory/inventory.service.ts
+import { ConflictException, Injectable, Logger } from &#x27;@nestjs/common&#x27;;
+import { PrismaService } from &#x27;../prisma/prisma.service&#x27;;
+import { ReservationStatus } from &#x27;@prisma/client&#x27;;
+
+export interface ReservationItemInput {
+  variantId: string;
+  quantity: number;
+}
+
+@Injectable()
+export class InventoryService {
+  private readonly logger = new Logger(InventoryService.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Atomically reserves stock for all items in an order.
+   * Uses optimistic concurrency on ProductVariant.version inside a MongoDB
+   * replica-set transaction so partial reservations roll back cleanly.
+   */
+  async reserveForOrder(
+    orderId: string,
+    items: ReservationItemInput[],
+    ttlMinutes = 15,
+  ): Promise&lt;void&gt; {
+    const expiresAt = new Date(Date.now() + ttlMinutes * 60_000);
+
+    await this.prisma.$transaction(async (tx) =&gt; {
+      for (const item of items) {
+        if (item.quantity &lt;= 0 || !Number.isInteger(item.quantity)) {
+          throw new ConflictException(`Invalid quantity for variant ${item.variantId}`);
+        }
+
+        const variant = await tx.productVariant.findUnique({
+          where: { id: item.variantId },
+          select: {
+            id: true,
+            sku: true,
+            stockOnHand: true,
+            reservedStock: true,
+            version: true,
+          },
+        });
+
+        if (!variant) {
+          throw new ConflictException(`Variant ${item.variantId} not found`);
+        }
+
+        const available = variant.stockOnHand - variant.reservedStock;
+        if (available &lt; item.quantity) {
+          throw new ConflictException(
+            `Insufficient stock for SKU ${variant.sku}: requested ${item.quantity}, available ${available}`,
+          );
+        }
+
+        // Conditional update: fails if another transaction modified `version` concurrently
+        const updated = await tx.productVariant.updateMany({
+          where: {
+            id: item.variantId,
+            version: variant.version,
+          },
+          data: {
+            reservedStock: { increment: item.quantity },
+            version: { increment: 1 },
+          },
+        });
+
+        if (updated.count === 0) {
+          throw new ConflictException(
+            `Concurrent inventory modification detected for SKU ${variant.sku}. Please retry.`,
+          );
+        }
+
+        await tx.inventoryReservation.create({
+          data: {
+            orderId,
+            variantId: item.variantId,
+            quantity: item.quantity,
+            status: ReservationStatus.ACTIVE,
+            expiresAt,
+          },
+        });
+      }
+    });
+  }
+
+  /**
+   * Called when payment is CAPTURED. Converts active reservations into
+   * permanent stock deductions. Idempotent if already committed.
+   */
+  async commitReservations(orderId: string): Promise&lt;void&gt; {
+    await this.prisma.$transaction(async (tx) =&gt; {
+      const reservations = await tx.inventoryReservation.findMany({
+        where: { orderId, status: ReservationStatus.ACTIVE },
+      });
+
+      for (const res of reservations) {
+        const transitioned = await tx.inventoryReservation.updateMany({
+          where: { id: res.id, status: ReservationStatus.ACTIVE },
+          data: { status: ReservationStatus.COMMITTED },
+        });
+
+        if (transitioned.count === 0) continue;
+
+        await tx.productVariant.update({
+          where: { id: res.variantId },
+          data: {
+            stockOnHand: { decrement: res.quantity },
+            reservedStock: { decrement: res.quantity },
+            version: { increment: 1 },
+          },
+        });
+      }
+    });
+  }
+
+  /**
+   * Releases active reservations on payment failure, cancellation, or expiration.
+   */
+  async releaseReservations(
+    orderId: string,
+    targetStatus: &#x27;RELEASED&#x27; | &#x27;EXPIRED&#x27; = &#x27;RELEASED&#x27;,
+  ): Promise&lt;void&gt; {
+    await this.prisma.$transaction(async (tx) =&gt; {
+      const reservations = await tx.inventoryReservation.findMany({
+        where: { orderId, status: ReservationStatus.ACTIVE },
+      });
+
+      for (const res of reservations) {
+        const transitioned = await tx.inventoryReservation.updateMany({
+          where: { id: res.id, status: ReservationStatus.ACTIVE },
+          data: { status: targetStatus },
+        });
+
+        if (transitioned.count === 0) continue;
+
+        await tx.productVariant.update({
+          where: { id: res.variantId },
+          data: {
+            reservedStock: { decrement: res.quantity },
+            version: { increment: 1 },
+          },
+        });
+      }
+    });
+    this.logger.log(`Released reservations for order ${orderId} -&gt; ${targetStatus}`);
+  }
+}</code></pre></div>
+<p>If two checkout requests collide on the same <code>ProductVariant</code>, MongoDB's wiredTiger write-conflict detection or the <code>version</code> check causes one of them to fail cleanly with <code>ConflictException</code> (which can be wrapped in an exponential-backoff retry of 2–3 attempts for transient version conflicts, or surfaced as "Out of Stock" when <code>available &lt; item.quantity</code>).</p>
+<hr>
+<h2 id="2-dual-gateway-abstraction-layer-in-nestjs">2. Dual-Gateway Abstraction Layer in NestJS</h2>
+<p>Supporting both Stripe and Razorpay introduces architectural friction because their API models, client-side handoffs, and regional payment methods differ fundamentally.</p>
+<table><thead><tr><th>Dimension</th><th>Stripe</th><th>Razorpay</th></tr></thead><tbody><tr><td><strong>Primary Checkout Object</strong></td><td><code>PaymentIntent</code> (<code>pi_...</code>)</td><td><code>Order</code> (<code>order_...</code>)</td></tr><tr><td><strong>Client Handoff Token</strong></td><td><code>client_secret</code> passed to Stripe Elements / Payment Element</td><td><code>order_id</code> + <code>key_id</code> passed to Razorpay Checkout JS</td></tr><tr><td><strong>Synchronous Client Verification</strong></td><td>Optional; <code>PaymentIntent</code> status polled or confirmed via webhook</td><td>Returns <code>razorpay_order_id</code>, <code>razorpay_payment_id</code>, <code>razorpay_signature</code> to frontend for server verification</td></tr><tr><td><strong>Currency Support</strong></td><td>135+ currencies; strong multi-currency settlement</td><td>INR-native; international currencies require explicit activation</td></tr><tr><td><strong>Regional Payment Methods</strong></td><td>Cards, Apple/Google Pay, SEPA, Klarna, ACH</td><td>UPI (Intent &amp; Collect), RuPay, Netbanking, Wallets, EMI, Cards</td></tr><tr><td><strong>Webhook Signature Header</strong></td><td><code>Stripe-Signature</code> (timestamp <code>t=</code> + HMAC <code>v1=</code>)</td><td><code>X-Razorpay-Signature</code> (hex HMAC-SHA256 of raw body)</td></tr><tr><td><strong>Webhook Event ID Header/Field</strong></td><td><code>event.id</code> (<code>evt_...</code>) in JSON body</td><td><code>x-razorpay-event-id</code> HTTP header (and <code>payload.payment.entity.id</code> + <code>event</code>)</td></tr><tr><td><strong>Outbound Idempotency</strong></td><td><code>Idempotency-Key</code> HTTP header (24h TTL)</td><td><code>receipt</code> field + internal <code>PaymentAttempt.idempotencyKey</code></td></tr></tbody></table>
+<p>If <code>OrdersService</code> imports <code>Stripe</code> or <code>Razorpay</code> SDK types directly, your business logic becomes tightly coupled to gateway quirks. Instead, we isolate both behind a <strong>Strategy + Factory</strong> abstraction in a dedicated <code>PaymentsModule</code>.</p>
+<h3 id="21-defining-the-paymentprovider-interface-canonical-types">2.1 Defining the <code>PaymentProvider</code> Interface &amp; Canonical Types</h3>
+<p>Every gateway adapter must translate provider-specific concepts into canonical domain types understood by <code>OrdersService</code>.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/payments/interfaces/payment-provider.interface.ts
+import { Currency, OrderStatus, PaymentGateway } from &#x27;@prisma/client&#x27;;
+
+export interface CreatePaymentSessionInput {
+  orderId: string;
+  orderNumber: string;
+  amount: number; // Integer minor units
+  currency: Currency;
+  customerEmail: string;
+  idempotencyKey: string;
+  metadata?: Record&lt;string, string&gt;;
+}
+
+export interface NormalizedPaymentSession {
+  gateway: PaymentGateway;
+  gatewayOrderId: string; // Stripe pi_... or Razorpay order_...
+  clientToken: string;    // Stripe client_secret or Razorpay order_id
+  publicKey: string;      // Publishable key for frontend SDK initialization
+  amount: number;
+  currency: Currency;
+  expiresAt?: Date;
+}
+
+export interface NormalizedWebhookEvent {
+  gateway: PaymentGateway;
+  eventId: string;
+  eventType: string;
+  gatewayOrderId?: string;
+  gatewayPaymentId?: string;
+  internalOrderId?: string;
+  targetStatus?: OrderStatus;
+  amount?: number;
+  currency?: Currency;
+  failureReason?: string;
+  rawPayload: unknown;
+}
+
+export interface RefundInput {
+  gatewayOrderId: string;
+  gatewayPaymentId: string;
+  amount: number; // Minor units (supports partial refunds)
+  reason?: string;
+  idempotencyKey: string;
+}
+
+export interface NormalizedRefundResult {
+  gatewayRefundId: string;
+  status: &#x27;PENDING&#x27; | &#x27;SUCCEEDED&#x27; | &#x27;FAILED&#x27;;
+  amount: number;
+}
+
+export interface GatewayPaymentSnapshot {
+  gatewayOrderId: string;
+  gatewayPaymentId?: string;
+  mappedStatus: OrderStatus;
+  amountCaptured: number;
+  amountRefunded: number;
+}
+
+export interface PaymentProvider {
+  readonly gateway: PaymentGateway;
+
+  createPaymentSession(
+    input: CreatePaymentSessionInput,
+  ): Promise&lt;NormalizedPaymentSession&gt;;
+
+  verifyAndParseWebhook(
+    rawBody: Buffer,
+    headers: Record&lt;string, string | string[] | undefined&gt;,
+  ): NormalizedWebhookEvent;
+
+  verifyClientCallback?(payload: Record&lt;string, string&gt;): boolean;
+
+  refund(input: RefundInput): Promise&lt;NormalizedRefundResult&gt;;
+
+  fetchRemoteStatus(gatewayOrderId: string): Promise&lt;GatewayPaymentSnapshot&gt;;
+}</code></pre></div>
+<h3 id="22-implementing-the-stripe-and-razorpay-strategies">2.2 Implementing the Stripe and Razorpay Strategies</h3>
+<h4>Stripe Strategy (<code>StripePaymentProvider</code>)</h4>
+<p>Stripe's <code>PaymentIntent</code> maps cleanly to our session model. Passing <code>automatic_payment_methods: { enabled: true }</code> lets Stripe dynamically present cards, Apple Pay, or regional European methods, while <code>metadata.internalOrderId</code> ensures every webhook carries a back-reference to our MongoDB <code>Order._id</code>.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/payments/providers/stripe.provider.ts
+import { Injectable, UnauthorizedException } from &#x27;@nestjs/common&#x27;;
+import { ConfigService } from &#x27;@nestjs/config&#x27;;
+import { Currency, OrderStatus, PaymentGateway } from &#x27;@prisma/client&#x27;;
+import Stripe from &#x27;stripe&#x27;;
+import {
+  CreatePaymentSessionInput,
+  GatewayPaymentSnapshot,
+  NormalizedPaymentSession,
+  NormalizedRefundResult,
+  NormalizedWebhookEvent,
+  PaymentProvider,
+  RefundInput,
+} from &#x27;../interfaces/payment-provider.interface&#x27;;
+
+@Injectable()
+export class StripePaymentProvider implements PaymentProvider {
+  readonly gateway = PaymentGateway.STRIPE;
+  private readonly stripe: Stripe;
+  private readonly webhookSecrets: string[];
+  private readonly publicKey: string;
+
+  constructor(private readonly config: ConfigService) {
+    this.stripe = new Stripe(this.config.getOrThrow&lt;string&gt;(&#x27;STRIPE_SECRET_KEY&#x27;), {
+      apiVersion: &#x27;2025-02-24.acacia&#x27;,
+      maxNetworkRetries: 2,
+    });
+    // Support comma-separated secrets for zero-downtime secret rotation
+    this.webhookSecrets = this.config
+      .getOrThrow&lt;string&gt;(&#x27;STRIPE_WEBHOOK_SECRET&#x27;)
+      .split(&#x27;,&#x27;)
+      .map((s) =&gt; s.trim())
+      .filter(Boolean);
+    this.publicKey = this.config.getOrThrow&lt;string&gt;(&#x27;STRIPE_PUBLISHABLE_KEY&#x27;);
+  }
+
+  async createPaymentSession(
+    input: CreatePaymentSessionInput,
+  ): Promise&lt;NormalizedPaymentSession&gt; {
+    const intent = await this.stripe.paymentIntents.create(
+      {
+        amount: input.amount,
+        currency: input.currency.toLowerCase(),
+        receipt_email: input.customerEmail,
+        automatic_payment_methods: { enabled: true },
+        metadata: {
+          internalOrderId: input.orderId,
+          orderNumber: input.orderNumber,
+          ...input.metadata,
+        },
+      },
+      {
+        idempotencyKey: input.idempotencyKey,
+      },
+    );
+
+    if (!intent.client_secret) {
+      throw new Error(`Stripe PaymentIntent ${intent.id} missing client_secret`);
+    }
+
+    return {
+      gateway: this.gateway,
+      gatewayOrderId: intent.id,
+      clientToken: intent.client_secret,
+      publicKey: this.publicKey,
+      amount: input.amount,
+      currency: input.currency,
+    };
+  }
+
+  verifyAndParseWebhook(
+    rawBody: Buffer,
+    headers: Record&lt;string, string | string[] | undefined&gt;,
+  ): NormalizedWebhookEvent {
+    const signatureHeader = headers[&#x27;stripe-signature&#x27;];
+    const signature = Array.isArray(signatureHeader)
+      ? signatureHeader[0]
+      : signatureHeader;
+
+    if (!signature) {
+      throw new UnauthorizedException(&#x27;Missing Stripe-Signature header&#x27;);
+    }
+
+    let event: Stripe.Event | undefined;
+    for (const secret of this.webhookSecrets) {
+      try {
+        event = this.stripe.webhooks.constructEvent(rawBody, signature, secret);
+        break;
+      } catch {
+        // Try next secret during rotation window
+      }
+    }
+
+    if (!event) {
+      throw new UnauthorizedException(&#x27;Invalid Stripe webhook signature&#x27;);
+    }
+
+    return this.normalizeEvent(event);
+  }
+
+  private normalizeEvent(event: Stripe.Event): NormalizedWebhookEvent {
+    const base: NormalizedWebhookEvent = {
+      gateway: this.gateway,
+      eventId: event.id,
+      eventType: event.type,
+      rawPayload: event,
+    };
+
+    switch (event.type) {
+      case &#x27;payment_intent.succeeded&#x27;: {
+        const pi = event.data.object as Stripe.PaymentIntent;
+        return {
+          ...base,
+          gatewayOrderId: pi.id,
+          gatewayPaymentId:
+            typeof pi.latest_charge === &#x27;string&#x27; ? pi.latest_charge : pi.latest_charge?.id,
+          internalOrderId: pi.metadata?.internalOrderId,
+          targetStatus: OrderStatus.CAPTURED,
+          amount: pi.amount_received,
+          currency: pi.currency.toUpperCase() as Currency,
+        };
+      }
+      case &#x27;payment_intent.requires_action&#x27;: {
+        const pi = event.data.object as Stripe.PaymentIntent;
+        return {
+          ...base,
+          gatewayOrderId: pi.id,
+          internalOrderId: pi.metadata?.internalOrderId,
+          targetStatus: OrderStatus.REQUIRES_ACTION,
+        };
+      }
+      case &#x27;payment_intent.payment_failed&#x27;: {
+        const pi = event.data.object as Stripe.PaymentIntent;
+        return {
+          ...base,
+          gatewayOrderId: pi.id,
+          internalOrderId: pi.metadata?.internalOrderId,
+          targetStatus: OrderStatus.FAILED,
+          failureReason: pi.last_payment_error?.message ?? &#x27;Payment failed&#x27;,
+        };
+      }
+      case &#x27;charge.refunded&#x27;: {
+        const charge = event.data.object as Stripe.Charge;
+        const isFullRefund = charge.amount_refunded &gt;= charge.amount;
+        return {
+          ...base,
+          gatewayOrderId:
+            typeof charge.payment_intent === &#x27;string&#x27;
+              ? charge.payment_intent
+              : charge.payment_intent?.id,
+          gatewayPaymentId: charge.id,
+          internalOrderId: charge.metadata?.internalOrderId,
+          targetStatus: isFullRefund
+            ? OrderStatus.REFUNDED
+            : OrderStatus.PARTIALLY_REFUNDED,
+          amount: charge.amount_refunded,
+        };
+      }
+      case &#x27;charge.dispute.created&#x27;: {
+        const dispute = event.data.object as Stripe.Dispute;
+        return {
+          ...base,
+          gatewayOrderId:
+            typeof dispute.payment_intent === &#x27;string&#x27;
+              ? dispute.payment_intent
+              : dispute.payment_intent?.id,
+          gatewayPaymentId:
+            typeof dispute.charge === &#x27;string&#x27; ? dispute.charge : dispute.charge?.id,
+          targetStatus: OrderStatus.DISPUTED,
+          amount: dispute.amount,
+        };
+      }
+      default:
+        return base;
+    }
+  }
+
+  async refund(input: RefundInput): Promise&lt;NormalizedRefundResult&gt; {
+    const refund = await this.stripe.refunds.create(
+      {
+        payment_intent: input.gatewayOrderId,
+        amount: input.amount,
+        reason: &#x27;requested_by_customer&#x27;,
+      },
+      { idempotencyKey: input.idempotencyKey },
+    );
+
+    return {
+      gatewayRefundId: refund.id,
+      status: refund.status === &#x27;succeeded&#x27; ? &#x27;SUCCEEDED&#x27; : &#x27;PENDING&#x27;,
+      amount: refund.amount,
+    };
+  }
+
+  async fetchRemoteStatus(gatewayOrderId: string): Promise&lt;GatewayPaymentSnapshot&gt; {
+    const pi = await this.stripe.paymentIntents.retrieve(gatewayOrderId, {
+      expand: [&#x27;latest_charge&#x27;],
+    });
+    const charge =
+      typeof pi.latest_charge === &#x27;object&#x27; ? pi.latest_charge : undefined;
+
+    let mappedStatus: OrderStatus = OrderStatus.PENDING;
+    if (pi.status === &#x27;succeeded&#x27;) {
+      const refunded = charge?.amount_refunded ?? 0;
+      if (refunded &gt; 0 &amp;&amp; refunded &gt;= pi.amount) mappedStatus = OrderStatus.REFUNDED;
+      else if (refunded &gt; 0) mappedStatus = OrderStatus.PARTIALLY_REFUNDED;
+      else mappedStatus = OrderStatus.CAPTURED;
+    } else if (pi.status === &#x27;requires_action&#x27;) {
+      mappedStatus = OrderStatus.REQUIRES_ACTION;
+    } else if (pi.status === &#x27;requires_capture&#x27;) {
+      mappedStatus = OrderStatus.AUTHORIZED;
+    } else if (pi.status === &#x27;canceled&#x27;) {
+      mappedStatus = OrderStatus.CANCELLED;
+    }
+
+    return {
+      gatewayOrderId: pi.id,
+      gatewayPaymentId: charge?.id,
+      mappedStatus,
+      amountCaptured: pi.amount_received,
+      amountRefunded: charge?.amount_refunded ?? 0,
+    };
+  }
+}</code></pre></div>
+<h4>Razorpay Strategy (<code>RazorpayPaymentProvider</code>)</h4>
+<p>Razorpay requires creating an <code>Order</code> first (<code>orders.create</code>), passing <code>payment_capture: 1</code> (or <code>true</code>) for auto-capture—or <code>0</code> if you explicitly want a two-step authorize-then-capture flow. Note that Razorpay's <code>notes</code> object is returned inside webhook entities, which we use to carry <code>internalOrderId</code>.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/payments/providers/razorpay.provider.ts
+import { Injectable, UnauthorizedException } from &#x27;@nestjs/common&#x27;;
+import { ConfigService } from &#x27;@nestjs/config&#x27;;
+import { Currency, OrderStatus, PaymentGateway } from &#x27;@prisma/client&#x27;;
+import * as crypto from &#x27;crypto&#x27;;
+import Razorpay from &#x27;razorpay&#x27;;
+import {
+  CreatePaymentSessionInput,
+  GatewayPaymentSnapshot,
+  NormalizedPaymentSession,
+  NormalizedRefundResult,
+  NormalizedWebhookEvent,
+  PaymentProvider,
+  RefundInput,
+} from &#x27;../interfaces/payment-provider.interface&#x27;;
+
+@Injectable()
+export class RazorpayPaymentProvider implements PaymentProvider {
+  readonly gateway = PaymentGateway.RAZORPAY;
+  private readonly client: Razorpay;
+  private readonly keyId: string;
+  private readonly keySecret: string;
+  private readonly webhookSecret: string;
+
+  constructor(private readonly config: ConfigService) {
+    this.keyId = this.config.getOrThrow&lt;string&gt;(&#x27;RAZORPAY_KEY_ID&#x27;);
+    this.keySecret = this.config.getOrThrow&lt;string&gt;(&#x27;RAZORPAY_KEY_SECRET&#x27;);
+    this.webhookSecret = this.config.getOrThrow&lt;string&gt;(&#x27;RAZORPAY_WEBHOOK_SECRET&#x27;);
+    this.client = new Razorpay({
+      key_id: this.keyId,
+      key_secret: this.keySecret,
+    });
+  }
+
+  async createPaymentSession(
+    input: CreatePaymentSessionInput,
+  ): Promise&lt;NormalizedPaymentSession&gt; {
+    const rzpOrder = await this.client.orders.create({
+      amount: input.amount, // Minor units (paise for INR)
+      currency: input.currency,
+      receipt: input.orderNumber,
+      notes: {
+        internalOrderId: input.orderId,
+        orderNumber: input.orderNumber,
+        idempotencyKey: input.idempotencyKey,
+      },
+    });
+
+    return {
+      gateway: this.gateway,
+      gatewayOrderId: rzpOrder.id,
+      clientToken: rzpOrder.id, // Frontend opens Razorpay modal with this order_id
+      publicKey: this.keyId,
+      amount: Number(rzpOrder.amount),
+      currency: input.currency,
+    };
+  }
+
+  verifyAndParseWebhook(
+    rawBody: Buffer,
+    headers: Record&lt;string, string | string[] | undefined&gt;,
+  ): NormalizedWebhookEvent {
+    const sigHeader = headers[&#x27;x-razorpay-signature&#x27;];
+    const signature = Array.isArray(sigHeader) ? sigHeader[0] : sigHeader;
+
+    if (!signature) {
+      throw new UnauthorizedException(&#x27;Missing X-Razorpay-Signature header&#x27;);
+    }
+
+    const expected = crypto
+      .createHmac(&#x27;sha256&#x27;, this.webhookSecret)
+      .update(rawBody)
+      .digest(&#x27;hex&#x27;);
+
+    if (!this.timingSafeHexEqual(expected, signature)) {
+      throw new UnauthorizedException(&#x27;Invalid Razorpay webhook signature&#x27;);
+    }
+
+    const payload = JSON.parse(rawBody.toString(&#x27;utf8&#x27;));
+    const eventIdHeader = headers[&#x27;x-razorpay-event-id&#x27;];
+    const headerEventId = Array.isArray(eventIdHeader)
+      ? eventIdHeader[0]
+      : eventIdHeader;
+
+    // Fallback deterministic ID if x-razorpay-event-id is absent in older test payloads
+    const paymentEntity = payload?.payload?.payment?.entity;
+    const refundEntity = payload?.payload?.refund?.entity;
+    const disputeEntity = payload?.payload?.dispute?.entity;
+    const entityId =
+      paymentEntity?.id ?? refundEntity?.id ?? disputeEntity?.id ?? &#x27;unknown&#x27;;
+
+    const eventId = headerEventId ?? `${payload.event}:${entityId}:${payload.created_at}`;
+
+    return this.normalizeEvent(eventId, payload);
+  }
+
+  /**
+   * Verifies the synchronous callback signature returned to the browser
+   * after UPI/Card completion before webhook arrival.
+   */
+  verifyClientCallback(payload: Record&lt;string, string&gt;): boolean {
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = payload;
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return false;
+    }
+
+    const expected = crypto
+      .createHmac(&#x27;sha256&#x27;, this.keySecret)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest(&#x27;hex&#x27;);
+
+    return this.timingSafeHexEqual(expected, razorpay_signature);
+  }
+
+  private normalizeEvent(eventId: string, payload: any): NormalizedWebhookEvent {
+    const eventType: string = payload.event;
+    const payment = payload?.payload?.payment?.entity;
+    const refund = payload?.payload?.refund?.entity;
+    const dispute = payload?.payload?.dispute?.entity;
+
+    const base: NormalizedWebhookEvent = {
+      gateway: this.gateway,
+      eventId,
+      eventType,
+      rawPayload: payload,
+    };
+
+    switch (eventType) {
+      case &#x27;payment.authorized&#x27;:
+        return {
+          ...base,
+          gatewayOrderId: payment?.order_id,
+          gatewayPaymentId: payment?.id,
+          internalOrderId: payment?.notes?.internalOrderId,
+          targetStatus: OrderStatus.AUTHORIZED,
+          amount: payment?.amount,
+          currency: payment?.currency as Currency,
+        };
+      case &#x27;payment.captured&#x27;:
+      case &#x27;order.paid&#x27;:
+        return {
+          ...base,
+          gatewayOrderId: payment?.order_id ?? payload?.payload?.order?.entity?.id,
+          gatewayPaymentId: payment?.id,
+          internalOrderId:
+            payment?.notes?.internalOrderId ??
+            payload?.payload?.order?.entity?.notes?.internalOrderId,
+          targetStatus: OrderStatus.CAPTURED,
+          amount: payment?.amount,
+          currency: payment?.currency as Currency,
+        };
+      case &#x27;payment.failed&#x27;:
+        return {
+          ...base,
+          gatewayOrderId: payment?.order_id,
+          gatewayPaymentId: payment?.id,
+          internalOrderId: payment?.notes?.internalOrderId,
+          targetStatus: OrderStatus.FAILED,
+          failureReason: payment?.error_description ?? payment?.error_reason ?? &#x27;Payment failed&#x27;,
+        };
+      case &#x27;refund.processed&#x27;:
+        return {
+          ...base,
+          gatewayPaymentId: refund?.payment_id,
+          targetStatus: OrderStatus.REFUNDED, // Refined in OrderStateService by comparing refundedAmount
+          amount: refund?.amount,
+        };
+      case &#x27;payment.dispute.created&#x27;:
+        return {
+          ...base,
+          gatewayPaymentId: dispute?.payment_id,
+          targetStatus: OrderStatus.DISPUTED,
+          amount: dispute?.amount,
+        };
+      default:
+        return base;
+    }
+  }
+
+  async refund(input: RefundInput): Promise&lt;NormalizedRefundResult&gt; {
+    const refund = await this.client.payments.refund(input.gatewayPaymentId, {
+      amount: input.amount,
+      notes: {
+        reason: input.reason ?? &#x27;Customer requested refund&#x27;,
+        idempotencyKey: input.idempotencyKey,
+      },
+    });
+
+    return {
+      gatewayRefundId: refund.id,
+      status: refund.status === &#x27;processed&#x27; ? &#x27;SUCCEEDED&#x27; : &#x27;PENDING&#x27;,
+      amount: Number(refund.amount ?? input.amount),
+    };
+  }
+
+  async fetchRemoteStatus(gatewayOrderId: string): Promise&lt;GatewayPaymentSnapshot&gt; {
+    const order = await this.client.orders.fetch(gatewayOrderId);
+    const payments = await this.client.orders.fetchPayments(gatewayOrderId);
+    const captured = payments.items.find((p: any) =&gt; p.status === &#x27;captured&#x27;);
+    const authorized = payments.items.find((p: any) =&gt; p.status === &#x27;authorized&#x27;);
+
+    let mappedStatus: OrderStatus = OrderStatus.PENDING;
+    if (order.status === &#x27;paid&#x27; || captured) {
+      const refunded = Number(captured?.amount_refunded ?? 0);
+      const paid = Number(captured?.amount ?? order.amount_paid ?? 0);
+      if (refunded &gt; 0 &amp;&amp; refunded &gt;= paid) mappedStatus = OrderStatus.REFUNDED;
+      else if (refunded &gt; 0) mappedStatus = OrderStatus.PARTIALLY_REFUNDED;
+      else mappedStatus = OrderStatus.CAPTURED;
+    } else if (authorized) {
+      mappedStatus = OrderStatus.AUTHORIZED;
+    }
+
+    return {
+      gatewayOrderId: order.id,
+      gatewayPaymentId: captured?.id ?? authorized?.id,
+      mappedStatus,
+      amountCaptured: Number(order.amount_paid ?? 0),
+      amountRefunded: Number(captured?.amount_refunded ?? 0),
+    };
+  }
+
+  private timingSafeHexEqual(a: string, b: string): boolean {
+    const bufA = Buffer.from(a, &#x27;utf8&#x27;);
+    const bufB = Buffer.from(b, &#x27;utf8&#x27;);
+    if (bufA.length !== bufB.length) return false;
+    return crypto.timingSafeEqual(bufA, bufB);
+  }
+}</code></pre></div>
+<h3 id="23-factory-regional-gateway-routing">2.3 Factory &amp; Regional Gateway Routing</h3>
+<p>A <code>PaymentProviderFactory</code> resolves the right strategy at runtime. Routing rules typically consider <strong>currency</strong>, <strong>billing country</strong>, and <strong>user-selected method</strong> (e.g., UPI is exclusively Razorpay; USD/EUR/GBP cards route to Stripe).</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/payments/payment-provider.factory.ts
+import { BadRequestException, Injectable } from &#x27;@nestjs/common&#x27;;
+import { Currency, PaymentGateway } from &#x27;@prisma/client&#x27;;
+import { PaymentProvider } from &#x27;./interfaces/payment-provider.interface&#x27;;
+import { StripePaymentProvider } from &#x27;./providers/stripe.provider&#x27;;
+import { RazorpayPaymentProvider } from &#x27;./providers/razorpay.provider&#x27;;
+
+@Injectable()
+export class PaymentProviderFactory {
+  private readonly providers: Map&lt;PaymentGateway, PaymentProvider&gt;;
+
+  constructor(
+    stripeProvider: StripePaymentProvider,
+    razorpayProvider: RazorpayPaymentProvider,
+  ) {
+    this.providers = new Map&lt;PaymentGateway, PaymentProvider&gt;([
+      [PaymentGateway.STRIPE, stripeProvider],
+      [PaymentGateway.RAZORPAY, razorpayProvider],
+    ]);
+  }
+
+  getProvider(gateway: PaymentGateway): PaymentProvider {
+    const provider = this.providers.get(gateway);
+    if (!provider) {
+      throw new BadRequestException(`Unsupported payment gateway: ${gateway}`);
+    }
+    return provider;
+  }
+
+  /**
+   * Deterministic routing: INR transactions default to Razorpay (UPI/local cards),
+   * while international currencies route to Stripe unless overridden.
+   */
+  selectGateway(currency: Currency, preferredGateway?: PaymentGateway): PaymentGateway {
+    if (preferredGateway) {
+      if (currency === Currency.INR &amp;&amp; preferredGateway === PaymentGateway.RAZORPAY) {
+        return PaymentGateway.RAZORPAY;
+      }
+      if (currency !== Currency.INR &amp;&amp; preferredGateway === PaymentGateway.STRIPE) {
+        return PaymentGateway.STRIPE;
+      }
+    }
+
+    return currency === Currency.INR
+      ? PaymentGateway.RAZORPAY
+      : PaymentGateway.STRIPE;
+  }
+}</code></pre></div>
+<p>Notice how clean <code>CheckoutService</code> becomes: it calls <code>selectGateway</code>, persists a <code>PaymentAttempt</code> with a deterministic <code>idempotencyKey</code> (such as <code>checkout:${orderId}:attempt:${attemptNumber}</code>), and invokes <code>provider.createPaymentSession(...)</code>. If the network drops between our server and Stripe, retrying with the same <code>idempotencyKey</code> returns the exact same <code>PaymentIntent</code> without double-charging or creating orphan intents.</p>
+<hr>
+<h2 id="3-cryptographic-webhook-verification-idempotency">3. Cryptographic Webhook Verification &amp; Idempotency</h2>
+<p>Webhooks are the source of truth in payment systems. A customer's browser can close, lose Wi-Fi, or crash immediately after completing a 3D Secure challenge or UPI PIN entry—meaning the frontend callback URL may never fire. Conversely, payment gateways guarantee <strong>at-least-once</strong> webhook delivery: if your server takes longer than 3–5 seconds to respond or returns a <code>500</code>, Stripe and Razorpay will retry the same event repeatedly over hours or days.</p>
+<h3 id="31-the-raw-body-trap-in-nestjs">3.1 The Raw Body Trap in NestJS</h3>
+<p>By default, NestJS (via Express) registers <code>express.json()</code>, which parses the incoming JSON stream into <code>req.body</code> and discards the raw byte buffer. If you re-serialize <code>JSON.stringify(req.body)</code> to verify a webhook signature, <strong>verification will fail</strong> whenever key ordering, whitespace, or Unicode escaping differs from the exact bytes signed by Stripe or Razorpay.</p>
+<p>Starting in NestJS 9+, you can preserve <code>req.rawBody</code> natively in <code>main.ts</code> without breaking JSON parsing for other routes:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/main.ts
+import { NestFactory } from &#x27;@nestjs/core&#x27;;
+import { AppModule } from &#x27;./app.module&#x27;;
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule, {
+    rawBody: true, // Populates req.rawBody as a Buffer on JSON requests
+  });
+
+  app.enableShutdownHooks();
+  await app.listen(process.env.PORT || 3000);
+}
+bootstrap();</code></pre></div>
+<p>In your webhook controller, use <code>RawBodyRequest&lt;Request&gt;</code> from <code>@nestjs/common</code> and <code>express</code> <code>Request</code> to access <code>req.rawBody</code> safely. Note that webhook endpoints must <strong>bypass</strong> user-facing JWT authentication guards (since Stripe and Razorpay do not send user JWTs) and instead rely exclusively on cryptographic signature verification.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/payments/webhooks.controller.ts
+import {
+  BadRequestException,
+  Controller,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  RawBodyRequest,
+  Req,
+} from &#x27;@nestjs/common&#x27;;
+import { PaymentGateway } from &#x27;@prisma/client&#x27;;
+import { Request } from &#x27;express&#x27;;
+import { WebhookProcessorService } from &#x27;./webhook-processor.service&#x27;;
+
+@Controller(&#x27;webhooks/payments&#x27;)
+export class WebhooksController {
+  constructor(private readonly webhookProcessor: WebhookProcessorService) {}
+
+  @Post(&#x27;:gateway&#x27;)
+  @HttpCode(HttpStatus.OK)
+  async handleWebhook(
+    @Param(&#x27;gateway&#x27;) gatewayParam: string,
+    @Req() req: RawBodyRequest&lt;Request&gt;,
+    @Headers() headers: Record&lt;string, string | string[] | undefined&gt;,
+  ) {
+    if (!req.rawBody) {
+      throw new BadRequestException(&#x27;Raw request body is required for signature verification&#x27;);
+    }
+
+    const gateway = this.parseGateway(gatewayParam);
+    await this.webhookProcessor.ingest(gateway, req.rawBody, headers);
+    return { received: true };
+  }
+
+  private parseGateway(param: string): PaymentGateway {
+    const normalized = param.toUpperCase();
+    if (normalized === PaymentGateway.STRIPE) return PaymentGateway.STRIPE;
+    if (normalized === PaymentGateway.RAZORPAY) return PaymentGateway.RAZORPAY;
+    throw new BadRequestException(`Unknown webhook gateway: ${param}`);
+  }
+}</code></pre></div>
+<h3 id="32-deduplication-with-mongodb-unique-indexes">3.2 Deduplication with MongoDB Unique Indexes</h3>
+<p>Once <code>provider.verifyAndParseWebhook(rawBody, headers)</code> succeeds, we compute a SHA-256 hash of <code>rawBody</code> and attempt to insert a <code>WebhookEvent</code> document into MongoDB. Because <code>WebhookEvent</code> has <code>@@unique([gateway, eventId])</code>, MongoDB enforces <strong>exactly-once ingestion</strong> at the database level:</p>
+<ul>
+<li>If the insert succeeds, this worker owns processing for <code>(gateway, eventId)</code>.</li>
+<li>If MongoDB throws Prisma error <code>P2002</code> (unique constraint violation), another request already inserted this event:</li>
+<li>If the existing record is <code>PROCESSED</code> or currently <code>PROCESSING</code>, we immediately return <code>200 OK</code> (idempotent ACK) so the gateway stops retrying.</li>
+<li>If the existing record is <code>FAILED</code> (e.g., a transient database timeout occurred during an earlier attempt), we atomically claim it for retry by updating <code>status</code> from <code>FAILED</code> to <code>PROCESSING</code> and incrementing <code>attempts</code>.</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/payments/webhook-processor.service.ts
+import { Injectable, Logger } from &#x27;@nestjs/common&#x27;;
+import { PaymentGateway, Prisma, WebhookStatus } from &#x27;@prisma/client&#x27;;
+import * as crypto from &#x27;crypto&#x27;;
+import { PrismaService } from &#x27;../prisma/prisma.service&#x27;;
+import { PaymentProviderFactory } from &#x27;./payment-provider.factory&#x27;;
+import { OrderStateService } from &#x27;../orders/order-state.service&#x27;;
+
+@Injectable()
+export class WebhookProcessorService {
+  private readonly logger = new Logger(WebhookProcessorService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly providerFactory: PaymentProviderFactory,
+    private readonly orderState: OrderStateService,
+  ) {}
+
+  async ingest(
+    gateway: PaymentGateway,
+    rawBody: Buffer,
+    headers: Record&lt;string, string | string[] | undefined&gt;,
+  ): Promise&lt;void&gt; {
+    const provider = this.providerFactory.getProvider(gateway);
+    const event = provider.verifyAndParseWebhook(rawBody, headers);
+    const payloadHash = crypto.createHash(&#x27;sha256&#x27;).update(rawBody).digest(&#x27;hex&#x27;);
+
+    const acquired = await this.acquireEventLock(
+      gateway,
+      event.eventId,
+      event.eventType,
+      payloadHash,
+    );
+
+    if (!acquired) {
+      this.logger.debug(`Duplicate webhook ignored: ${gateway}:${event.eventId}`);
+      return;
+    }
+
+    try {
+      await this.orderState.applyWebhookEvent(event);
+
+      await this.prisma.webhookEvent.update({
+        where: { gateway_eventId: { gateway, eventId: event.eventId } },
+        data: {
+          status: WebhookStatus.PROCESSED,
+          processedAt: new Date(),
+          lastError: null,
+        },
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(
+        `Failed processing webhook ${gateway}:${event.eventId}: ${message}`,
+      );
+
+      await this.prisma.webhookEvent.update({
+        where: { gateway_eventId: { gateway, eventId: event.eventId } },
+        data: {
+          status: WebhookStatus.FAILED,
+          lastError: message.slice(0, 1000),
+        },
+      });
+
+      // Re-throw so HTTP 500 is returned and gateway retries later
+      throw error;
+    }
+  }
+
+  private async acquireEventLock(
+    gateway: PaymentGateway,
+    eventId: string,
+    eventType: string,
+    payloadHash: string,
+  ): Promise&lt;boolean&gt; {
+    try {
+      await this.prisma.webhookEvent.create({
+        data: {
+          gateway,
+          eventId,
+          eventType,
+          payloadHash,
+          status: WebhookStatus.PROCESSING,
+        },
+      });
+      return true;
+    } catch (err) {
+      if (
+        err instanceof Prisma.PrismaClientKnownRequestError &amp;&amp;
+        err.code === &#x27;P2002&#x27;
+      ) {
+        // Claim only if a previous attempt FAILED
+        const reclaimed = await this.prisma.webhookEvent.updateMany({
+          where: {
+            gateway,
+            eventId,
+            status: WebhookStatus.FAILED,
+          },
+          data: {
+            status: WebhookStatus.PROCESSING,
+            attempts: { increment: 1 },
+          },
+        });
+        return reclaimed.count &gt; 0;
+      }
+      throw err;
+    }
+  }
+}</code></pre></div>
+<p>This pattern eliminates race conditions when two identical webhooks arrive within milliseconds of each other: MongoDB's unique index guarantees only one <code>create</code> call succeeds, while the second hits <code>P2002</code>, sees <code>PROCESSING</code>, and exits cleanly with <code>200 OK</code>.</p>
+<hr>
+<h2 id="4-order-state-machine-edge-cases">4. Order State Machine &amp; Edge Cases</h2>
+<p>A payment lifecycle is not a simple <code>PENDING -&gt; PAID</code> boolean toggle. Out-of-order webhooks (<code>payment.captured</code> arriving before <code>payment.authorized</code>), partial refunds, chargeback disputes, and expired checkouts require an explicit <strong>finite state machine (FSM)</strong> enforced in MongoDB.</p>
+<h3 id="41-canonical-state-transition-matrix">4.1 Canonical State Transition Matrix</h3>
+<table><thead><tr><th>Current State</th><th>Trigger / Event</th><th>Next State</th><th>Inventory &amp; Financial Side Effects</th></tr></thead><tbody><tr><td><code>PENDING</code></td><td><code>requires_action</code> (3DS / UPI)</td><td><code>REQUIRES_ACTION</code></td><td>Keep reservation active; await user authentication</td></tr><tr><td><code>PENDING</code> / <code>REQUIRES_ACTION</code></td><td><code>payment.authorized</code></td><td><code>AUTHORIZED</code></td><td>Keep reservation active; ready for capture</td></tr><tr><td><code>PENDING</code> / <code>REQUIRES_ACTION</code> / <code>AUTHORIZED</code></td><td><code>payment_intent.succeeded</code> / <code>payment.captured</code></td><td><code>CAPTURED</code></td><td>Commit reservation (<code>stockOnHand -= qty</code>, <code>reservedStock -= qty</code>), enqueue invoice &amp; email</td></tr><tr><td><code>PENDING</code> / <code>REQUIRES_ACTION</code> / <code>AUTHORIZED</code></td><td><code>payment.failed</code></td><td><code>FAILED</code></td><td>Release reservation (<code>reservedStock -= qty</code>)</td></tr><tr><td><code>PENDING</code> / <code>REQUIRES_ACTION</code></td><td>Checkout TTL exceeded (cron)</td><td><code>EXPIRED</code></td><td>Release reservation (<code>reservedStock -= qty</code>)</td></tr><tr><td><code>CAPTURED</code> / <code>PARTIALLY_REFUNDED</code></td><td><code>refund</code> where <code>totalRefunded &lt; totalAmount</code></td><td><code>PARTIALLY_REFUNDED</code></td><td>Update <code>refundedAmount</code>; optionally trigger credit-note email</td></tr><tr><td><code>CAPTURED</code> / <code>PARTIALLY_REFUNDED</code></td><td><code>refund</code> where <code>totalRefunded &gt;= totalAmount</code></td><td><code>REFUNDED</code></td><td>Update <code>refundedAmount</code>; trigger full-refund email</td></tr><tr><td><code>CAPTURED</code> / <code>PARTIALLY_REFUNDED</code></td><td><code>dispute.created</code></td><td><code>DISPUTED</code></td><td>Freeze fulfillment if unshipped; log evidence alert (do <strong>not</strong> auto-restore stock)</td></tr><tr><td><code>DISPUTED</code></td><td><code>dispute.closed</code> (won)</td><td><code>CHARGEBACK_WON</code></td><td>Unfreeze financial hold; close audit case</td></tr><tr><td><code>DISPUTED</code></td><td><code>dispute.closed</code> (lost)</td><td><code>CHARGEBACK_LOST</code></td><td>Record permanent loss in financial ledger</td></tr></tbody></table>
+<h3 id="42-atomic-state-transitions-in-mongodb">4.2 Atomic State Transitions in MongoDB</h3>
+<p>Never read <code>order.status</code>, check it in JavaScript, and then call <code>prisma.order.update({ where: { id } })</code>. If two events arrive concurrently (for example, a reconciliation cron job and a delayed webhook), the second write could clobber a terminal state like <code>CAPTURED</code> back to <code>EXPIRED</code>.</p>
+<p>Instead, enforce the transition <strong>inside the MongoDB <code>where</code> predicate</strong> using <code>updateMany</code> inside a <code>$transaction</code>:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/orders/order-state.service.ts
+import { Injectable, Logger } from &#x27;@nestjs/common&#x27;;
+import { Order, OrderStatus, OutboxStatus } from &#x27;@prisma/client&#x27;;
+import { PrismaService } from &#x27;../prisma/prisma.service&#x27;;
+import { InventoryService } from &#x27;../inventory/inventory.service&#x27;;
+import { NormalizedWebhookEvent } from &#x27;../payments/interfaces/payment-provider.interface&#x27;;
+
+const ALLOWED_TRANSITIONS: Record&lt;OrderStatus, OrderStatus[]&gt; = {
+  PENDING: [
+    OrderStatus.REQUIRES_ACTION,
+    OrderStatus.AUTHORIZED,
+    OrderStatus.CAPTURED,
+    OrderStatus.FAILED,
+    OrderStatus.EXPIRED,
+    OrderStatus.CANCELLED,
+  ],
+  REQUIRES_ACTION: [
+    OrderStatus.AUTHORIZED,
+    OrderStatus.CAPTURED,
+    OrderStatus.FAILED,
+    OrderStatus.EXPIRED,
+  ],
+  AUTHORIZED: [OrderStatus.CAPTURED, OrderStatus.FAILED, OrderStatus.CANCELLED],
+  CAPTURED: [
+    OrderStatus.PARTIALLY_REFUNDED,
+    OrderStatus.REFUNDED,
+    OrderStatus.DISPUTED,
+  ],
+  PARTIALLY_REFUNDED: [
+    OrderStatus.PARTIALLY_REFUNDED,
+    OrderStatus.REFUNDED,
+    OrderStatus.DISPUTED,
+  ],
+  DISPUTED: [OrderStatus.CHARGEBACK_WON, OrderStatus.CHARGEBACK_LOST],
+  REFUNDED: [],
+  CHARGEBACK_WON: [],
+  CHARGEBACK_LOST: [],
+  FAILED: [OrderStatus.CAPTURED], // Late capture recovery if user retried via gateway link
+  EXPIRED: [OrderStatus.CAPTURED], // Late capture requires manual/automated review or fulfillment
+  CANCELLED: [],
+};
+
+@Injectable()
+export class OrderStateService {
+  private readonly logger = new Logger(OrderStateService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly inventory: InventoryService,
+  ) {}
+
+  async applyWebhookEvent(event: NormalizedWebhookEvent): Promise&lt;void&gt; {
+    if (!event.targetStatus) {
+      this.logger.debug(`Ignoring unhandled event type: ${event.eventType}`);
+      return;
+    }
+
+    const order = await this.resolveOrder(event);
+    if (!order) {
+      this.logger.warn(
+        `No matching order found for ${event.gateway} event ${event.eventId}`,
+      );
+      return;
+    }
+
+    // Refine refund target state for partial vs. full refunds
+    let nextStatus = event.targetStatus;
+    let nextRefundedAmount = order.refundedAmount;
+
+    if (
+      nextStatus === OrderStatus.REFUNDED ||
+      nextStatus === OrderStatus.PARTIALLY_REFUNDED
+    ) {
+      const incomingRefund = event.amount ?? order.totalAmount;
+      // Stripe sends cumulative amount_refunded; Razorpay sends individual refund amount
+      nextRefundedAmount =
+        event.gateway === &#x27;STRIPE&#x27;
+          ? incomingRefund
+          : Math.min(order.totalAmount, order.refundedAmount + incomingRefund);
+
+      nextStatus =
+        nextRefundedAmount &gt;= order.totalAmount
+          ? OrderStatus.REFUNDED
+          : OrderStatus.PARTIALLY_REFUNDED;
+    }
+
+    const allowedFrom = this.getAllowedSourceStates(nextStatus);
+    if (allowedFrom.length === 0) return;
+
+    // Perform atomic state transition + outbox enqueue in one transaction
+    const transitioned = await this.prisma.$transaction(async (tx) =&gt; {
+      const res = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          status: { in: allowedFrom },
+        },
+        data: {
+          status: nextStatus,
+          gatewayPaymentId: event.gatewayPaymentId ?? order.gatewayPaymentId,
+          refundedAmount: nextRefundedAmount,
+          paidAt: nextStatus === OrderStatus.CAPTURED ? new Date() : order.paidAt,
+        },
+      });
+
+      if (res.count === 0) return false;
+
+      if (nextStatus === OrderStatus.CAPTURED) {
+        await tx.emailOutbox.upsert({
+          where: {
+            orderId_template: {
+              orderId: order.id,
+              template: &#x27;ORDER_CONFIRMED_WITH_INVOICE&#x27;,
+            },
+          },
+          create: {
+            orderId: order.id,
+            recipient: order.customerEmail,
+            template: &#x27;ORDER_CONFIRMED_WITH_INVOICE&#x27;,
+            payload: { orderNumber: order.orderNumber },
+            status: OutboxStatus.PENDING,
+          },
+          update: {}, // Already queued; no-op
+        });
+      }
+
+      return true;
+    });
+
+    if (!transitioned) {
+      this.logger.warn(
+        `Ignored invalid/stale transition for order ${order.orderNumber}: ${order.status} -&gt; ${nextStatus}`,
+      );
+      return;
+    }
+
+    // Inventory side effects
+    if (nextStatus === OrderStatus.CAPTURED) {
+      await this.inventory.commitReservations(order.id);
+    } else if (nextStatus === OrderStatus.FAILED) {
+      await this.inventory.releaseReservations(order.id, &#x27;RELEASED&#x27;);
+    }
+  }
+
+  private async resolveOrder(event: NormalizedWebhookEvent): Promise&lt;Order | null&gt; {
+    if (event.internalOrderId) {
+      const byId = await this.prisma.order.findUnique({
+        where: { id: event.internalOrderId },
+      });
+      if (byId) return byId;
+    }
+
+    if (event.gatewayOrderId) {
+      const byGatewayOrder = await this.prisma.order.findFirst({
+        where: { gateway: event.gateway, gatewayOrderId: event.gatewayOrderId },
+      });
+      if (byGatewayOrder) return byGatewayOrder;
+    }
+
+    if (event.gatewayPaymentId) {
+      return this.prisma.order.findFirst({
+        where: { gateway: event.gateway, gatewayPaymentId: event.gatewayPaymentId },
+      });
+    }
+
+    return null;
+  }
+
+  private getAllowedSourceStates(target: OrderStatus): OrderStatus[] {
+    return (Object.keys(ALLOWED_TRANSITIONS) as OrderStatus[]).filter((from) =&gt;
+      ALLOWED_TRANSITIONS[from].includes(target),
+    );
+  }
+}</code></pre></div>
+<h3 id="43-handling-edge-cases-partial-refunds-disputes-and-reconciliation-crons">4.3 Handling Edge Cases: Partial Refunds, Disputes, and Reconciliation Crons</h3>
+<ol>
+<li><strong>Late Captures on <code>EXPIRED</code> Orders</strong>: Suppose a user opens a Razorpay UPI intent or Stripe 3DS prompt, walks away for 20 minutes (our 15-minute expiration cron marks the order <code>EXPIRED</code> and releases <code>reservedStock</code>), and then completes the payment. Notice <code>EXPIRED -&gt; CAPTURED</code> is permitted in <code>ALLOWED_TRANSITIONS</code> so we never silently lose track of real money collected! However, if <code>commitReservations</code> finds no <code>ACTIVE</code> reservation, your fulfillment pipeline should flag the order for stock re-verification or automatic refund if inventory is now zero.</li>
+<li><strong>Disputes and Chargebacks</strong>: When <code>charge.dispute.created</code> or <code>payment.dispute.created</code> arrives, <strong>do not</strong> restore inventory automatically—the customer still physically possesses the item (or it is in transit). Instead, transition the order to <code>DISPUTED</code>, halt shipment if <code>LABEL_PENDING</code>, and notify operations so they can upload tracking proof and the generated PDF invoice as chargeback evidence.</li>
+<li><strong>Reconciliation Cron Jobs for Missed Webhooks</strong>: Even with 99.99% webhook reliability, deployments, DNS blips, or misconfigured secrets can cause missed events. A scheduled reconciliation job using <code>@nestjs/schedule</code> polls Stripe/Razorpay for any <code>PENDING</code>, <code>REQUIRES_ACTION</code>, or <code>AUTHORIZED</code> order older than 5 minutes, and expires stale orders whose <code>expiresAt</code> has passed without remote payment.</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/orders/reconciliation.cron.ts
+import { Injectable, Logger } from &#x27;@nestjs/common&#x27;;
+import { Cron, CronExpression } from &#x27;@nestjs/schedule&#x27;;
+import { OrderStatus } from &#x27;@prisma/client&#x27;;
+import { PrismaService } from &#x27;../prisma/prisma.service&#x27;;
+import { PaymentProviderFactory } from &#x27;../payments/payment-provider.factory&#x27;;
+import { OrderStateService } from &#x27;./order-state.service&#x27;;
+import { InventoryService } from &#x27;../inventory/inventory.service&#x27;;
+
+@Injectable()
+export class ReconciliationCron {
+  private readonly logger = new Logger(ReconciliationCron.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly providerFactory: PaymentProviderFactory,
+    private readonly orderState: OrderStateService,
+    private readonly inventory: InventoryService,
+  ) {}
+
+  @Cron(CronExpression.EVERY_5_MINUTES)
+  async reconcileStuckOrders(): Promise&lt;void&gt; {
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60_000);
+
+    const candidates = await this.prisma.order.findMany({
+      where: {
+        status: {
+          in: [OrderStatus.PENDING, OrderStatus.REQUIRES_ACTION, OrderStatus.AUTHORIZED],
+        },
+        updatedAt: { lt: fiveMinutesAgo },
+        gateway: { not: null },
+        gatewayOrderId: { not: null },
+      },
+      take: 50,
+      orderBy: { updatedAt: &#x27;asc&#x27; },
+    });
+
+    for (const order of candidates) {
+      if (!order.gateway || !order.gatewayOrderId) continue;
+
+      try {
+        const provider = this.providerFactory.getProvider(order.gateway);
+        const remote = await provider.fetchRemoteStatus(order.gatewayOrderId);
+
+        if (remote.mappedStatus !== order.status) {
+          this.logger.warn(
+            `Reconciling order ${order.orderNumber}: local=${order.status} remote=${remote.mappedStatus}`,
+          );
+          await this.orderState.applyWebhookEvent({
+            gateway: order.gateway,
+            eventId: `reconcile:${order.gatewayOrderId}:${remote.mappedStatus}`,
+            eventType: &#x27;reconciliation.sync&#x27;,
+            gatewayOrderId: order.gatewayOrderId,
+            gatewayPaymentId: remote.gatewayPaymentId,
+            internalOrderId: order.id,
+            targetStatus: remote.mappedStatus,
+            amount: remote.amountCaptured,
+            rawPayload: remote,
+          });
+          continue;
+        }
+
+        // If still unpaid past expiration, expire order and release stock
+        if (order.expiresAt &lt; new Date() &amp;&amp; order.status !== OrderStatus.AUTHORIZED) {
+          const expired = await this.prisma.order.updateMany({
+            where: {
+              id: order.id,
+              status: { in: [OrderStatus.PENDING, OrderStatus.REQUIRES_ACTION] },
+            },
+            data: { status: OrderStatus.EXPIRED },
+          });
+          if (expired.count &gt; 0) {
+            await this.inventory.releaseReservations(order.id, &#x27;EXPIRED&#x27;);
+          }
+        }
+      } catch (err) {
+        this.logger.error(
+          `Reconciliation failed for order ${order.orderNumber}: ${
+            err instanceof Error ? err.message : String(err)
+          }`,
+        );
+      }
+    }
+  }
+}</code></pre></div>
+<p>If you run multiple NestJS replicas in production, guard <code>reconcileStuckOrders()</code> with a distributed lease (e.g., a MongoDB <code>CronLock</code> document with <code>{ _id: 'reconcile_orders', lockedUntil: Date }</code> updated via <code>findOneAndUpdate</code>) so two instances never poll the same orders simultaneously.</p>
+<hr>
+<h2 id="5-post-payment-automation-pipeline">5. Post-Payment Automation Pipeline</h2>
+<p>Once an order transitions to <code>CAPTURED</code>, a cascade of slow, failure-prone I/O tasks needs to happen:</p>
+<ol>
+<li>Creating a <code>Shipment</code> record with a verifiable tracking QR token.</li>
+<li>Rendering a tax-compliant PDF invoice with line-item snapshots, gateway transaction IDs, and the embedded QR code.</li>
+<li>Uploading the PDF to S3-compatible object storage (e.g., Cloudflare R2 or AWS S3).</li>
+<li>Sending a transactional confirmation email with the invoice attached or linked via a short-lived pre-signed URL.</li>
+</ol>
+<p><strong>Never execute these steps inside the webhook HTTP handler.</strong> Rendering PDFs and talking to SMTP/SES APIs can easily take 1–4 seconds—pushing you dangerously close to Stripe's and Razorpay's webhook timeout thresholds. Instead, notice how <code>OrderStateService</code> atomically wrote an <code>EmailOutbox</code> record inside the same MongoDB transaction that marked the order <code>CAPTURED</code>. This is the <strong>Transactional Outbox Pattern</strong>.</p>
+<h3 id="51-generating-pdf-invoices-with-embedded-tracking-qr-codes">5.1 Generating PDF Invoices with Embedded Tracking QR Codes</h3>
+<p>For server-side PDF generation in Node.js/NestJS, you have two main choices: <strong>Puppeteer/Playwright</strong> (HTML-to-PDF) or <strong>PDFKit</strong> (programmatic vector drawing). While HTML templates are convenient, running headless Chromium inside a container consumes 300–600 MB of RAM per worker and introduces cold-start latency. <strong>PDFKit</strong> streams directly to a <code>Buffer</code> in ~15–30 milliseconds with negligible memory overhead, making it ideal for high-throughput e-commerce pipelines.</p>
+<p>Before rendering the PDF, we generate a <strong>verifiable QR code</strong> using the <code>qrcode</code> library. Rather than encoding just a guessable order number (<code>ORD-2026-000142</code>), we sign a tracking token with HMAC-SHA256 (or generate a 128-bit random <code>qrToken</code> stored in <code>Shipment</code>) and encode a verification URL:</p>
+<p><code>https://store.example.com/track/ORD-2026-000142?token=&lt;hmac_or_random_token&gt;</code></p>
+<p>Warehouse scanners and customers scanning the printed or digital invoice QR code can verify shipment authenticity without exposing sequential order IDs to enumeration attacks.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/invoices/invoice-generator.service.ts
+import { Injectable } from &#x27;@nestjs/common&#x27;;
+import { Order, Shipment } from &#x27;@prisma/client&#x27;;
+import * as crypto from &#x27;crypto&#x27;;
+import PDFDocument from &#x27;pdfkit&#x27;;
+import * as QRCode from &#x27;qrcode&#x27;;
+import { formatMinorUnits } from &#x27;../common/money.util&#x27;;
+
+export interface GeneratedInvoicePdf {
+  buffer: Buffer;
+  sha256: string;
+  invoiceNumber: string;
+}
+
+@Injectable()
+export class InvoiceGeneratorService {
+  async generate(
+    order: Order,
+    shipment: Shipment,
+  ): Promise&lt;GeneratedInvoicePdf&gt; {
+    const invoiceNumber = order.orderNumber.replace(/^ORD-/, &#x27;INV-&#x27;);
+    const qrBuffer = await QRCode.toBuffer(shipment.trackingUrl, {
+      errorCorrectionLevel: &#x27;M&#x27;,
+      margin: 1,
+      width: 140,
+    });
+
+    const buffer = await this.renderPdf(order, shipment, invoiceNumber, qrBuffer);
+    const sha256 = crypto.createHash(&#x27;sha256&#x27;).update(buffer).digest(&#x27;hex&#x27;);
+
+    return { buffer, sha256, invoiceNumber };
+  }
+
+  private renderPdf(
+    order: Order,
+    shipment: Shipment,
+    invoiceNumber: string,
+    qrBuffer: Buffer,
+  ): Promise&lt;Buffer&gt; {
+    return new Promise((resolve, reject) =&gt; {
+      const doc = new PDFDocument({ size: &#x27;A4&#x27;, margin: 48 });
+      const chunks: Buffer[] = [];
+
+      doc.on(&#x27;data&#x27;, (chunk: Buffer) =&gt; chunks.push(chunk));
+      doc.on(&#x27;end&#x27;, () =&gt; resolve(Buffer.concat(chunks)));
+      doc.on(&#x27;error&#x27;, reject);
+
+      // Header
+      doc
+        .fontSize(20)
+        .font(&#x27;Helvetica-Bold&#x27;)
+        .text(&#x27;TAX INVOICE&#x27;, 48, 48)
+        .fontSize(10)
+        .font(&#x27;Helvetica&#x27;)
+        .text(`Invoice #: ${invoiceNumber}`, 48, 76)
+        .text(`Order #: ${order.orderNumber}`, 48, 90)
+        .text(
+          `Paid At: ${(order.paidAt ?? order.createdAt).toISOString().slice(0, 10)}`,
+          48,
+          104,
+        )
+        .text(
+          `Gateway: ${order.gateway ?? &#x27;N/A&#x27;} (${order.gatewayPaymentId ?? order.gatewayOrderId ?? &#x27;-&#x27;})`,
+          48,
+          118,
+        );
+
+      // Embed Tracking QR Code in top-right corner
+      doc.image(qrBuffer, 430, 48, { width: 110, height: 110 });
+      doc
+        .fontSize(8)
+        .text(`Track: ${shipment.trackingNumber}`, 430, 162, {
+          width: 110,
+          align: &#x27;center&#x27;,
+        });
+
+      // Billing &amp; Shipping Addresses
+      doc
+        .fontSize(10)
+        .font(&#x27;Helvetica-Bold&#x27;)
+        .text(&#x27;Bill To:&#x27;, 48, 160)
+        .font(&#x27;Helvetica&#x27;)
+        .text(order.billingAddress.fullName, 48, 175)
+        .text(order.billingAddress.line1, 48, 189)
+        .text(
+          `${order.billingAddress.city}, ${order.billingAddress.state} ${order.billingAddress.postalCode}`,
+          48,
+          203,
+        )
+        .text(order.billingAddress.country, 48, 217);
+
+      // Line Items Table Header
+      let y = 260;
+      doc
+        .font(&#x27;Helvetica-Bold&#x27;)
+        .text(&#x27;SKU / Item&#x27;, 48, y)
+        .text(&#x27;Qty&#x27;, 300, y, { width: 40, align: &#x27;right&#x27; })
+        .text(&#x27;Unit Price&#x27;, 350, y, { width: 85, align: &#x27;right&#x27; })
+        .text(&#x27;Line Total&#x27;, 445, y, { width: 100, align: &#x27;right&#x27; });
+
+      y += 18;
+      doc.moveTo(48, y).lineTo(545, y).stroke();
+      y += 10;
+
+      doc.font(&#x27;Helvetica&#x27;);
+      for (const item of order.items) {
+        doc
+          .text(`${item.name} (${item.variantTitle})`, 48, y, { width: 245 })
+          .text(String(item.quantity), 300, y, { width: 40, align: &#x27;right&#x27; })
+          .text(formatMinorUnits(item.unitAmount, order.currency), 350, y, {
+            width: 85,
+            align: &#x27;right&#x27;,
+          })
+          .text(formatMinorUnits(item.lineTotal, order.currency), 445, y, {
+            width: 100,
+            align: &#x27;right&#x27;,
+          });
+        y += 24;
+      }
+
+      // Totals Summary
+      y += 12;
+      doc.moveTo(330, y).lineTo(545, y).stroke();
+      y += 12;
+
+      const summaryRows: Array&lt;[string, number]&gt; = [
+        [&#x27;Subtotal&#x27;, order.subtotalAmount],
+        [&#x27;Tax&#x27;, order.taxAmount],
+        [&#x27;Shipping&#x27;, order.shippingAmount],
+        [&#x27;Discount&#x27;, -order.discountAmount],
+      ];
+
+      for (const [label, amount] of summaryRows) {
+        doc
+          .text(label, 350, y, { width: 90, align: &#x27;right&#x27; })
+          .text(formatMinorUnits(amount, order.currency), 445, y, {
+            width: 100,
+            align: &#x27;right&#x27;,
+          });
+        y += 16;
+      }
+
+      doc
+        .font(&#x27;Helvetica-Bold&#x27;)
+        .fontSize(12)
+        .text(&#x27;Total Paid&#x27;, 350, y + 4, { width: 90, align: &#x27;right&#x27; })
+        .text(formatMinorUnits(order.totalAmount, order.currency), 445, y + 4, {
+          width: 100,
+          align: &#x27;right&#x27;,
+        });
+
+      doc.end();
+    });
+  }
+}</code></pre></div>
+<h3 id="52-uploading-to-object-storage-dispatching-outbox-emails">5.2 Uploading to Object Storage &amp; Dispatching Outbox Emails</h3>
+<p>Once the PDF buffer is generated, upload it to private S3/R2 storage under a deterministic key such as <code>invoices/2026/ORD-2026-000142.pdf</code>, persist the <code>Invoice</code> document (recording its <code>sha256</code> checksum), and dispatch the email.</p>
+<p>Using a scheduled outbox worker (<code>@Cron(CronExpression.EVERY_10_SECONDS)</code>)—or a Redis-backed BullMQ queue triggered by the outbox—ensures that even if your email provider (SES, Postmark, Resend) experiences a 10-minute outage, emails are retried with exponential backoff and <strong>never lost</strong>.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/notifications/outbox-worker.cron.ts
+import { Injectable, Logger } from &#x27;@nestjs/common&#x27;;
+import { Cron, CronExpression } from &#x27;@nestjs/schedule&#x27;;
+import { OutboxStatus } from &#x27;@prisma/client&#x27;;
+import * as crypto from &#x27;crypto&#x27;;
+import { PrismaService } from &#x27;../prisma/prisma.service&#x27;;
+import { InvoiceGeneratorService } from &#x27;../invoices/invoice-generator.service&#x27;;
+import { StorageService } from &#x27;../storage/storage.service&#x27;;
+import { MailerService } from &#x27;./mailer.service&#x27;;
+
+@Injectable()
+export class OutboxWorkerCron {
+  private readonly logger = new Logger(OutboxWorkerCron.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly invoiceGenerator: InvoiceGeneratorService,
+    private readonly storage: StorageService,
+    private readonly mailer: MailerService,
+  ) {}
+
+  @Cron(CronExpression.EVERY_10_SECONDS)
+  async processOutbox(): Promise&lt;void&gt; {
+    const now = new Date();
+    const pendingJobs = await this.prisma.emailOutbox.findMany({
+      where: {
+        status: { in: [OutboxStatus.PENDING, OutboxStatus.FAILED] },
+        attempts: { lt: 5 },
+        nextRetryAt: { lte: now },
+      },
+      take: 20,
+      orderBy: { createdAt: &#x27;asc&#x27; },
+    });
+
+    for (const job of pendingJobs) {
+      // Optimistically claim job so concurrent workers skip it
+      const claimed = await this.prisma.emailOutbox.updateMany({
+        where: {
+          id: job.id,
+          status: { in: [OutboxStatus.PENDING, OutboxStatus.FAILED] },
+        },
+        data: {
+          status: OutboxStatus.PROCESSING,
+          attempts: { increment: 1 },
+        },
+      });
+
+      if (claimed.count === 0) continue;
+
+      try {
+        await this.executeJob(job.orderId, job.recipient, job.template);
+
+        await this.prisma.emailOutbox.update({
+          where: { id: job.id },
+          data: {
+            status: OutboxStatus.SENT,
+            sentAt: new Date(),
+            lastError: null,
+          },
+        });
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        const backoffSeconds = Math.pow(2, job.attempts + 1) * 30; // 1m, 2m, 4m, 8m...
+        this.logger.error(`Outbox job ${job.id} failed: ${message}`);
+
+        await this.prisma.emailOutbox.update({
+          where: { id: job.id },
+          data: {
+            status: OutboxStatus.FAILED,
+            lastError: message.slice(0, 1000),
+            nextRetryAt: new Date(Date.now() + backoffSeconds * 1000),
+          },
+        });
+      }
+    }
+  }
+
+  private async executeJob(
+    orderId: string,
+    recipient: string,
+    template: string,
+  ): Promise&lt;void&gt; {
+    if (template !== &#x27;ORDER_CONFIRMED_WITH_INVOICE&#x27;) return;
+
+    const order = await this.prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: { shipment: true, invoice: true },
+    });
+
+    // 1. Ensure Shipment exists (idempotent)
+    const shipment =
+      order.shipment ??
+      (await this.prisma.shipment.create({
+        data: {
+          orderId: order.id,
+          trackingNumber: `TRK-${order.orderNumber.replace(/^ORD-/, &#x27;&#x27;)}`,
+          carrier: &#x27;PENDING_ASSIGNMENT&#x27;,
+          qrToken: crypto.randomBytes(16).toString(&#x27;hex&#x27;),
+          trackingUrl: `https://store.example.com/track/${order.orderNumber}`,
+        },
+      }));
+
+    // 2. Generate &amp; upload PDF invoice if not already persisted
+    let pdfBuffer: Buffer;
+    let invoiceNumber: string;
+
+    if (order.invoice) {
+      invoiceNumber = order.invoice.invoiceNumber;
+      pdfBuffer = await this.storage.getObjectBuffer(order.invoice.storageKey);
+    } else {
+      const generated = await this.invoiceGenerator.generate(order, shipment);
+      invoiceNumber = generated.invoiceNumber;
+      pdfBuffer = generated.buffer;
+
+      const storageKey = `invoices/${new Date().getUTCFullYear()}/${invoiceNumber}.pdf`;
+      await this.storage.putObject({
+        key: storageKey,
+        body: pdfBuffer,
+        contentType: &#x27;application/pdf&#x27;,
+      });
+
+      await this.prisma.invoice.create({
+        data: {
+          orderId: order.id,
+          invoiceNumber,
+          storageKey,
+          sha256: generated.sha256,
+        },
+      });
+    }
+
+    // 3. Dispatch email with PDF attachment
+    await this.mailer.send({
+      to: recipient,
+      subject: `Order Confirmed: ${order.orderNumber} (Invoice ${invoiceNumber})`,
+      text: `Thank you for your order ${order.orderNumber}. Track your shipment at ${shipment.trackingUrl}`,
+      attachments: [
+        {
+          filename: `${invoiceNumber}.pdf`,
+          content: pdfBuffer,
+          contentType: &#x27;application/pdf&#x27;,
+        },
+      ],
+    });
+  }
+}</code></pre></div>
+<p>Notice how every step inside <code>executeJob</code> is <strong>idempotent</strong>: if <code>storage.putObject</code> succeeds but <code>mailer.send</code> fails on attempt 1, attempt 2 reuses the existing <code>Shipment</code> and <code>Invoice</code> records without creating duplicate tracking numbers or regenerating differing PDFs.</p>
+<hr>
+<h2 id="6-security-pci-dss-scope-minimization-testing-auditing">6. Security, PCI-DSS Scope Minimization, Testing &amp; Auditing</h2>
+<h3 id="61-pci-dss-saq-a-scope-minimization">6.1 PCI-DSS SAQ A Scope Minimization</h3>
+<p>If your NestJS backend ever receives raw credit card numbers (PAN), CVVs, or expiration dates in an HTTP payload—even if you forward them immediately to Stripe or Razorpay without logging them—your entire infrastructure falls into <strong>PCI-DSS SAQ D</strong> compliance, requiring quarterly network scans, strict segmentation, and annual audits.</p>
+<p>To stay within the lightweight <strong>PCI-DSS SAQ A</strong> scope:</p>
+<ul>
+<li><strong>Tokenize on the Client</strong>: Use Stripe Payment Element / Checkout and Razorpay Standard Checkout JS so card data flows directly from the shopper's browser to the gateway's PCI-certified vault.</li>
+<li><strong>Never Trust Client-Supplied Totals</strong>: Your <code>POST /checkout</code> endpoint should accept only <code>cartId</code> (or <code>items: [{ variantId, quantity }]</code>) and <code>shippingAddress</code>. Always compute prices, taxes, and shipping totals server-side from <code>ProductVariant</code> and <code>Product</code> records in MongoDB.</li>
+<li><strong>Enforce Strict Content Security Policy (CSP)</strong>: Restrict <code>script-src</code> and <code>frame-src</code> headers to <code>js.stripe.com</code> and <code>checkout.razorpay.com</code> so a compromised third-party analytics script cannot skim payment UIs.</li>
+<li><strong>Zero-Downtime Secret Rotation</strong>: Both <code>StripePaymentProvider</code> (via comma-separated <code>STRIPE_WEBHOOK_SECRET</code>) and <code>RazorpayPaymentProvider</code> can validate against a primary and secondary webhook secret during key rotation windows, allowing you to roll secrets in production without dropping live webhooks.</li>
+</ul>
+<h3 id="62-testing-webhooks-concurrency-locally-and-in-ci">6.2 Testing Webhooks &amp; Concurrency Locally and in CI</h3>
+<p>Testing payment pipelines requires verifying both <strong>cryptographic webhook handling</strong> and <strong>database-level race conditions</strong>:</p>
+<ol>
+<li><strong>Local Webhook Tunneling with Stripe CLI</strong>:</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="bash"><code>   stripe listen --forward-to localhost:3000/webhooks/payments/stripe
+   stripe trigger payment_intent.succeeded</code></pre></div>
+<p>For Razorpay, configure a local tunnel (such as <code>cloudflared tunnel --url http://localhost:3000</code>) or generate signed test payloads in an integration test script using <code>crypto.createHmac('sha256', process.env.RAZORPAY_WEBHOOK_SECRET)</code>.</p>
+<ol>
+<li><strong>Integration Testing with <code>mongodb-memory-server</code> (Replica Set Mode)</strong>:</li>
+</ol>
+<p>Because our <code>InventoryService</code> and <code>OrderStateService</code> rely on Prisma <code>$transaction</code>, unit-mocking Prisma hides concurrency bugs and transaction rollbacks. Spin up an in-memory MongoDB replica set in Jest (<code>MongoMemoryReplSet.create({ replSet: { count: 1 } })</code>) and test:</p>
+<ul>
+<li><strong>Concurrent Checkout Overselling</strong>: Fire <code>Promise.all</code> with 10 simultaneous checkout requests against a variant with <code>stockOnHand = 3</code>; assert that exactly 3 succeed and 7 fail with <code>ConflictException</code>, leaving <code>reservedStock === 3</code>.</li>
+<li><strong>Duplicate &amp; Out-of-Order Webhooks</strong>: Replay the exact same signed <code>payment_intent.succeeded</code> payload 5 times concurrently; assert that <code>WebhookEvent</code> has 1 row, <code>Order.status === 'CAPTURED'</code>, <code>stockOnHand</code> decremented once, and <code>EmailOutbox</code> has exactly 1 queued email.</li>
+</ul>
+<h3 id="63-immutable-financial-auditing">6.3 Immutable Financial Auditing</h3>
+<p>Finally, payment systems inevitably face finance reconciliation questions ("Why was order <code>ORD-2026-000142</code> refunded ₹500 on Tuesday?") and chargeback disputes. Alongside <code>WebhookEvent</code> (which stores the <code>payloadHash</code> of every incoming gateway notification), maintain an append-only <code>AuditLog</code> collection capturing:</p>
+<ul>
+<li><code>correlationId</code> (propagated from HTTP request or webhook <code>eventId</code>)</li>
+<li><code>actorType</code> (<code>CUSTOMER</code>, <code>ADMIN</code>, <code>WEBHOOK</code>, <code>CRON</code>) and <code>actorId</code></li>
+<li><code>entityType</code> (<code>ORDER</code>, <code>INVENTORY</code>, <code>INVOICE</code>) and <code>entityId</code></li>
+<li><code>previousState</code> and <code>nextState</code> snapshots</li>
+<li><code>timestamp</code> (UTC)</li>
+</ul>
+<p>Never <code>DELETE</code> from <code>WebhookEvent</code>, <code>PaymentAttempt</code>, or <code>AuditLog</code>. Treat financial records as append-only ledgers; corrections should always be modeled as compensating events (such as a refund or manual adjustment entry) rather than mutating historical rows.</p>
+<hr>
+<h2 id="summary">Summary</h2>
+<p>Building a reliable dual-gateway e-commerce backend with Stripe, Razorpay, and MongoDB comes down to enforcing clear invariants at every boundary:</p>
+<table><thead><tr><th>Layer</th><th>Core Invariant</th><th>Mechanism</th></tr></thead><tbody><tr><td><strong>Catalog &amp; Money</strong></td><td>Zero floating-point drift; immutable order history</td><td>Integer minor units (<code>Int</code>), basis-point tax math, embedded <code>OrderItemSnapshot</code></td></tr><tr><td><strong>Inventory</strong></td><td>Zero overselling under concurrent load</td><td>Two-phase <code>reservedStock</code> + optimistic <code>version</code> check inside MongoDB <code>$transaction</code></td></tr><tr><td><strong>Gateway Abstraction</strong></td><td>Business logic decoupled from Stripe/Razorpay SDKs</td><td><code>PaymentProvider</code> interface + Strategy/Factory routing by currency</td></tr><tr><td><strong>Webhook Ingestion</strong></td><td>Authentic, exactly-once processing</td><td>NestJS <code>rawBody: true</code>, timing-safe HMAC/Stripe verification, <code>@@unique([gateway, eventId])</code></td></tr><tr><td><strong>Order State Machine</strong></td><td>Monotonic, race-free state transitions</td><td>Conditional <code>updateMany</code> with <code>status: { in: allowedFrom }</code> + reconciliation cron</td></tr><tr><td><strong>Post-Payment Pipeline</strong></td><td>Fast webhook ACKs; guaranteed invoice &amp; email delivery</td><td>Transactional <code>EmailOutbox</code>, <code>PDFKit</code> + QR code generation, S3/R2 storage, exponential backoff</td></tr></tbody></table>
+<p>By combining MongoDB's atomic conditional updates and unique indexes with NestJS's dependency injection and scheduled outbox workers, your payment pipeline remains resilient to duplicate webhooks, network timeouts, concurrent flash-sale traffic, and regional gateway differences.</p>
+                </div>
+
+                <nav class="article-pager" aria-label="Article navigation"><a href="nestjs-prisma-redis-hrms-patterns.html" class="pager-link"><span class="pager-dir">← Previous</span><span class="pager-title">Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets</span></a></nav>
+                <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="nestjs-prisma-redis-hrms-patterns.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets</h4><span class="related-meta">Oct 04, 2026</span></a><a href="multi-repo-product-suites-architecture.html" class="related-card"><span class="article-type-badge">Article</span><h4>Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients</h4><span class="related-meta">Nov 18, 2026</span></a></div></section>
+            </article>
+            
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-card">
+                <div class="toc-title">On this page</div>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#1-product-catalog-variants-carts-inventory-reservations">1. Product Catalog Variants, Carts &amp; Inventory Reservations</a></li><li class="toc-level-3"><a href="#11-mongodb-prisma-schema-design">1.1 MongoDB + Prisma Schema Design</a></li><li class="toc-level-3"><a href="#12-integer-minor-unit-arithmetic-currency-precision">1.2 Integer Minor-Unit Arithmetic &amp; Currency Precision</a></li><li class="toc-level-3"><a href="#13-preventing-overselling-with-atomic-stock-reservations">1.3 Preventing Overselling with Atomic Stock Reservations</a></li><li class="toc-level-2"><a href="#2-dual-gateway-abstraction-layer-in-nestjs">2. Dual-Gateway Abstraction Layer in NestJS</a></li><li class="toc-level-3"><a href="#21-defining-the-paymentprovider-interface-canonical-types">2.1 Defining the `PaymentProvider` Interface &amp; Canonical Types</a></li><li class="toc-level-3"><a href="#22-implementing-the-stripe-and-razorpay-strategies">2.2 Implementing the Stripe and Razorpay Strategies</a></li><li class="toc-level-3"><a href="#23-factory-regional-gateway-routing">2.3 Factory &amp; Regional Gateway Routing</a></li><li class="toc-level-2"><a href="#3-cryptographic-webhook-verification-idempotency">3. Cryptographic Webhook Verification &amp; Idempotency</a></li><li class="toc-level-3"><a href="#31-the-raw-body-trap-in-nestjs">3.1 The Raw Body Trap in NestJS</a></li><li class="toc-level-3"><a href="#32-deduplication-with-mongodb-unique-indexes">3.2 Deduplication with MongoDB Unique Indexes</a></li><li class="toc-level-2"><a href="#4-order-state-machine-edge-cases">4. Order State Machine &amp; Edge Cases</a></li><li class="toc-level-3"><a href="#41-canonical-state-transition-matrix">4.1 Canonical State Transition Matrix</a></li><li class="toc-level-3"><a href="#42-atomic-state-transitions-in-mongodb">4.2 Atomic State Transitions in MongoDB</a></li><li class="toc-level-3"><a href="#43-handling-edge-cases-partial-refunds-disputes-and-reconciliation-crons">4.3 Handling Edge Cases: Partial Refunds, Disputes, and Reconciliation Crons</a></li><li class="toc-level-2"><a href="#5-post-payment-automation-pipeline">5. Post-Payment Automation Pipeline</a></li><li class="toc-level-3"><a href="#51-generating-pdf-invoices-with-embedded-tracking-qr-codes">5.1 Generating PDF Invoices with Embedded Tracking QR Codes</a></li><li class="toc-level-3"><a href="#52-uploading-to-object-storage-dispatching-outbox-emails">5.2 Uploading to Object Storage &amp; Dispatching Outbox Emails</a></li><li class="toc-level-2"><a href="#6-security-pci-dss-scope-minimization-testing-auditing">6. Security, PCI-DSS Scope Minimization, Testing &amp; Auditing</a></li><li class="toc-level-3"><a href="#61-pci-dss-saq-a-scope-minimization">6.1 PCI-DSS SAQ A Scope Minimization</a></li><li class="toc-level-3"><a href="#62-testing-webhooks-concurrency-locally-and-in-ci">6.2 Testing Webhooks &amp; Concurrency Locally and in CI</a></li><li class="toc-level-3"><a href="#63-immutable-financial-auditing">6.3 Immutable Financial Auditing</a></li><li class="toc-level-2"><a href="#summary">Summary</a></li></ul>
+            </div>
+        </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Home</a>
+                <a href="../writing.html">Writing</a>
+                <a href="../editorial.html">Editorial</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../js/main.js" defer></script>
+</body>
+</html>

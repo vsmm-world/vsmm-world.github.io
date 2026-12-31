@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="Lessons from building and maintaining connected product families—sharing API contracts, authentication boundaries, and deployment workflows across web, admin, Android, and Electron clients.">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vsmm-world.github.io/articles/multi-repo-product-suites-architecture.html">
+    <meta property="og:title" content="Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients — Ravindra Valand">
+    <meta property="og:description" content="Lessons from building and maintaining connected product families—sharing API contracts, authentication boundaries, and deployment workflows across web, admin, Android, and Electron clients.">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/articles/multi-repo-architecture.jpg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients">
+    <meta name="twitter:description" content="Lessons from building and maintaining connected product families—sharing API contracts, authentication boundaries, and deployment workflows across web, admin, Android, and Electron clients.">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/articles/multi-repo-architecture.jpg">
+
+    <title>Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/articles/multi-repo-product-suites-architecture.html">
+    <link rel="icon" type="image/png" href="../assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients", "description": "Lessons from building and maintaining connected product families—sharing API contracts, authentication boundaries, and deployment workflows across web, admin, Android, and Electron clients.", "image": "https://vsmm-world.github.io/assets/images/articles/multi-repo-architecture.jpg", "datePublished": "2026-11-18", "author": {"@type": "Person", "name": "Ravindra Valand", "url": "https://vsmm-world.github.io/"}, "publisher": {"@type": "Person", "name": "Ravindra Valand"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://vsmm-world.github.io/articles/multi-repo-product-suites-architecture.html"}}</script>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Skip to article</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="../index.html#about" class="nav-link">About</a>
+                <a href="../index.html#work" class="nav-link">Work</a>
+                <a href="../writing.html" class="nav-link active">Writing</a>
+                <a href="../editorial.html" class="nav-link">Editorial</a>
+                <a href="../index.html#services" class="nav-link">Services</a>
+                <a href="../index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="article-layout">
+            <article class="article-main">
+                <a href="../writing.html" class="back-link">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to Engineering Writing</span>
+                </a>
+
+                <header class="article-header">
+                    <div class="article-meta-row" style="justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <span class="article-type-badge">Article</span>
+                        <span>Nov 18, 2026</span>
+                        <span>· 26 min read</span>
+                    </div>
+                    <h1 class="article-title">Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients</h1>
+                    <p class="article-subtitle">Lessons from building and maintaining connected product families—sharing API contracts, authentication boundaries, and deployment workflows across web, admin, Android, and Electron clients.</p>
+                    <div class="tag-list" style="margin-top: 1.15rem;"><span class="tag">Architecture</span><span class="tag">NestJS</span><span class="tag">React</span><span class="tag">TypeScript</span></div>
+                </header>
+
+                <div class="prose">
+                    <figure><img src="../assets/images/articles/multi-repo-architecture.jpg" alt="Multi-repository product suite architecture connecting NestJS API, React Web/Admin, Android, and Electron clients" loading="lazy" width="1200" height="675"><figcaption>Multi-repository product suite architecture connecting NestJS API, React Web/Admin, Android, and Electron clients</figcaption></figure>
+<p>When engineering teams build a multi-platform product suite—typically composed of a central NestJS API, a React customer-facing web application, a React internal admin dashboard, a native Android (Kotlin) app, and an Electron desktop client—the hardest architectural failures rarely happen inside any single repository. The individual applications are usually straightforward to reason about. Instead, production incidents cluster in the <strong>seams between repositories</strong>: silent API contract drift, mismatched authentication boundaries, inconsistent error handling, orphaned media uploads, and out-of-sync offline caches.</p>
+<p>In a single-application project, you can get away with informal conventions because the same engineer often edits the backend controller and the frontend component in the same afternoon. In a five-repository product suite with independent release cadences—where a mobile build takes days to clear Google Play review, an Electron desktop client lingers on user machines for weeks, and the NestJS API deploys multiple times a day—informal conventions collapse.</p>
+<p>This article presents a battle-tested architectural blueprint for designing, governing, and operating multi-repository product suites. Every pattern here is grounded in production trade-offs: concrete NestJS TypeScript modules, React data-fetching layers, Kotlin/Android networking and persistence, Electron IPC boundaries, and Docker zero-downtime deployment pipelines.</p>
+<hr>
+<h2 id="1-multi-repo-vs-monorepo-decision-matrix">1. Multi-Repo vs. Monorepo Decision Matrix</h2>
+<p>Before designing shared contracts or CI pipelines, you must be deliberate about repository topology. Monorepos (using Turborepo, Nx, or Bazel) are frequently treated as the default answer for full-stack TypeScript teams. However, once a product suite expands beyond JavaScript/TypeScript into native Android (Gradle/Kotlin) and desktop packaging (Electron + native C++ addons), the operational calculus shifts.</p>
+<h3 id="when-multi-repo-wins">When Multi-Repo Wins</h3>
+<p>Separate repositories per runtime are often the superior choice when:</p>
+<ol>
+<li><strong>Toolchains are genuinely heterogeneous.</strong> Integrating Gradle, Android SDK/NDK toolchains, Xcode/fastlane, and Electron native rebuilds into a Node-centric monorepo often creates brittle root-level build scripts and slow CI runners.</li>
+<li><strong>Client handoff and IP boundaries matter.</strong> In agency, consulting, or enterprise vendor engagements, you may need to grant an external mobile team access to <code>suite-android</code> without exposing proprietary pricing engines or internal admin tooling in <code>suite-api</code> and <code>suite-admin</code>.</li>
+<li><strong>Release cadences are fundamentally decoupled.</strong> A hotfix to a NestJS payment webhook should not trigger or wait on a 25-minute Electron notarization pipeline or an Android APK signing workflow.</li>
+<li><strong>CI/CD blast radius must stay small.</strong> Focused repositories keep GitHub Actions / GitLab CI configurations under 100 lines, make Docker layer caching predictable, and eliminate complex affected-graph (<code>nx affected</code>) debugging.</li>
+</ol>
+<h3 id="decision-matrix">Decision Matrix</h3>
+<table><thead><tr><th>Dimension</th><th>Multi-Repo (Per-Runtime)</th><th>Monorepo (Nx / Turborepo)</th></tr></thead><tbody><tr><td><strong>CI/CD Isolation</strong></td><td>High. Each repo owns its own runners, secrets, and Docker/Gradle caches.</td><td>Medium. Requires path filtering or affected-project graphs to avoid full rebuilds.</td></tr><tr><td><strong>Toolchain Heterogeneity</strong></td><td>Native fit for Node + Gradle + Electron-builder. Zero cross-ecosystem friction.</td><td>High friction when mixing JVM/Gradle, Python workers, and Node/pnpm workspaces.</td></tr><tr><td><strong>Client Handoff &amp; Access Control</strong></td><td>Granular per-repo RBAC. Easy to hand off <code>suite-web</code> or <code>suite-android</code> cleanly.</td><td>Coarse by default; requires CODEOWNERS and specialized sparse-checkout setups.</td></tr><tr><td><strong>Atomic Cross-Layer Refactors</strong></td><td>Harder. Requires versioned contracts (OpenAPI, npm packages) and staged rollouts.</td><td>Easy. One PR can update a backend DTO and every TypeScript consumer simultaneously.</td></tr><tr><td><strong>Release Cadence</strong></td><td>Fully independent. API deploys 10x/day; Android releases biweekly.</td><td>Coupled unless release-please / changesets are configured per package.</td></tr><tr><td><strong>Contract Drift Risk</strong></td><td>High without automated OpenAPI codegen and contract tests.</td><td>Low for TypeScript apps; still exists for non-TS clients like Kotlin/Swift.</td></tr><tr><td><strong>Local Developer Onboarding</strong></td><td>Fast to clone and run one app; requires Docker Compose for full-stack testing.</td><td>Single <code>git clone</code>, but heavier IDE indexing and local disk footprint.</td></tr></tbody></table>
+<h3 id="recommended-repository-topology">Recommended Repository Topology</h3>
+<p>A clean multi-repo suite separates runtimes by deployment target and optionally introduces a lightweight <strong>contracts</strong> repository (or publishes versioned OpenAPI artifacts directly from the API repo):</p>
+<ul>
+<li><code>suite-api</code> — NestJS backend, Prisma/TypeORM migrations, BullMQ background workers, and OpenAPI schema emitter.</li>
+<li><code>suite-web</code> — Public-facing React SPA/SSR client.</li>
+<li><code>suite-admin</code> — Internal operations and RBAC-restricted React dashboard.</li>
+<li><code>suite-android</code> — Native Kotlin/Jetpack Compose client with Room and WorkManager.</li>
+<li><code>suite-desktop</code> — Electron shell + React renderer with IPC bridge and auto-updater.</li>
+<li><code>suite-infra</code> — Docker Compose staging stacks, Terraform/Ansible, and cross-repo E2E Playwright suites.</li>
+</ul>
+<p>The golden rule of a multi-repo architecture is simple: <strong>code sharing happens through versioned artifacts and generated schemas, never through copy-pasted interfaces or git submodules.</strong></p>
+<hr>
+<h2 id="2-api-contract-governance-schema-evolution">2. API Contract Governance &amp; Schema Evolution</h2>
+<p>When <code>suite-api</code> and four client repositories evolve independently, payload drift is the single largest source of runtime bugs. A backend engineer renames <code>totalAmount</code> to <code>amountCents</code>, updates the API tests, and ships to production—while <code>suite-admin</code> crashes on <code>undefined.toFixed(2)</code> and <code>suite-android</code> silently deserializes <code>0</code> via a fallback default.</p>
+<p>To eliminate contract drift, treat NestJS DTOs as the <strong>single source of truth</strong> and automate every downstream type and SDK artifact from the generated OpenAPI specification.</p>
+<h3 id="dtos-as-the-strict-runtime-boundary">DTOs as the Strict Runtime Boundary</h3>
+<p>In NestJS, enable a global <code>ValidationPipe</code> that strips unknown properties and rejects malformed payloads before they ever reach a service layer:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/main.ts
+import { ValidationPipe, VersioningType } from &#x27;@nestjs/common&#x27;;
+import { NestFactory } from &#x27;@nestjs/core&#x27;;
+import { AppModule } from &#x27;./app.module&#x27;;
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  app.setGlobalPrefix(&#x27;api&#x27;);
+  app.enableVersioning({
+    type: VersioningType.URI,
+    defaultVersion: &#x27;1&#x27;,
+  });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true, // Strip properties not decorated in the DTO
+      forbidNonWhitelisted: true, // Reject requests with unexpected fields
+      transform: true, // Automatically cast primitives &amp; instantiate DTO classes
+      transformOptions: {
+        enableImplicitConversion: false, // Require explicit @Type() decorators
+      },
+    }),
+  );
+
+  await app.listen(process.env.PORT ?? 3000);
+}
+bootstrap();</code></pre></div>
+<p>Notice <code>enableImplicitConversion: false</code>. Implicit conversion in <code>class-transformer</code> can silently coerce strings like <code>"false"</code> into boolean <code>true</code> because any non-empty string is truthy in JavaScript. Explicit <code>@Type(() =&gt; Number)</code> or <code>@Transform(...)</code> decorators prevent subtle type bugs across mobile and web clients.</p>
+<p>Every endpoint must declare explicit request and response DTOs annotated with <code>@nestjs/swagger</code> decorators so the runtime validation rules and the OpenAPI schema cannot diverge:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/orders/dto/create-order.dto.ts
+import { ApiProperty, ApiPropertyOptional } from &#x27;@nestjs/swagger&#x27;;
+import { Type } from &#x27;class-transformer&#x27;;
+import {
+  ArrayMinSize,
+  IsArray,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Min,
+  ValidateNested,
+} from &#x27;class-validator&#x27;;
+
+export enum CurrencyCode {
+  USD = &#x27;USD&#x27;,
+  EUR = &#x27;EUR&#x27;,
+  INR = &#x27;INR&#x27;,
+}
+
+export class OrderLineItemDto {
+  @ApiProperty({ format: &#x27;uuid&#x27;, example: &#x27;8a3f2c10-4b2a-4e9d-9c1e-123456789abc&#x27; })
+  @IsUUID()
+  skuId!: string;
+
+  @ApiProperty({ minimum: 1, example: 2 })
+  @IsInt()
+  @Min(1)
+  quantity!: number;
+}
+
+export class CreateOrderDto {
+  @ApiProperty({ enum: CurrencyCode, example: CurrencyCode.USD })
+  @IsEnum(CurrencyCode)
+  currency!: CurrencyCode;
+
+  @ApiProperty({ type: [OrderLineItemDto] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ValidateNested({ each: true })
+  @Type(() =&gt; OrderLineItemDto)
+  items!: OrderLineItemDto[];
+
+  @ApiPropertyOptional({ maxLength: 240 })
+  @IsOptional()
+  @IsString()
+  deliveryNotes?: string;
+}</code></pre></div>
+<h3 id="headless-openapi-emission-in-ci">Headless OpenAPI Emission in CI</h3>
+<p>Never rely on a developer manually copying JSON from <code>/api/docs-json</code> in a browser. Instead, add a dedicated CLI script in <code>suite-api</code> that boots the NestJS application context without opening a listening socket (and without requiring live database connections if modules are decoupled) to emit <code>openapi.json</code>:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// scripts/generate-openapi.ts
+import { writeFileSync } from &#x27;node:fs&#x27;;
+import { resolve } from &#x27;node:path&#x27;;
+import { NestFactory } from &#x27;@nestjs/core&#x27;;
+import { DocumentBuilder, SwaggerModule } from &#x27;@nestjs/swagger&#x27;;
+import { AppModule } from &#x27;../src/app.module&#x27;;
+
+async function generate() {
+  const app = await NestFactory.create(AppModule, { logger: false });
+  app.setGlobalPrefix(&#x27;api&#x27;);
+
+  const config = new DocumentBuilder()
+    .setTitle(&#x27;Product Suite Core API&#x27;)
+    .setVersion(&#x27;1.2.0&#x27;)
+    .addBearerAuth()
+    .build();
+
+  const document = SwaggerModule.createDocument(app, config);
+  const outPath = resolve(process.cwd(), &#x27;dist/openapi.json&#x27;);
+  writeFileSync(outPath, JSON.stringify(document, null, 2), &#x27;utf-8&#x27;);
+  await app.close();
+}
+
+generate().catch((err) =&gt; {
+  console.error(&#x27;Failed to generate OpenAPI spec:&#x27;, err);
+  process.exit(1);
+});</code></pre></div>
+<p>In CI, <code>suite-api</code> runs <code>openapi-diff</code> against the <code>main</code> branch's previous <code>openapi.json</code>. If a PR introduces a breaking change on <code>/api/v1/<em></code> (such as removing a required response field, narrowing an enum, or adding a new required request property), the CI check fails immediately unless the change is placed under <code>/api/v2/</em></code>.</p>
+<h3 id="client-sdk-and-type-generation">Client SDK and Type Generation</h3>
+<p>Once <code>openapi.json</code> is published as a versioned GitHub Release asset or npm package (<code>@suite/openapi-spec</code>), each client consumes it using idiomatic tooling:</p>
+<ul>
+<li><strong>React Web &amp; Admin (<code>suite-web</code>, <code>suite-admin</code>)</strong>: Use <code>openapi-typescript</code> to generate zero-runtime-overhead TypeScript definitions, paired with <code>openapi-fetch</code> for type-checked <code>GET</code>/<code>POST</code> calls:</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="bash"><code>  npx openapi-typescript https://artifacts.example.com/openapi/v1.2.0.json -o src/api/schema.d.ts</code></pre></div>
+<ul>
+<li><strong>Electron (<code>suite-desktop</code>)</strong>: Share the same <code>schema.d.ts</code> in the main process API client, and expose strictly typed DTOs across the <code>contextBridge</code> IPC boundary.</li>
+<li><strong>Android (<code>suite-android</code>)</strong>: Use <code>openapi-generator-cli</code> with the <code>kotlin</code> + <code>jvm-retrofit2</code> + <code>kotlinx_serialization</code> generator inside a Gradle task so Kotlin <code>data class</code> models and Retrofit interfaces stay 1:1 with the NestJS DTOs:</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="kotlin"><code>  // Generated or verified against OpenAPI schema
+  @Serializable
+  data class CreateOrderRequest(
+      val currency: CurrencyCode,
+      val items: List&lt;OrderLineItemDto&gt;,
+      val deliveryNotes: String? = null
+  )</code></pre></div>
+<h3 id="backwards-compatibility-and-uri-versioning-v1-vs-v2">Backwards Compatibility and URI Versioning (<code>/v1</code> vs <code>/v2</code>)</h3>
+<p>Mobile and desktop clients cannot be force-upgraded instantaneously. Even with aggressive auto-update policies, older Android APKs and Electron binaries will hit your API for weeks or months after a new release.</p>
+<p>Follow strict <strong>additive-only evolution</strong> within a major version:</p>
+<ul>
+<li><strong>Safe in <code>/v1</code></strong>: Adding optional request fields, adding new nullable or non-null response fields (provided clients ignore unknown JSON keys—configure <code>ignoreUnknownKeys = true</code> in <code>kotlinx.serialization</code>), and adding new endpoints.</li>
+<li><strong>Requires <code>/v2</code></strong>: Renaming or removing fields, changing field types (e.g., <code>string</code> to <code>number</code>), changing enum semantics, or altering pagination envelopes.</li>
+</ul>
+<p>When <code>/v1</code> endpoints are superseded by <code>/v2</code>, attach standardized <strong>RFC 8594</strong> <code>Deprecation</code> and <code>Sunset</code> headers via a NestJS interceptor so clients and monitoring dashboards know when an endpoint is scheduled for removal:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/common/interceptors/deprecation.interceptor.ts
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+  SetMetadata,
+} from &#x27;@nestjs/common&#x27;;
+import { Reflector } from &#x27;@nestjs/core&#x27;;
+import { Observable } from &#x27;rxjs&#x27;;
+import { Response } from &#x27;express&#x27;;
+
+export const DEPRECATION_META = &#x27;endpoint_deprecation&#x27;;
+
+export interface DeprecationOptions {
+  sunsetDate: string; // HTTP-date, e.g., &#x27;Wed, 01 Oct 2026 00:00:00 GMT&#x27;
+  successorPath: string;
+}
+
+export const DeprecatedEndpoint = (options: DeprecationOptions) =&gt;
+  SetMetadata(DEPRECATION_META, options);
+
+@Injectable()
+export class DeprecationInterceptor implements NestInterceptor {
+  constructor(private readonly reflector: Reflector) {}
+
+  intercept(context: ExecutionContext, next: CallHandler): Observable&lt;unknown&gt; {
+    const meta = this.reflector.getAllAndOverride&lt;DeprecationOptions&gt;(
+      DEPRECATION_META,
+      [context.getHandler(), context.getClass()],
+    );
+
+    if (meta) {
+      const res = context.switchToHttp().getResponse&lt;Response&gt;();
+      res.setHeader(&#x27;Deprecation&#x27;, &#x27;true&#x27;);
+      res.setHeader(&#x27;Sunset&#x27;, meta.sunsetDate);
+      res.setHeader(&#x27;Link&#x27;, `&lt;${meta.successorPath}&gt;; rel=&quot;successor-version&quot;`);
+    }
+
+    return next.handle();
+  }
+}</code></pre></div>
+<p>Android and Electron clients can inspect the <code>Sunset</code> header in their HTTP interceptor: if the current date is within 14 days of <code>Sunset</code>, the app surfaces a non-intrusive "Update required soon" banner before hard cutover occurs.</p>
+<hr>
+<h2 id="3-unified-error-envelopes-observability">3. Unified Error Envelopes &amp; Observability</h2>
+<p>By default, NestJS produces inconsistent error shapes. A standard <code>NotFoundException</code> returns <code>{ statusCode: 404, message: "Not found", error: "Not Found" }</code>, whereas <code>ValidationPipe</code> returns <code>message</code> as an <em>array of strings</em>, and an unhandled database constraint error might leak an HTML 500 or raw driver stack trace.</p>
+<p>When four different clients must parse errors reliably—mapping field errors to React Hook Form inputs, showing localized snackbars in Kotlin, or logging IPC failures in Electron—every API response error must conform to a <strong>single, deterministic envelope</strong>.</p>
+<h3 id="the-canonical-error-envelope">The Canonical Error Envelope</h3>
+<p>Define a strict JSON contract for all non-2xx responses:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="json"><code>{
+  &quot;statusCode&quot;: 422,
+  &quot;errorCode&quot;: &quot;VALIDATION_FAILED&quot;,
+  &quot;message&quot;: &quot;One or more request fields failed validation.&quot;,
+  &quot;details&quot;: [
+    { &quot;field&quot;: &quot;items[0].quantity&quot;, &quot;constraint&quot;: &quot;min&quot;, &quot;message&quot;: &quot;quantity must not be less than 1&quot; }
+  ],
+  &quot;correlationId&quot;: &quot;req_01J9X7K2M8N4P6Q8R0T2V4W6&quot;,
+  &quot;timestamp&quot;: &quot;2026-04-12T14:22:09.412Z&quot;,
+  &quot;path&quot;: &quot;/api/v1/orders&quot;
+}</code></pre></div>
+<p>Key properties of this design:</p>
+<ul>
+<li><code>errorCode</code> is a stable, machine-readable string enum (<code>AUTH_TOKEN_EXPIRED</code>, <code>RESOURCE_NOT_FOUND</code>, <code>QUOTA_EXCEEDED</code>, <code>CONFLICT_DUPLICATE_KEY</code>) that clients switch on—never parse human-readable <code>message</code> strings in client code.</li>
+<li><code>details</code> is always an array (empty <code>[]</code> if not a field-level validation error) so Android/Kotlin deserializers never crash on polymorphic JSON types.</li>
+<li><code>correlationId</code> ties the user-facing error dialog directly to backend distributed traces and structured logs.</li>
+</ul>
+<h3 id="correlation-ids-with-asynclocalstorage">Correlation IDs with <code>AsyncLocalStorage</code></h3>
+<p>To ensure every log line emitted during a request automatically includes the <code>correlationId</code> without passing <code>req</code> into every service method, use Node's built-in <code>AsyncLocalStorage</code> combined with Express/NestJS middleware:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/common/context/request-context.ts
+import { AsyncLocalStorage } from &#x27;node:async_hooks&#x27;;
+
+export interface RequestContextStore {
+  correlationId: string;
+  userId?: string;
+  clientPlatform?: string;
+}
+
+export const requestContext = new AsyncLocalStorage&lt;RequestContextStore&gt;();
+
+export function getCorrelationId(): string | undefined {
+  return requestContext.getStore()?.correlationId;
+}</code></pre></div>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/common/middleware/correlation-id.middleware.ts
+import { Injectable, NestMiddleware } from &#x27;@nestjs/common&#x27;;
+import { randomUUID } from &#x27;node:crypto&#x27;;
+import { NextFunction, Request, Response } from &#x27;express&#x27;;
+import { requestContext } from &#x27;../context/request-context&#x27;;
+
+@Injectable()
+export class CorrelationIdMiddleware implements NestMiddleware {
+  use(req: Request, res: Response, next: NextFunction) {
+    const incomingId = req.header(&#x27;x-request-id&#x27;);
+    const correlationId = incomingId &amp;&amp; incomingId.length &lt;= 64 ? incomingId : `req_${randomUUID()}`;
+    const clientPlatform = req.header(&#x27;x-client-platform&#x27;) ?? &#x27;unknown&#x27;;
+
+    res.setHeader(&#x27;X-Request-Id&#x27;, correlationId);
+
+    requestContext.run({ correlationId, clientPlatform }, () =&gt; {
+      next();
+    });
+  }
+}</code></pre></div>
+<p>Your Pino or Winston logger mixin simply reads <code>getCorrelationId()</code> on every log call, automatically indexing logs by <code>correlationId</code>, <code>clientPlatform</code> (<code>web</code>, <code>admin</code>, <code>android</code>, <code>electron</code>), and <code>userId</code>.</p>
+<h3 id="global-exception-filter-in-nestjs">Global Exception Filter in NestJS</h3>
+<p>Implement a catch-all <code>@Catch()</code> filter in NestJS that normalizes <code>HttpException</code>, <code>ValidationPipe</code> errors, database unique-constraint errors, and unexpected <code>Error</code> instances into the canonical envelope:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/common/filters/global-exception.filter.ts
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from &#x27;@nestjs/common&#x27;;
+import { Request, Response } from &#x27;express&#x27;;
+import { getCorrelationId } from &#x27;../context/request-context&#x27;;
+
+export interface FieldErrorDetail {
+  field: string;
+  message: string;
+}
+
+export interface ApiErrorEnvelope {
+  statusCode: number;
+  errorCode: string;
+  message: string;
+  details: FieldErrorDetail[];
+  correlationId: string;
+  timestamp: string;
+  path: string;
+}
+
+@Catch()
+export class GlobalExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger(GlobalExceptionFilter.name);
+
+  catch(exception: unknown, host: ArgumentsHost): void {
+    const ctx = host.switchToHttp();
+    const res = ctx.getResponse&lt;Response&gt;();
+    const req = ctx.getRequest&lt;Request&gt;();
+    const correlationId = getCorrelationId() ?? &#x27;unknown&#x27;;
+
+    let statusCode = HttpStatus.INTERNAL_SERVER_ERROR;
+    let errorCode = &#x27;INTERNAL_SERVER_ERROR&#x27;;
+    let message = &#x27;An unexpected error occurred.&#x27;;
+    let details: FieldErrorDetail[] = [];
+
+    if (exception instanceof HttpException) {
+      statusCode = exception.getStatus();
+      const responseBody = exception.getResponse();
+
+      if (typeof responseBody === &#x27;string&#x27;) {
+        message = responseBody;
+        errorCode = this.mapStatusToErrorCode(statusCode);
+      } else if (typeof responseBody === &#x27;object&#x27; &amp;&amp; responseBody !== null) {
+        const body = responseBody as Record&lt;string, unknown&gt;;
+        errorCode =
+          typeof body.errorCode === &#x27;string&#x27;
+            ? body.errorCode
+            : this.mapStatusToErrorCode(statusCode);
+
+        if (Array.isArray(body.message)) {
+          errorCode = &#x27;VALIDATION_FAILED&#x27;;
+          message = &#x27;Request validation failed.&#x27;;
+          details = body.message.map((msg) =&gt; ({
+            field: this.extractFieldName(String(msg)),
+            message: String(msg),
+          }));
+        } else {
+          message = typeof body.message === &#x27;string&#x27; ? body.message : exception.message;
+        }
+      }
+    } else if (this.isUniqueConstraintError(exception)) {
+      statusCode = HttpStatus.CONFLICT;
+      errorCode = &#x27;RESOURCE_CONFLICT&#x27;;
+      message = &#x27;A record with the provided unique identifier already exists.&#x27;;
+    } else {
+      // Log full stack trace internally, never expose it to clients
+      this.logger.error(
+        `Unhandled exception [${correlationId}] on ${req.method} ${req.url}`,
+        exception instanceof Error ? exception.stack : String(exception),
+      );
+    }
+
+    const envelope: ApiErrorEnvelope = {
+      statusCode,
+      errorCode,
+      message,
+      details,
+      correlationId,
+      timestamp: new Date().toISOString(),
+      path: req.url,
+    };
+
+    res.status(statusCode).json(envelope);
+  }
+
+  private mapStatusToErrorCode(status: number): string {
+    switch (status) {
+      case HttpStatus.BAD_REQUEST:
+        return &#x27;BAD_REQUEST&#x27;;
+      case HttpStatus.UNAUTHORIZED:
+        return &#x27;AUTH_UNAUTHORIZED&#x27;;
+      case HttpStatus.FORBIDDEN:
+        return &#x27;AUTH_FORBIDDEN&#x27;;
+      case HttpStatus.NOT_FOUND:
+        return &#x27;RESOURCE_NOT_FOUND&#x27;;
+      case HttpStatus.CONFLICT:
+        return &#x27;RESOURCE_CONFLICT&#x27;;
+      case HttpStatus.TOO_MANY_REQUESTS:
+        return &#x27;RATE_LIMIT_EXCEEDED&#x27;;
+      default:
+        return `HTTP_${status}`;
+    }
+  }
+
+  private extractFieldName(message: string): string {
+    const firstToken = message.split(&#x27; &#x27;)[0];
+    return firstToken || &#x27;request&#x27;;
+  }
+
+  private isUniqueConstraintError(err: unknown): boolean {
+    if (typeof err !== &#x27;object&#x27; || err === null) return false;
+    const code = (err as Record&lt;string, unknown&gt;).code;
+    return code === &#x27;P2002&#x27; || code === &#x27;23505&#x27; || code === 11000;
+  }
+}</code></pre></div>
+<h3 id="handling-network-offline-errors-across-clients">Handling Network &amp; Offline Errors Across Clients</h3>
+<p>An API error envelope only covers requests that <em>reach</em> the NestJS server. Across web, mobile, and desktop, clients must cleanly distinguish <strong>network/transport failures</strong> (offline, DNS failure, TLS mismatch, timeout) from <strong>server 4xx/5xx envelopes</strong>:</p>
+<ul>
+<li><strong>React Web &amp; Admin</strong>: Wrap <code>fetch</code> or Axios in a typed <code>AppError</code> union (<code>NetworkError | ApiError</code>). When <code>!navigator.onLine</code> or <code>TypeError: Failed to fetch</code> occurs, show a non-destructive offline banner rather than crashing an ErrorBoundary. For <code>422 VALIDATION_FAILED</code>, iterate <code>error.details</code> and call <code>form.setError(detail.field, { message: detail.message })</code>.</li>
+<li><strong>Android (Kotlin)</strong>: Model repository responses with a sealed <code>NetworkResult&lt;T&gt;</code> rather than throwing exceptions across coroutines:</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="kotlin"><code>  sealed interface NetworkResult&lt;out T&gt; {
+      data class Success&lt;T&gt;(val data: T) : NetworkResult&lt;T&gt;
+      data class ApiFailure(val envelope: ApiErrorEnvelope) : NetworkResult&lt;Nothing&gt;
+      data class TransportFailure(val isOffline: Boolean, val cause: Throwable) : NetworkResult&lt;Nothing&gt;
+  }</code></pre></div>
+<p>Catch <code>IOException</code> (<code>UnknownHostException</code>, <code>SocketTimeoutException</code>) into <code>TransportFailure</code>, and parse non-2xx <code>ResponseBody</code> JSON into <code>ApiFailure</code>. Always display <code>envelope.correlationId</code> in a subtle "Copy Support ID" action on fatal error screens.</p>
+<ul>
+<li><strong>Electron Desktop</strong>: Network requests executed in the main process must serialize errors into plain JSON objects before returning across <code>ipcMain.handle</code>. Never throw raw Node <code>Error</code> objects across <code>contextBridge</code>—Electron strips custom properties and can expose internal file paths in stack traces.</li>
+</ul>
+<hr>
+<h2 id="4-cross-platform-authentication-session-boundaries">4. Cross-Platform Authentication &amp; Session Boundaries</h2>
+<p>One of the most common security mistakes in multi-client suites is forcing a single authentication mechanism onto every platform. Browser SPAs and native mobile/desktop apps operate under fundamentally different threat models.</p>
+<p>In a browser (<code>suite-web</code> and <code>suite-admin</code>), JavaScript shares the execution environment with third-party scripts, analytics tags, and browser extensions, making <strong>XSS</strong> the primary threat to stored tokens. In contrast, Android and Electron apps do not execute arbitrary third-party web scripts in their native storage layers, but they must survive app restarts for weeks without forcing users to re-enter passwords.</p>
+<h3 id="platform-session-matrix">Platform Session Matrix</h3>
+<table><thead><tr><th>Client</th><th>Access Token Storage</th><th>Refresh Token Storage</th><th>CSRF Protection</th><th>CORS / Origin Policy</th></tr></thead><tbody><tr><td><strong>Public Web (<code>suite-web</code>)</strong></td><td>In-memory JS variable (React state/closure)</td><td><code>HttpOnly; Secure; SameSite=Lax</code> cookie scoped to <code>/api/v1/auth</code></td><td><code>X-CSRF-Token</code> double-submit or custom header + <code>SameSite</code></td><td>Strict allowlist: <code>https://app.example.com</code></td></tr><tr><td><strong>Admin (<code>suite-admin</code>)</strong></td><td>In-memory JS variable</td><td><code>HttpOnly; Secure; SameSite=Strict</code> cookie scoped to <code>/api/v1/auth</code></td><td>Strict <code>SameSite=Strict</code> + <code>X-CSRF-Token</code> + IP/VPN or MFA</td><td>Strict allowlist: <code>https://admin.example.com</code></td></tr><tr><td><strong>Android (<code>suite-android</code>)</strong></td><td>In-memory <code>TokenProvider</code></td><td><code>EncryptedSharedPreferences</code> backed by Android Keystore (<code>AES256_GCM</code>)</td><td>Not applicable (no ambient browser cookies)</td><td>Not applicable (native OkHttp client)</td></tr><tr><td><strong>Electron (<code>suite-desktop</code>)</strong></td><td>Main process memory (never exposed to Renderer)</td><td>OS Keychain / DPAPI / libsecret via Electron <code>safeStorage</code></td><td>Not applicable when requests proxy through Main process</td><td>Renderer locked to <code>app://</code> or <code>file://</code> with <code>nodeIntegration: false</code></td></tr></tbody></table>
+<h3 id="web-admin-short-lived-jwts-httponly-refresh-cookies">Web &amp; Admin: Short-Lived JWTs + <code>HttpOnly</code> Refresh Cookies</h3>
+<p>For <code>suite-web</code> and <code>suite-admin</code>, access tokens should have a short TTL (5–15 minutes) and live <strong>only in memory</strong>. Never write JWTs to <code>localStorage</code> or <code>sessionStorage</code>, where a single XSS payload can exfiltrate them.</p>
+<p>When the access token expires (or on initial page load), the browser calls <code>POST /api/v1/auth/refresh</code> with <code>credentials: 'include'</code>. Because the refresh token lives in an <code>HttpOnly</code> cookie, JavaScript never reads it. To prevent Cross-Site Request Forgery (CSRF) on cookie-authenticated endpoints (<code>/auth/refresh</code>, <code>/auth/logout</code>), require a custom header (e.g., <code>X-Requested-With: suite-web</code>) or validate a cryptographic double-submit CSRF token alongside <code>SameSite=Lax</code> (or <code>SameSite=Strict</code> for Admin).</p>
+<p>Configure NestJS CORS strictly per environment—never use <code>origin: '*'</code> when <code>credentials: true</code>:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/main.ts (CORS configuration)
+const allowedOrigins = (process.env.CORS_ORIGINS ?? &#x27;&#x27;)
+  .split(&#x27;,&#x27;)
+  .map((o) =&gt; o.trim())
+  .filter(Boolean);
+
+app.enableCors({
+  origin: (origin, callback) =&gt; {
+    // Allow non-browser clients (Android, Electron main process, curl) with no Origin header
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error(`Origin ${origin} not allowed by CORS policy`));
+    }
+  },
+  credentials: true,
+  methods: [&#x27;GET&#x27;, &#x27;POST&#x27;, &#x27;PUT&#x27;, &#x27;PATCH&#x27;, &#x27;DELETE&#x27;, &#x27;OPTIONS&#x27;],
+  allowedHeaders: [&#x27;Content-Type&#x27;, &#x27;Authorization&#x27;, &#x27;X-Request-Id&#x27;, &#x27;X-Client-Platform&#x27;, &#x27;X-CSRF-Token&#x27;],
+});</code></pre></div>
+<h3 id="android-electron-hardware-backed-os-encrypted-token-storage">Android &amp; Electron: Hardware-Backed &amp; OS-Encrypted Token Storage</h3>
+<p>Native mobile and desktop clients cannot rely on browser cookies reliably across app restarts. Instead, they authenticate via <code>Authorization: Bearer &lt;access_token&gt;</code> and send the refresh token in the JSON request body to <code>POST /api/v1/auth/token/refresh</code>.</p>
+<p>On <strong>Android</strong>, store the refresh token using Jetpack Security's <code>EncryptedSharedPreferences</code> backed by the hardware Keystore:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="kotlin"><code>// app/src/main/java/com/suite/auth/SecureTokenStore.kt
+class SecureTokenStore(context: Context) {
+    private val masterKey = MasterKey.Builder(context)
+        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+        .build()
+
+    private val prefs = EncryptedSharedPreferences.create(
+        context,
+        &quot;suite_auth_prefs&quot;,
+        masterKey,
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+    )
+
+    fun saveRefreshToken(token: String) {
+        prefs.edit().putString(&quot;refresh_token&quot;, token).apply()
+    }
+
+    fun getRefreshToken(): String? = prefs.getString(&quot;refresh_token&quot;, null)
+
+    fun clear() {
+        prefs.edit().clear().apply()
+    }
+}</code></pre></div>
+<p>On <strong>Electron</strong>, never store refresh tokens in the renderer's <code>localStorage</code> or plaintext JSON files in <code>app.getPath('userData')</code>. Use Electron's <code>safeStorage</code> API inside the main process, which delegates encryption to macOS Keychain, Windows DPAPI, or Linux Secret Service:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// electron/main/auth-store.ts
+import { app, safeStorage } from &#x27;electron&#x27;;
+import { existsSync, readFileSync, writeFileSync, unlinkSync } from &#x27;node:fs&#x27;;
+import { join } from &#x27;node:path&#x27;;
+
+const TOKEN_FILE = join(app.getPath(&#x27;userData&#x27;), &#x27;session.enc&#x27;);
+
+export function saveRefreshToken(token: string): void {
+  if (!safeStorage.isEncryptionAvailable()) {
+    throw new Error(&#x27;OS-level credential encryption is unavailable.&#x27;);
+  }
+  const encrypted = safeStorage.encryptString(token);
+  writeFileSync(TOKEN_FILE, encrypted);
+}
+
+export function loadRefreshToken(): string | null {
+  if (!existsSync(TOKEN_FILE) || !safeStorage.isEncryptionAvailable()) {
+    return null;
+  }
+  const encrypted = readFileSync(TOKEN_FILE);
+  return safeStorage.decryptString(encrypted);
+}
+
+export function clearRefreshToken(): void {
+  if (existsSync(TOKEN_FILE)) unlinkSync(TOKEN_FILE);
+}</code></pre></div>
+<h3 id="refresh-token-rotation-reuse-detection-and-device-revocation">Refresh Token Rotation, Reuse Detection, and Device Revocation</h3>
+<p>Long-lived refresh tokens without rotation are a major liability if a device is lost or compromised. Implement <strong>refresh token rotation with family tracking</strong>:</p>
+<ol>
+<li>Every login creates a <code>DeviceSession</code> row in PostgreSQL/Redis with <code>id</code>, <code>userId</code>, <code>familyId</code>, <code>tokenHash</code> (SHA-256 of the opaque refresh token), <code>platform</code>, <code>deviceName</code>, <code>lastActiveAt</code>, and <code>revokedAt</code>.</li>
+<li>When a client sends <code>refreshToken</code> to <code>/auth/refresh</code>:</li>
+</ol>
+<ul>
+<li>Look up <code>tokenHash</code>.</li>
+<li>If the token is already marked <code>usedAt != null</code> (meaning it was previously rotated), <strong>assume token theft</strong>: immediately revoke the entire <code>familyId</code> (<code>revokedAt = now()</code>), forcing both the attacker and the legitimate device to re-authenticate.</li>
+<li>Otherwise, mark the old token <code>usedAt = now()</code>, issue a new refresh token in the same <code>familyId</code>, and return a fresh short-lived JWT access token.</li>
+</ul>
+<ol>
+<li>Because <code>suite-admin</code> displays active <code>DeviceSession</code> records per user, an admin or user can click "Revoke Device" on a stolen laptop or Android phone. The next refresh attempt—or any WebSocket reconnect—is immediately rejected.</li>
+</ol>
+<h3 id="rbac-guards-in-nestjs">RBAC Guards in NestJS</h3>
+<p>Enforce role boundaries declaratively on controllers using a custom <code>@Roles()</code> decorator and <code>RolesGuard</code> that runs after <code>JwtAuthGuard</code>:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/auth/guards/roles.guard.ts
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable, SetMetadata } from &#x27;@nestjs/common&#x27;;
+import { Reflector } from &#x27;@nestjs/core&#x27;;
+
+export enum UserRole {
+  CUSTOMER = &#x27;CUSTOMER&#x27;,
+  SUPPORT = &#x27;SUPPORT&#x27;,
+  ADMIN = &#x27;ADMIN&#x27;,
+}
+
+export const ROLES_KEY = &#x27;roles&#x27;;
+export const Roles = (...roles: UserRole[]) =&gt; SetMetadata(ROLES_KEY, roles);
+
+@Injectable()
+export class RolesGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const requiredRoles = this.reflector.getAllAndOverride&lt;UserRole[]&gt;(ROLES_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+
+    if (!requiredRoles || requiredRoles.length === 0) {
+      return true;
+    }
+
+    const { user } = context.switchToHttp().getRequest&lt;{ user?: { role: UserRole } }&gt;();
+    if (!user || !requiredRoles.includes(user.role)) {
+      throw new ForbiddenException({
+        errorCode: &#x27;INSUFFICIENT_ROLE&#x27;,
+        message: &#x27;You do not have permission to perform this action.&#x27;,
+      });
+    }
+
+    return true;
+  }
+}</code></pre></div>
+<p>Additionally, for sensitive admin routes, enforce <strong>audience (<code>aud</code>) or client-platform checks</strong> so a token minted for <code>suite-web</code> cannot accidentally access internal <code>suite-admin</code> endpoints even if an admin logs into the public web app.</p>
+<hr>
+<h2 id="5-file-uploads-media-pipelines-and-presigned-urls">5. File Uploads, Media Pipelines, and Presigned URLs</h2>
+<p>A classic scalability trap in multi-client suites is proxying binary uploads (receipts, PDFs, high-resolution photos, video clips) through <code>suite-api</code> via <code>multipart/form-data</code>. When 50 Android and Electron clients upload 80 MB files simultaneously over slow cellular connections, Node.js workers hold open sockets, exhaust reverse-proxy timeouts (<code>504 Gateway Timeout</code>), and burn memory buffering streams before forwarding them to S3 or Cloudflare R2.</p>
+<p>The production pattern is <strong>direct-to-object-storage uploads using short-lived presigned URLs</strong>, coordinated by a three-step state machine in NestJS.</p>
+<h3 id="the-three-step-upload-state-machine">The Three-Step Upload State Machine</h3>
+<ol>
+<li><strong>Intent &amp; Presign (<code>POST /api/v1/media/presign</code>)</strong>: The client sends metadata only (<code>filename</code>, <code>mimeType</code>, <code>sizeBytes</code>, <code>sha256Checksum</code>). NestJS validates the user's storage quota, checks the MIME allowlist (<code>image/jpeg</code>, <code>image/png</code>, <code>application/pdf</code>, <code>video/mp4</code>), creates a <code>MediaAsset</code> row in <code>PENDING</code> status, and signs a 5-minute <code>PutObjectCommand</code> URL with <code>ContentLength</code> and <code>ContentType</code> conditions locked into the signature.</li>
+<li><strong>Direct Binary Upload</strong>: The client executes an HTTP <code>PUT</code> directly to S3 / Cloudflare R2 / MinIO. Zero bytes touch <code>suite-api</code>.</li>
+<li><strong>Confirmation &amp; Async Processing (<code>POST /api/v1/media/:assetId/confirm</code>)</strong>: The client notifies <code>suite-api</code> that the upload completed. NestJS performs a <code>HeadObjectCommand</code> against S3 to verify the object actually exists and matches the declared <code>sizeBytes</code>, transitions the record to <code>PROCESSING</code>, and enqueues a BullMQ job.</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/media/media.service.ts
+import { BadRequestException, Injectable, NotFoundException } from &#x27;@nestjs/common&#x27;;
+import { HeadObjectCommand, PutObjectCommand, S3Client } from &#x27;@aws-sdk/client-s3&#x27;;
+import { getSignedUrl } from &#x27;@aws-sdk/s3-request-presigner&#x27;;
+import { InjectQueue } from &#x27;@nestjs/bullmq&#x27;;
+import { Queue } from &#x27;bullmq&#x27;;
+import { randomUUID } from &#x27;node:crypto&#x27;;
+
+const ALLOWED_MIME_TYPES = new Set([&#x27;image/jpeg&#x27;, &#x27;image/png&#x27;, &#x27;image/webp&#x27;, &#x27;application/pdf&#x27;]);
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024; // 50 MB
+
+@Injectable()
+export class MediaService {
+  constructor(
+    private readonly s3: S3Client,
+    private readonly prisma: PrismaService,
+    @InjectQueue(&#x27;media-processing&#x27;) private readonly mediaQueue: Queue,
+  ) {}
+
+  async createPresignedUpload(userId: string, dto: CreatePresignDto) {
+    if (!ALLOWED_MIME_TYPES.has(dto.mimeType)) {
+      throw new BadRequestException({ errorCode: &#x27;UNSUPPORTED_MEDIA_TYPE&#x27;, message: &#x27;MIME type not allowed.&#x27; });
+    }
+    if (dto.sizeBytes &gt; MAX_UPLOAD_BYTES) {
+      throw new BadRequestException({ errorCode: &#x27;FILE_TOO_LARGE&#x27;, message: &#x27;Exceeds 50 MB limit.&#x27; });
+    }
+
+    const assetId = randomUUID();
+    const objectKey = `uploads/${userId}/${assetId}`;
+
+    await this.prisma.mediaAsset.create({
+      data: {
+        id: assetId,
+        ownerId: userId,
+        objectKey,
+        mimeType: dto.mimeType,
+        expectedSizeBytes: dto.sizeBytes,
+        status: &#x27;PENDING&#x27;,
+      },
+    });
+
+    const command = new PutObjectCommand({
+      Bucket: process.env.MEDIA_BUCKET!,
+      Key: objectKey,
+      ContentType: dto.mimeType,
+      ContentLength: dto.sizeBytes,
+    });
+
+    const uploadUrl = await getSignedUrl(this.s3, command, { expiresIn: 300 });
+    return { assetId, uploadUrl, expiresInSeconds: 300 };
+  }
+
+  async confirmUpload(userId: string, assetId: string) {
+    const asset = await this.prisma.mediaAsset.findFirst({
+      where: { id: assetId, ownerId: userId },
+    });
+    if (!asset) throw new NotFoundException({ errorCode: &#x27;ASSET_NOT_FOUND&#x27; });
+
+    const head = await this.s3.send(
+      new HeadObjectCommand({ Bucket: process.env.MEDIA_BUCKET!, Key: asset.objectKey }),
+    );
+
+    if (head.ContentLength !== asset.expectedSizeBytes) {
+      throw new BadRequestException({
+        errorCode: &#x27;UPLOAD_SIZE_MISMATCH&#x27;,
+        message: &#x27;Uploaded object size does not match declared intent.&#x27;,
+      });
+    }
+
+    await this.prisma.mediaAsset.update({
+      where: { id: assetId },
+      data: { status: &#x27;PROCESSING&#x27; },
+    });
+
+    await this.mediaQueue.add(&#x27;process-asset&#x27;, { assetId, objectKey: asset.objectKey, mimeType: asset.mimeType });
+    return { assetId, status: &#x27;PROCESSING&#x27; };
+  }
+}</code></pre></div>
+<h3 id="client-specific-upload-mechanics">Client-Specific Upload Mechanics</h3>
+<p>Each client runtime has unique constraints when executing the direct <code>PUT</code>:</p>
+<ul>
+<li><strong>React Web &amp; Admin</strong>: Configure bucket CORS rules to allow <code>PUT</code> from <code>https://app.example.com</code> and <code>https://admin.example.com</code> with <code>Content-Type</code> in <code>AllowedHeaders</code>. Because the Fetch API still lacks universal upload progress events, use <code>XMLHttpRequest</code> wrapped in a Promise with <code>xhr.upload.onprogress</code> and <code>AbortSignal</code> support so users can cancel large uploads cleanly.</li>
+<li><strong>Android (Kotlin)</strong>: Never call <code>readBytes()</code> on a <code>ContentResolver</code> <code>InputStream</code>—loading a 45 MB photo or video into a <code>ByteArray</code> will trigger an <code>OutOfMemoryError</code> on mid-range devices. Instead, stream directly from <code>ContentResolver</code> inside an OkHttp <code>RequestBody</code> scheduled via <code>WorkManager</code>:</li>
+</ul>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="kotlin"><code>  class ContentUriRequestBody(
+      private val contentResolver: ContentResolver,
+      private val uri: Uri,
+      private val contentType: MediaType?,
+      private val contentLength: Long
+  ) : RequestBody() {
+      override fun contentType(): MediaType? = contentType
+      override fun contentLength(): Long = contentLength
+
+      override fun writeTo(sink: BufferedSink) {
+          contentResolver.openInputStream(uri)?.use { input -&gt;
+              sink.writeAll(input.source())
+          } ?: throw IOException(&quot;Unable to open input stream for $uri&quot;)
+      }
+  }</code></pre></div>
+<ul>
+<li><strong>Electron Desktop</strong>: Perform the <code>PUT</code> upload from the <strong>main process</strong> (or a Node worker thread) using <code>fs.createReadStream(filePath)</code> rather than passing a <code>File</code> buffer over IPC. Emit throttled progress events (<code>upload:progress</code>) back to the renderer every 100 ms so the UI remains responsive at 60 fps.</li>
+</ul>
+<h3 id="post-upload-media-pipeline">Post-Upload Media Pipeline</h3>
+<p>The BullMQ worker in <code>suite-api</code> handles everything that should never run synchronously on an API request thread:</p>
+<ol>
+<li><strong>Malware scanning</strong>: Stream the object through ClamAV before marking it <code>READY</code>.</li>
+<li><strong>EXIF stripping &amp; transcoding</strong>: Use <code>sharp</code> to strip GPS/camera EXIF metadata (a critical privacy requirement for user-uploaded photos), generate responsive WebP thumbnails (<code>320w</code>, <code>1024w</code>), and store derivatives under a separate <code>/public/</code> prefix served through CloudFront or Cloudflare CDN with <code>Cache-Control: public, max-age=31536000, immutable</code>.</li>
+<li><strong>Orphan cleanup</strong>: A nightly cron job deletes <code>PENDING</code> <code>MediaAsset</code> rows older than 24 hours along with any incomplete multipart parts in S3.</li>
+</ol>
+<hr>
+<h2 id="6-real-time-sync-offline-resilience">6. Real-Time Sync &amp; Offline Resilience</h2>
+<p>Modern product suites rarely feel responsive if users must manually refresh pages to see updates made by teammates on another platform. An admin approving an order in <code>suite-admin</code> should update the status in <code>suite-web</code> and <code>suite-android</code> within milliseconds. Conversely, a field technician on <code>suite-android</code> or an accountant on <code>suite-desktop</code> must be able to continue working seamlessly when Wi-Fi drops.</p>
+<h3 id="horizontally-scaled-websockets-in-nestjs">Horizontally Scaled WebSockets in NestJS</h3>
+<p>When <code>suite-api</code> runs behind a load balancer with multiple Docker replicas, an in-memory Socket.IO gateway will fail: Client A connected to Pod 1 will never receive events emitted by Pod 2. Solve this by attaching <code>@socket.io/redis-adapter</code> and authenticating every WebSocket handshake with the same JWT verification logic used by HTTP guards:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/realtime/events.gateway.ts
+import {
+  OnGatewayConnection,
+  WebSocketGateway,
+  WebSocketServer,
+} from &#x27;@nestjs/websockets&#x27;;
+import { Server, Socket } from &#x27;socket.io&#x27;;
+import { JwtService } from &#x27;@nestjs/jwt&#x27;;
+
+@WebSocketGateway({
+  namespace: &#x27;/realtime&#x27;,
+  cors: { origin: process.env.CORS_ORIGINS?.split(&#x27;,&#x27;) ?? [], credentials: true },
+})
+export class EventsGateway implements OnGatewayConnection {
+  @WebSocketServer()
+  server!: Server;
+
+  constructor(private readonly jwtService: JwtService) {}
+
+  async handleConnection(client: Socket) {
+    try {
+      const token =
+        (client.handshake.auth?.token as string | undefined) ??
+        client.handshake.headers.authorization?.replace(&#x27;Bearer &#x27;, &#x27;&#x27;);
+
+      if (!token) {
+        client.disconnect(true);
+        return;
+      }
+
+      const payload = await this.jwtService.verifyAsync&lt;{ sub: string; orgId: string }&gt;(token);
+      client.data.userId = payload.sub;
+      client.data.orgId = payload.orgId;
+
+      // Join tenant-scoped and user-scoped rooms
+      await client.join(`org:${payload.orgId}`);
+      await client.join(`user:${payload.sub}`);
+    } catch {
+      client.disconnect(true);
+    }
+  }
+
+  emitOrderUpdated(orgId: string, orderId: string, status: string) {
+    this.server.to(`org:${orgId}`).emit(&#x27;order.updated&#x27;, { orderId, status, occurredAt: Date.now() });
+  }
+}</code></pre></div>
+<p>Notice the thin event payload (<code>{ orderId, status, occurredAt }</code>) rather than broadcasting full, sensitive database rows over WebSockets. Clients treat WebSocket messages as <strong>invalidation signals</strong> (or lightweight state patches) and re-fetch authoritative data over HTTPS when needed, ensuring RBAC field filtering is never bypassed.</p>
+<h3 id="optimistic-ui-cache-reconciliation-in-react">Optimistic UI &amp; Cache Reconciliation in React</h3>
+<p>In <code>suite-web</code> and <code>suite-admin</code>, pair <strong>TanStack Query</strong> with the WebSocket listener. When a user mutates a record, update the local cache optimistically in <code>onMutate</code>, roll back if the API returns an error, and let <code>onSettled</code> or incoming WebSocket events reconcile the final state:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/hooks/useUpdateOrderStatus.ts
+import { useMutation, useQueryClient } from &#x27;@tanstack/react-query&#x27;;
+import { apiClient } from &#x27;../api/client&#x27;;
+
+export function useUpdateOrderStatus(orderId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (status: string) =&gt;
+      apiClient.PATCH(&#x27;/api/v1/orders/{id}/status&#x27;, {
+        params: { path: { id: orderId } },
+        body: { status },
+      }),
+    onMutate: async (newStatus) =&gt; {
+      await queryClient.cancelQueries({ queryKey: [&#x27;order&#x27;, orderId] });
+      const previous = queryClient.getQueryData([&#x27;order&#x27;, orderId]);
+
+      queryClient.setQueryData([&#x27;order&#x27;, orderId], (old: Record&lt;string, unknown&gt; | undefined) =&gt;
+        old ? { ...old, status: newStatus } : old,
+      );
+
+      return { previous };
+    },
+    onError: (_err, _newStatus, context) =&gt; {
+      if (context?.previous) {
+        queryClient.setQueryData([&#x27;order&#x27;, orderId], context.previous);
+      }
+    },
+    onSettled: () =&gt; {
+      queryClient.invalidateQueries({ queryKey: [&#x27;order&#x27;, orderId] });
+    },
+  });
+}</code></pre></div>
+<h3 id="android-offline-first-room-workmanager-idempotency-keys">Android Offline-First: Room + WorkManager + Idempotency Keys</h3>
+<p>On Android, treat the local <strong>Room</strong> SQLite database as the single source of truth for the UI (<code>Flow&lt;List&lt;OrderEntity&gt;&gt;</code>). Network responses write into Room; Jetpack Compose observes Room.</p>
+<p>When the user performs a mutation while offline:</p>
+<ol>
+<li>Write the change locally to Room with <code>syncState = PENDING_SYNC</code> and generate a client-side UUID (<code>idempotencyKey</code>).</li>
+<li>Enqueue a <code>OneTimeWorkRequest</code> in <strong>WorkManager</strong> with <code>NetworkType.CONNECTED</code> and exponential backoff (<code>BackoffPolicy.EXPONENTIAL</code>).</li>
+<li>When connectivity returns, <code>SyncWorker</code> sends the mutation with an <code>Idempotency-Key: &lt;uuid&gt;</code> header.</li>
+</ol>
+<p>On <code>suite-api</code>, an <code>IdempotencyInterceptor</code> checks Redis for <code>idem:&lt;userId&gt;:&lt;key&gt;</code>. If the request was already processed (for example, the mobile client timed out waiting for the response on a flaky 3G connection and retried), NestJS returns the cached original response without creating a duplicate order or charging a card twice.</p>
+<h3 id="electron-ipc-boundaries-auto-updates">Electron IPC Boundaries &amp; Auto-Updates</h3>
+<p>In <code>suite-desktop</code>, offline resilience and security converge at the <strong>IPC boundary</strong>. Never enable <code>nodeIntegration: true</code> or expose raw <code>ipcRenderer</code> to React. Instead, expose a narrow, typed API via <code>contextBridge</code> in <code>preload.ts</code>:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// electron/preload.ts
+import { contextBridge, ipcRenderer } from &#x27;electron&#x27;;
+
+export const desktopBridge = {
+  orders: {
+    listOffline: () =&gt; ipcRenderer.invoke(&#x27;orders:list-offline&#x27;),
+    queueMutation: (payload: CreateOrderInput) =&gt; ipcRenderer.invoke(&#x27;orders:queue-mutation&#x27;, payload),
+  },
+  updates: {
+    onUpdateReady: (cb: (version: string) =&gt; void) =&gt; {
+      const listener = (_event: unknown, version: string) =&gt; cb(version);
+      ipcRenderer.on(&#x27;updater:ready&#x27;, listener);
+      return () =&gt; ipcRenderer.removeListener(&#x27;updater:ready&#x27;, listener);
+    },
+    installAndRestart: () =&gt; ipcRenderer.invoke(&#x27;updater:install&#x27;),
+  },
+};
+
+contextBridge.exposeInMainWorld(&#x27;desktopApi&#x27;, desktopBridge);</code></pre></div>
+<p>Inside the main process, <code>better-sqlite3</code> persists offline mutations in an embedded SQLite outbox, while <code>electron-updater</code> checks a S3/GitHub Releases feed for differential block-map updates. Always send <code>X-Client-Version: 2.4.1</code> on every Electron and Android HTTP request: if a critical security or schema incompatibility arises, <code>suite-api</code> can return <code>426 Upgrade Required</code> (<code>errorCode: CLIENT_UPDATE_REQUIRED</code>) to trigger an immediate update prompt.</p>
+<hr>
+<h2 id="7-end-to-end-testing-staging-environments-and-zero-downtime-deployments-with-docker">7. End-to-End Testing, Staging Environments, and Zero-Downtime Deployments with Docker</h2>
+<p>In a multi-repo suite, unit tests inside each repository can all pass while the integrated system is broken in production. You need automated verification across the seams and a deployment pipeline that never drops in-flight mobile or web requests.</p>
+<h3 id="cross-repo-contract-e2e-testing-strategy">Cross-Repo Contract &amp; E2E Testing Strategy</h3>
+<p>Structure testing in three concentric rings:</p>
+<ol>
+<li><strong>API Integration Tests (<code>suite-api</code>)</strong>: Use <code>@nestjs/testing</code> + <code>supertest</code> backed by <strong>Testcontainers</strong> (<code>PostgreSQL</code> and <code>Redis</code> containers spun up automatically in Jest/Vitest). Never mock SQL queries or Prisma in integration tests—real constraint violations and transaction isolation bugs only surface against a real database engine.</li>
+<li><strong>Cross-Repo Contract Verification</strong>: Whenever <code>suite-api</code> merges to <code>main</code>, its GitHub Actions workflow emits <code>openapi.json</code>, publishes a pre-release schema artifact, and dispatches a <code>repository_dispatch</code> webhook to <code>suite-web</code>, <code>suite-admin</code>, and <code>suite-desktop</code>. Each client runs a lightweight CI job that regenerates TypeScript types and runs <code>tsc --noEmit</code> to catch breaking assumptions before a human ever opens a PR.</li>
+<li><strong>Full-Stack E2E (<code>suite-infra</code>)</strong>: A dedicated nightly and pre-release Playwright suite boots <code>suite-api</code>, <code>suite-web</code>, and <code>suite-admin</code> together via Docker Compose against a seeded deterministic database, verifying critical multi-app flows (e.g., customer places order in <code>suite-web</code> -&gt; admin approves in <code>suite-admin</code> -&gt; WebSocket updates customer status).</li>
+</ol>
+<h3 id="production-grade-multi-stage-dockerfile-for-nestjs">Production-Grade Multi-Stage Dockerfile for NestJS</h3>
+<p>Build lean, non-root containers using multi-stage builds and <code>dumb-init</code> so <code>SIGTERM</code> signals propagate cleanly to the Node.js process (PID 1 in a container does not handle <code>SIGTERM</code> by default without an init shim or explicit handlers):</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="dockerfile"><code># Dockerfile (suite-api)
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY package.json pnpm-lock.yaml ./
+RUN corepack enable &amp;&amp; pnpm install --frozen-lockfile
+COPY . .
+RUN pnpm prisma generate &amp;&amp; pnpm build
+
+FROM node:22-alpine AS runner
+RUN apk add --no-cache dumb-init
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Run as unprivileged user
+RUN addgroup -S appgroup &amp;&amp; adduser -S appuser -G appgroup
+
+COPY --from=builder --chown=appuser:appgroup /app/package.json /app/pnpm-lock.yaml ./
+COPY --from=builder --chown=appuser:appgroup /app/node_modules ./node_modules
+COPY --from=builder --chown=appuser:appgroup /app/dist ./dist
+COPY --from=builder --chown=appuser:appgroup /app/prisma ./prisma
+
+USER appuser
+EXPOSE 3000
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/api/health/live || exit 1
+
+ENTRYPOINT [&quot;dumb-init&quot;, &quot;--&quot;]
+CMD [&quot;node&quot;, &quot;dist/main.js&quot;]</code></pre></div>
+<h3 id="health-probes-graceful-shutdown">Health Probes &amp; Graceful Shutdown</h3>
+<p>Separate <strong>liveness</strong> (<code>/api/health/live</code> — is the Node event loop responsive?) from <strong>readiness</strong> (<code>/api/health/ready</code> — can this pod reach PostgreSQL and Redis?). If PostgreSQL blips for 2 seconds, failing the <em>readiness</em> probe removes the pod from the load balancer without Docker/Kubernetes killing and restarting the container unnecessarily.</p>
+<p>Enable NestJS shutdown hooks so rolling deployments drain active HTTP requests and close database pools cleanly:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="typescript"><code>// src/main.ts
+app.enableShutdownHooks();</code></pre></div>
+<h3 id="expand-and-contract-database-migrations">Expand-and-Contract Database Migrations</h3>
+<p>The #1 cause of downtime during multi-repo deployments is coupling a destructive database migration with an application rollout. During a rolling Docker update, old containers (<code>v1.4</code>) and new containers (<code>v1.5</code>) run <strong>simultaneously</strong> for 30–120 seconds. If <code>v1.5</code>'s migration runs <code>ALTER TABLE orders DROP COLUMN legacy_note</code>, every <code>v1.4</code> container still serving traffic will immediately throw SQL errors.</p>
+<p>Follow the <strong>Expand-and-Contract</strong> pattern:</p>
+<ol>
+<li><strong>Expand (Release N)</strong>: Run <code>prisma migrate deploy</code> as a pre-deploy CI/CD job <em>before</em> starting new containers. Add new columns as nullable (or with defaults) and dual-write if renaming.</li>
+<li><strong>Migrate Data (Backfill)</strong>: Run an idempotent background script to backfill existing rows.</li>
+<li><strong>Contract (Release N+1)</strong>: Once <code>v1.4</code> containers are 100% drained and retired, deploy a subsequent migration to drop the obsolete column or enforce <code>NOT NULL</code>.</li>
+</ol>
+<hr>
+<h2 id="conclusion-production-checklist">Conclusion &amp; Production Checklist</h2>
+<p>Architecting a multi-repository product suite is an exercise in disciplined boundaries. When your NestJS API, React Web/Admin apps, Android client, and Electron desktop shell live in separate repositories, reliability comes from automating the contracts between them rather than relying on tribal knowledge.</p>
+<p>Use this checklist to audit your multi-repo architecture before scaling to production:</p>
+<table><thead><tr><th>Pillar</th><th>Production Standard</th></tr></thead><tbody><tr><td><strong>Repo Topology</strong></td><td>One repo per runtime (<code>api</code>, <code>web</code>, <code>admin</code>, <code>android</code>, <code>desktop</code>); zero copy-pasted DTOs.</td></tr><tr><td><strong>API Contracts</strong></td><td><code>ValidationPipe</code> (<code>whitelist</code>, <code>forbidNonWhitelisted</code>), headless <code>openapi.json</code> CI emission, <code>openapi-diff</code> breaking-change gates, RFC 8594 <code>Sunset</code> headers on <code>/v1</code>.</td></tr><tr><td><strong>Errors &amp; Tracing</strong></td><td>Canonical JSON error envelope (<code>errorCode</code>, <code>details[]</code>, <code>correlationId</code>), <code>AsyncLocalStorage</code> <code>X-Request-Id</code> propagation, typed offline/transport errors on clients.</td></tr><tr><td><strong>Authentication</strong></td><td>Short-lived in-memory JWT + <code>HttpOnly</code> CSRF-protected cookies on Web/Admin; Keystore (<code>EncryptedSharedPreferences</code>) on Android; <code>safeStorage</code> on Electron; refresh token family rotation.</td></tr><tr><td><strong>Media Pipelines</strong></td><td>3-step presigned <code>PUT</code> direct to S3/R2; <code>HeadObject</code> size verification; BullMQ EXIF stripping &amp; ClamAV scanning; streaming <code>ContentResolver</code> on Android.</td></tr><tr><td><strong>Sync &amp; Offline</strong></td><td>Redis-backed Socket.IO rooms emitting thin invalidation events; TanStack Query optimistic rollbacks; Android Room + WorkManager + <code>Idempotency-Key</code>; Electron typed <code>contextBridge</code> + <code>electron-updater</code>.</td></tr><tr><td><strong>Deployments</strong></td><td>Testcontainers integration suite; cross-repo <code>repository_dispatch</code> typechecks; non-root <code>dumb-init</code> Docker images; <code>/health/ready</code> probes; expand-and-contract DB migrations.</td></tr></tbody></table>
+<p>By treating every repository boundary as an explicit, versioned, and testable interface, small and mid-sized engineering teams can ship across five platforms with the velocity of independent repos and the coherence of a unified system.</p>
+                </div>
+
+                <nav class="article-pager" aria-label="Article navigation"><a href="building-enterprise-rocev2-lossless.html" class="pager-link"><span class="pager-dir">← Previous</span><span class="pager-title">Building an Enterprise RoCEv2 Lossless RDMA Fabric for Multi-Node AI Clusters in 2026: Priority Flow Control (PFC), ECN Congestion Tuning, Mellanox ConnectX-6/7 Optimization, and NCCL All-Reduce Benchmarks</span></a><a href="high-performance-linux-async-io-in-2026.html" class="pager-link pager-next"><span class="pager-dir">Next →</span><span class="pager-title">High-Performance Linux Async I/O in 2026: io_uring vs epoll vs DPDK — Zero-Copy Sockets, Kernel Bypass, 10 Million Requests/sec Architecture, and Production Rust Systems</span></a></nav>
+                <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="dual-payment-gateways-stripe-razorpay.html" class="related-card"><span class="article-type-badge">Publication</span><h4>Designing Reliable Payment &amp; Invoice Pipelines with Stripe, Razorpay, and MongoDB</h4><span class="related-meta">Aug 22, 2026</span></a><a href="nestjs-prisma-redis-hrms-patterns.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets</h4><span class="related-meta">Oct 04, 2026</span></a></div></section>
+            </article>
+            
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-card">
+                <div class="toc-title">On this page</div>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#1-multi-repo-vs-monorepo-decision-matrix">1. Multi-Repo vs. Monorepo Decision Matrix</a></li><li class="toc-level-3"><a href="#when-multi-repo-wins">When Multi-Repo Wins</a></li><li class="toc-level-3"><a href="#decision-matrix">Decision Matrix</a></li><li class="toc-level-3"><a href="#recommended-repository-topology">Recommended Repository Topology</a></li><li class="toc-level-2"><a href="#2-api-contract-governance-schema-evolution">2. API Contract Governance &amp; Schema Evolution</a></li><li class="toc-level-3"><a href="#dtos-as-the-strict-runtime-boundary">DTOs as the Strict Runtime Boundary</a></li><li class="toc-level-3"><a href="#headless-openapi-emission-in-ci">Headless OpenAPI Emission in CI</a></li><li class="toc-level-3"><a href="#client-sdk-and-type-generation">Client SDK and Type Generation</a></li><li class="toc-level-3"><a href="#backwards-compatibility-and-uri-versioning-v1-vs-v2">Backwards Compatibility and URI Versioning (`/v1` vs `/v2`)</a></li><li class="toc-level-2"><a href="#3-unified-error-envelopes-observability">3. Unified Error Envelopes &amp; Observability</a></li><li class="toc-level-3"><a href="#the-canonical-error-envelope">The Canonical Error Envelope</a></li><li class="toc-level-3"><a href="#correlation-ids-with-asynclocalstorage">Correlation IDs with `AsyncLocalStorage`</a></li><li class="toc-level-3"><a href="#global-exception-filter-in-nestjs">Global Exception Filter in NestJS</a></li><li class="toc-level-3"><a href="#handling-network-offline-errors-across-clients">Handling Network &amp; Offline Errors Across Clients</a></li><li class="toc-level-2"><a href="#4-cross-platform-authentication-session-boundaries">4. Cross-Platform Authentication &amp; Session Boundaries</a></li><li class="toc-level-3"><a href="#platform-session-matrix">Platform Session Matrix</a></li><li class="toc-level-3"><a href="#web-admin-short-lived-jwts-httponly-refresh-cookies">Web &amp; Admin: Short-Lived JWTs + `HttpOnly` Refresh Cookies</a></li><li class="toc-level-3"><a href="#android-electron-hardware-backed-os-encrypted-token-storage">Android &amp; Electron: Hardware-Backed &amp; OS-Encrypted Token Storage</a></li><li class="toc-level-3"><a href="#refresh-token-rotation-reuse-detection-and-device-revocation">Refresh Token Rotation, Reuse Detection, and Device Revocation</a></li><li class="toc-level-3"><a href="#rbac-guards-in-nestjs">RBAC Guards in NestJS</a></li><li class="toc-level-2"><a href="#5-file-uploads-media-pipelines-and-presigned-urls">5. File Uploads, Media Pipelines, and Presigned URLs</a></li><li class="toc-level-3"><a href="#the-three-step-upload-state-machine">The Three-Step Upload State Machine</a></li><li class="toc-level-3"><a href="#client-specific-upload-mechanics">Client-Specific Upload Mechanics</a></li><li class="toc-level-3"><a href="#post-upload-media-pipeline">Post-Upload Media Pipeline</a></li><li class="toc-level-2"><a href="#6-real-time-sync-offline-resilience">6. Real-Time Sync &amp; Offline Resilience</a></li><li class="toc-level-3"><a href="#horizontally-scaled-websockets-in-nestjs">Horizontally Scaled WebSockets in NestJS</a></li><li class="toc-level-3"><a href="#optimistic-ui-cache-reconciliation-in-react">Optimistic UI &amp; Cache Reconciliation in React</a></li><li class="toc-level-3"><a href="#android-offline-first-room-workmanager-idempotency-keys">Android Offline-First: Room + WorkManager + Idempotency Keys</a></li><li class="toc-level-3"><a href="#electron-ipc-boundaries-auto-updates">Electron IPC Boundaries &amp; Auto-Updates</a></li><li class="toc-level-2"><a href="#7-end-to-end-testing-staging-environments-and-zero-downtime-deployments-with-docker">7. End-to-End Testing, Staging Environments, and Zero-Downtime Deployments with Docker</a></li><li class="toc-level-3"><a href="#cross-repo-contract-e2e-testing-strategy">Cross-Repo Contract &amp; E2E Testing Strategy</a></li><li class="toc-level-3"><a href="#production-grade-multi-stage-dockerfile-for-nestjs">Production-Grade Multi-Stage Dockerfile for NestJS</a></li><li class="toc-level-3"><a href="#health-probes-graceful-shutdown">Health Probes &amp; Graceful Shutdown</a></li><li class="toc-level-3"><a href="#expand-and-contract-database-migrations">Expand-and-Contract Database Migrations</a></li><li class="toc-level-2"><a href="#conclusion-production-checklist">Conclusion &amp; Production Checklist</a></li></ul>
+            </div>
+        </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Home</a>
+                <a href="../writing.html">Writing</a>
+                <a href="../editorial.html">Editorial</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../js/main.js" defer></script>
+</body>
+</html>

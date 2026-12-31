@@ -102,28 +102,32 @@
     }
 
     /* ---------------- Publications & Articles ---------------- */
-    async function fetchPublications() {
-        const res = await fetch('data/publications.json');
+    async function fetchJSONArray(url) {
+        const res = await fetch(url);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         return Array.isArray(data) ? data : [];
     }
 
-    function buildArticleCardHTML(item) {
+    function buildArticleCardHTML(item, baseFolder = 'articles') {
         const isExternal = Boolean(item.externalUrl);
         const href = isExternal
             ? escapeHTML(item.externalUrl)
-            : `article.html?slug=${encodeURIComponent(item.slug)}`;
+            : `${baseFolder}/${encodeURIComponent(item.slug)}.html`;
         const targetAttrs = isExternal ? 'target="_blank" rel="noopener noreferrer"' : '';
         const actionLabel = isExternal ? 'Read Publication' : 'Read Article';
         const actionIcon = isExternal ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right';
         const tagsHTML = (item.tags || []).slice(0, 3)
             .map(tag => `<span class="tag">${escapeHTML(tag)}</span>`)
             .join('');
+        const thumbHTML = item.coverImage
+            ? `<a href="${href}" ${targetAttrs}><img src="${escapeHTML(item.coverImage)}" alt="${escapeHTML(item.title)}" class="article-card-thumb" loading="lazy" width="640" height="360"></a>`
+            : '';
 
         return `
             <article class="article-card">
                 <div>
+                    ${thumbHTML}
                     <div class="article-meta-row">
                         <span class="article-type-badge">${escapeHTML(item.type || 'Article')}</span>
                         <span>${escapeHTML(formatDate(item.date))}${item.readingTime ? ' · ' + escapeHTML(item.readingTime) : ''}</span>
@@ -149,20 +153,21 @@
         if (!grid) return;
 
         try {
-            const items = await fetchPublications();
-            const featured = items.filter(i => i.featured !== false).slice(0, 6);
+            const items = await fetchJSONArray('data/publications.json');
+            const featured = items.filter(i => i.featured === true);
+            const pool = featured.length ? featured : items.slice(0, 6);
             let activeFilter = 'all';
 
             function render() {
-                const filtered = activeFilter === 'all'
-                    ? featured
-                    : featured.filter(i => i.type === activeFilter);
+                const filtered = (activeFilter === 'all'
+                    ? pool
+                    : items.filter(i => i.type === activeFilter)).slice(0, 6);
 
                 if (!filtered.length) {
                     grid.innerHTML = '<div class="empty-state">No entries found in this category yet.</div>';
                     return;
                 }
-                grid.innerHTML = filtered.map(buildArticleCardHTML).join('');
+                grid.innerHTML = filtered.map(item => buildArticleCardHTML(item, 'articles')).join('');
             }
 
             render();
@@ -184,16 +189,20 @@
         }
     }
 
-    async function initWritingPage() {
-        const list = document.getElementById('all-writing-list');
+    async function initPaginatedCollection({ listId, paginationId, searchId, filterBarId, jsonUrl, baseFolder }) {
+        const list = document.getElementById(listId);
         if (!list) return;
 
+        const paginationEl = document.getElementById(paginationId);
+        const pageSize = 12;
+
         try {
-            const items = await fetchPublications();
+            const items = await fetchJSONArray(jsonUrl);
             items.sort((a, b) => new Date(b.date) - new Date(a.date));
 
             let activeFilter = 'all';
             let query = '';
+            let visibleCount = pageSize;
 
             function render() {
                 const q = query.trim().toLowerCase();
@@ -205,43 +214,88 @@
                         item.title,
                         item.excerpt,
                         item.type,
+                        item.source || '',
                         ...(item.tags || [])
                     ].join(' ').toLowerCase();
                     return haystack.includes(q);
                 });
 
                 if (!filtered.length) {
-                    list.innerHTML = '<div class="empty-state">No articles or publications match your filter.</div>';
+                    list.innerHTML = '<div class="empty-state">No entries match your search or filter.</div>';
+                    if (paginationEl) paginationEl.innerHTML = '';
                     return;
                 }
-                list.innerHTML = filtered.map(buildArticleCardHTML).join('');
+
+                const slice = filtered.slice(0, visibleCount);
+                list.innerHTML = slice.map(item => buildArticleCardHTML(item, baseFolder)).join('');
+
+                if (paginationEl) {
+                    if (visibleCount < filtered.length) {
+                        const remaining = filtered.length - visibleCount;
+                        paginationEl.innerHTML = `<button type="button" class="btn btn-secondary" id="load-more-btn">Load More (${remaining} remaining)</button>`;
+                        document.getElementById('load-more-btn').addEventListener('click', () => {
+                            visibleCount += pageSize;
+                            render();
+                        });
+                    } else {
+                        paginationEl.innerHTML = `<span class="meta-label">Showing all ${filtered.length} entries</span>`;
+                    }
+                }
             }
 
             render();
 
-            const filterBar = document.getElementById('writing-filters');
+            const filterBar = filterBarId ? document.getElementById(filterBarId) : null;
             if (filterBar) {
                 filterBar.querySelectorAll('.filter-btn').forEach(btn => {
                     btn.addEventListener('click', () => {
                         filterBar.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                         btn.classList.add('active');
                         activeFilter = btn.dataset.filter || 'all';
+                        visibleCount = pageSize;
                         render();
                     });
                 });
             }
 
-            const searchInput = document.getElementById('writing-search');
+            const searchInput = searchId ? document.getElementById(searchId) : null;
             if (searchInput) {
                 searchInput.addEventListener('input', (e) => {
                     query = e.target.value;
+                    visibleCount = pageSize;
                     render();
                 });
             }
         } catch (err) {
-            console.error('Failed to load writing index:', err);
+            console.error(`Failed to load ${jsonUrl}:`, err);
             list.innerHTML = '<div class="empty-state">Unable to load publications index.</div>';
         }
+    }
+
+    function initReadingUX() {
+        const bar = document.getElementById('reading-progress');
+        if (bar) {
+            const update = () => {
+                const docH = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+                bar.style.width = pct + '%';
+            };
+            window.addEventListener('scroll', update, { passive: true });
+            update();
+        }
+
+        document.querySelectorAll('.copy-code-btn').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const code = btn.parentElement?.querySelector('code')?.textContent || '';
+                try {
+                    await navigator.clipboard.writeText(code);
+                    btn.textContent = 'Copied';
+                    setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+                } catch {
+                    showToast('Copy failed');
+                }
+            });
+        });
     }
 
     /* ---------------- Lightweight Safe Markdown Parser ---------------- */
@@ -429,7 +483,7 @@
         }
 
         try {
-            const items = await fetchPublications();
+            const items = await fetchJSONArray('data/publications.json');
             const item = items.find(i => i.slug === slug);
 
             if (!item || !item.markdownPath) {
@@ -524,8 +578,24 @@
         initNavigation();
         initScrollReveal();
         initHomeWriting();
-        initWritingPage();
+        initPaginatedCollection({
+            listId: 'all-writing-list',
+            paginationId: 'writing-pagination',
+            searchId: 'writing-search',
+            filterBarId: 'writing-filters',
+            jsonUrl: 'data/publications.json',
+            baseFolder: 'articles'
+        });
+        initPaginatedCollection({
+            listId: 'editorial-grid',
+            paginationId: 'editorial-pagination',
+            searchId: 'editorial-search',
+            filterBarId: null,
+            jsonUrl: 'data/editorial.json',
+            baseFolder: 'editorial'
+        });
         initArticlePage();
+        initReadingUX();
         initContactForm();
         initFooter();
     }

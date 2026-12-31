@@ -1,14 +1,640 @@
 [
   {
+    "slug": "valkey-vs-dragonfly-vs-garnet-in-2026",
+    "title": "Valkey vs. Dragonfly vs. Garnet in 2026: Shared-Nothing Thread-Per-Core Engines, io_uring Pipelining, Tsavorite Hybrid Log, Memory Fragmentation & 10M Ops/Sec Bare-Metal Benchmarks",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/valkey-vs-dragonfly-vs-garnet-in-2026.html",
+    "date": "2026-12-11",
+    "readingTime": "48 min read",
+    "featured": false,
+    "tags": [
+      "Bare Metal",
+      "Benchmarks",
+      "Dragonfly",
+      "Garnet",
+      "In-Memory Caching"
+    ],
+    "coverImage": "assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026.webp",
+    "excerpt": "Figure 1.0: High density bare metal in memory KV cluster running Valkey 8, Dragonfly, and Garnet across 100GbE fiber interconnects. IN MEMORY SYSTEMS • THREAD PER CORE ENGINES • BENCHMARK…",
+    "markdownPath": "content/articles/valkey-vs-dragonfly-vs-garnet-in-2026.md"
+  },
+  {
+    "slug": "distributed-consensus-raftpaxos-storage",
+    "title": "Distributed Consensus & Raft/Paxos Storage Engines in 2026: etcd vs. TiKV vs. CockroachDB vs. FoundationDB — Fsync Tail Latency, NVMe Write Amplification, Linearizable Reads, Split-Brain Post-Mortems & Bare-Metal Production Tuning",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/distributed-consensus-raftpaxos-storage.html",
+    "date": "2026-12-10",
+    "readingTime": "48 min read",
+    "featured": false,
+    "tags": [
+      "Bare Metal",
+      "CockroachDB",
+      "Distributed Systems",
+      "etcd",
+      "FoundationDB"
+    ],
+    "coverImage": "assets/images/migrated/distributed-consensus-raftpaxos-storage.webp",
+    "excerpt": "Figure 1.0: Five node bare metal Raft consensus cluster with redundant 100GbE RoCEv2/TCP interconnects and PLP backed NVMe WAL storage. DISTRIBUTED SYSTEMS • STORAGE ENGINES •…",
+    "markdownPath": "content/articles/distributed-consensus-raftpaxos-storage.md"
+  },
+  {
+    "slug": "caddy-vs-traefik-vs-envoy-in-2026-tls",
+    "title": "Caddy vs. Traefik vs. Envoy in 2026: TLS 1.3 Termination, HTTP/3 QUIC Benchmarks & Production Reverse-Proxy Architecture",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/caddy-vs-traefik-vs-envoy-in-2026-tls.html",
+    "date": "2026-12-05",
+    "readingTime": "5 min read",
+    "featured": false,
+    "tags": [
+      "Caddy",
+      "Envoy",
+      "Networking",
+      "Reverse Proxy",
+      "Traefik"
+    ],
+    "coverImage": "assets/images/migrated/caddy-vs-traefik-vs-envoy-in-2026-tls.webp",
+    "excerpt": "NETWORKING & EDGE INFRASTRUCTURE • REVERSE PROXIES • BENCHMARKS Figure 1.0: Bare metal edge ingress nodes benchmarking Caddy v2, Traefik v3, and Envoy Proxy under sustained 100k RPS TLS 1.3…",
+    "markdownPath": "content/articles/caddy-vs-traefik-vs-envoy-in-2026-tls.md"
+  },
+  {
+    "slug": "fp8-nvfp4-quantization-in-2026",
+    "title": "FP8 & NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers & Lossless Production LLM Serving",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/fp8-nvfp4-quantization-in-2026.html",
+    "date": "2026-12-03",
+    "readingTime": "6 min read",
+    "featured": false,
+    "tags": [
+      "Blackwell",
+      "FP8",
+      "LLM Inference",
+      "NVFP4",
+      "Quantization"
+    ],
+    "coverImage": "assets/images/migrated/fp8-nvfp4-quantization-in-2026.webp",
+    "excerpt": "SILICON & NUMERICS • QUANTIZATION • SYSTEMS RESEARCH Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware native FP8 (E4M3) and NVFP4 micro scaled block GEMMs to double…",
+    "markdownPath": "content/articles/fp8-nvfp4-quantization-in-2026.md"
+  },
+  {
+    "slug": "speculative-decoding-eagle-3-in-2026",
+    "title": "Speculative Decoding & EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification & Sub-8ms TPOT on H100/H200 Clusters",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/speculative-decoding-eagle-3-in-2026.html",
+    "date": "2026-12-03",
+    "readingTime": "7 min read",
+    "featured": false,
+    "tags": [
+      "EAGLE-3",
+      "LLM Inference",
+      "SGLang",
+      "Speculative Decoding",
+      "vLLM"
+    ],
+    "coverImage": "assets/images/migrated/speculative-decoding-eagle-3-in-2026.webp",
+    "excerpt": "LLM INFERENCE • KERNEL OPTIMIZATION • SYSTEMS RESEARCH Figure 1.0: Multi GPU inference pod running EAGLE 3 speculative decoding to convert memory bandwidth bound autoregressive decode into…",
+    "markdownPath": "content/articles/speculative-decoding-eagle-3-in-2026.md"
+  },
+  {
+    "slug": "cuda-graphs-nccl-all-reduce-rings",
+    "title": "CUDA Graphs, NCCL All-Reduce Rings & NVLink/NVSwitch Tuning in 2026: Eliminating Host-Launch Jitter and Tail-Latency Stragglers on Multi-Node FP8 Clusters",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/cuda-graphs-nccl-all-reduce-rings.html",
+    "date": "2026-12-03",
+    "readingTime": "9 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "CUDA Graphs",
+      "GPU Clusters",
+      "NCCL",
+      "Performance"
+    ],
+    "coverImage": "assets/images/migrated/cuda-graphs-nccl-all-reduce-rings.webp",
+    "excerpt": "GPU ARCHITECTURE • DISTRIBUTED TRAINING • SYSTEMS RESEARCH Figure 1.0: Multi node SXM GPU training pod interconnected via NVSwitch intra node fabric and dual rail 400GbE/NDR inter node RDMA…",
+    "markdownPath": "content/articles/cuda-graphs-nccl-all-reduce-rings.md"
+  },
+  {
+    "slug": "disaggregated-kv-cache-offloading-in",
+    "title": "Disaggregated KV-Cache Offloading in 2026: Mooncake, LMCache, GPUDirect RDMA (RoCEv2) & CXL 3.0 Tiered Memory for Multi-Node LLM Serving",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/disaggregated-kv-cache-offloading-in.html",
+    "date": "2026-12-03",
+    "readingTime": "12 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "CXL",
+      "RDMA",
+      "Systems Engineering",
+      "vLLM"
+    ],
+    "coverImage": "assets/images/migrated/disaggregated-kv-cache-offloading-in.webp",
+    "excerpt": "AI INFRASTRUCTURE • DISTRIBUTED MEMORY • SYSTEMS RESEARCH Figure 1.0: High density liquid cooled AI inference rack utilizing 400GbE QSFP DD RoCEv2 optical links for disaggregated KV cache…",
+    "markdownPath": "content/articles/disaggregated-kv-cache-offloading-in.md"
+  },
+  {
+    "slug": "clickhouse-vs-duckdb-vs-timescaledb-in",
+    "title": "ClickHouse vs. DuckDB vs. TimescaleDB in 2026: Columnar Storage, SIMD Execution & 1B-Row Benchmarks",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/clickhouse-vs-duckdb-vs-timescaledb-in.html",
+    "date": "2026-12-02",
+    "readingTime": "5 min read",
+    "featured": false,
+    "tags": [
+      "ClickHouse",
+      "Database Benchmarks",
+      "DuckDB",
+      "OLAP",
+      "PostgreSQL"
+    ],
+    "coverImage": "assets/images/migrated/clickhouse-vs-duckdb-vs-timescaledb-in.webp",
+    "excerpt": "Figure 1.0: High throughput bare metal NVMe analytical node running SIMD vectorized OLAP queries across 1 billion telemetry rows. OLAP STORAGE ENGINES • COLUMNAR ARCHITECTURE • 2026…",
+    "markdownPath": "content/articles/clickhouse-vs-duckdb-vs-timescaledb-in.md"
+  },
+  {
+    "slug": "vllm-vs-sglang-vs-tensorrt-llm-in-2026",
+    "title": "vLLM vs. SGLang vs. TensorRT-LLM in 2026: Production LLM Inference, RadixAttention & KV-Cache Benchmarks",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/12/vllm-vs-sglang-vs-tensorrt-llm-in-2026.html",
+    "date": "2026-12-02",
+    "readingTime": "9 min read",
+    "featured": false,
+    "tags": [
+      "AI Systems",
+      "CUDA",
+      "GPU Infrastructure",
+      "LLM Inference",
+      "SGLang"
+    ],
+    "coverImage": "assets/images/covers/vllm-vs-sglang-vs-tensorrt-llm-in-2026.svg",
+    "excerpt": "Figure 1.0: High density 8 way SXM GPU compute tray with NVLink 4.0/5.0 interconnect and HBM3e memory stacks, serving production FP8 LLM inference under continuous batching. AI…",
+    "markdownPath": "content/articles/vllm-vs-sglang-vs-tensorrt-llm-in-2026.md"
+  },
+  {
+    "slug": "engineering-100m-scale-vector-search-on",
+    "title": "Engineering 100M-Scale Vector Search on Bare Metal in 2026: DiskANN vs Milvus vs Qdrant, SIMD AVX-512 Quantization (Scalar vs Product Quantization), Direct I/O Asynchronous SSD Graph Traversal, and Sub-10ms Recall Topologies",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/engineering-100m-scale-vector-search-on.html",
+    "date": "2026-11-22",
+    "readingTime": "23 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "AVX-512",
+      "Bare-Metal",
+      "DiskANN",
+      "High-Performance Computing"
+    ],
+    "coverImage": "assets/images/migrated/engineering-100m-scale-vector-search-on.webp",
+    "excerpt": "Figure 1.0: Enterprise 2U bare metal AI retrieval server equipped with dual AMD EPYC processors, 24x PCIe Gen5 NVMe U.2 solid state drives, and 256GB DDR5 memory, optimized for DiskANN…",
+    "markdownPath": "content/articles/engineering-100m-scale-vector-search-on.md"
+  },
+  {
+    "slug": "architecting-cxl-30-cxl-31-memory",
+    "title": "Architecting CXL 3.0 / CXL 3.1 Memory Pooling and Disaggregated NUMA Architectures in 2026: Direct-Attached CXL Type-3 Devices, Switch Fabrics, Kernel Tiered Memory (AutoNUMA/DAMON), and Heterogeneous AI Training Topologies",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/architecting-cxl-30-cxl-31-memory.html",
+    "date": "2026-11-21",
+    "readingTime": "24 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "Bare-Metal",
+      "Compute Express Link",
+      "CXL",
+      "Datacenter"
+    ],
+    "coverImage": "assets/images/migrated/architecting-cxl-30-cxl-31-memory.webp",
+    "excerpt": "Figure 1.0: Next generation enterprise server chassis integrating high density DDR5 memory expanders across PCIe Gen5 CXL 3.0 Type 3 controllers, enabling low latency disaggregated memory…",
+    "markdownPath": "content/articles/architecting-cxl-30-cxl-31-memory.md"
+  },
+  {
+    "slug": "production-linux-kernel-ebpf-and-xdp",
+    "title": "Production Linux Kernel eBPF and XDP Architecture in 2026: 100GbE Line-Rate Packet Processing at 148M PPS, Zero-Overhead Systems Observability, Rust (Aya) Userspace Toolchains, and Kernel Lock Contention Post-Mortems",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/production-linux-kernel-ebpf-and-xdp.html",
+    "date": "2026-11-21",
+    "readingTime": "20 min read",
+    "featured": false,
+    "tags": [
+      "Bare Metal",
+      "eBPF",
+      "Linux Kernel",
+      "Networking",
+      "Observability"
+    ],
+    "coverImage": "assets/images/covers/production-linux-kernel-ebpf-and-xdp.svg",
+    "excerpt": "Figure 1.0: Enterprise bare metal Linux network node equipped with dual AMD EPYC server processors, 768GB DDR5 ECC memory, and dual Mellanox ConnectX 7 PCIe Gen5 network adapters executing…",
+    "markdownPath": "content/articles/production-linux-kernel-ebpf-and-xdp.md"
+  },
+  {
+    "slug": "building-production-high-throughput",
+    "title": "Building a Production High-Throughput NVMe-over-Fabrics (NVMe-oF) Storage Architecture in 2026: SPDK Userspace Polled-Mode Drivers vs Linux Kernel Target, RoCEv2 vs TCP Latency Benchmarks, Asymmetric Namespace Access (ANA), and 100M IOPS Bare-Metal Topologies",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/building-production-high-throughput.html",
+    "date": "2026-11-21",
+    "readingTime": "24 min read",
+    "featured": false,
+    "tags": [
+      "Bare-Metal",
+      "Datacenter",
+      "High-Performance Computing",
+      "Linux Kernel",
+      "NVMe-oF"
+    ],
+    "coverImage": "assets/images/migrated/building-production-high-throughput.webp",
+    "excerpt": "Figure 1.0: Enterprise bare metal NVMe over Fabrics storage target node featuring 24 drive PCIe Gen5 E3.S enterprise solid state drives, dual 400GbE RoCEv2 interfaces, and redundant power…",
+    "markdownPath": "content/articles/building-production-high-throughput.md"
+  },
+  {
+    "slug": "architecting-multi-tenant-bare-metal",
+    "title": "Architecting Multi-Tenant Bare-Metal GPU Clusters in 2026: Dynamic MIG Slicing, Kubernetes Device Plugins, vLLM Prefill-Decode Disaggregation, and InfiniBand/RoCE Network QoS",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/architecting-multi-tenant-bare-metal.html",
+    "date": "2026-11-21",
+    "readingTime": "23 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "Datacenter",
+      "GPU Clustering",
+      "High-Performance Computing",
+      "Kubernetes"
+    ],
+    "coverImage": "assets/images/covers/architecting-multi-tenant-bare-metal.svg",
+    "excerpt": "Figure 1.0: Enterprise bare metal GPU compute rack equipped with 8 way SXM accelerator trays, high bandwidth optical fabric interconnects, and isolated multi tenant management domains.…",
+    "markdownPath": "content/articles/architecting-multi-tenant-bare-metal.md"
+  },
+  {
+    "slug": "building-enterprise-rocev2-lossless",
+    "title": "Building an Enterprise RoCEv2 Lossless RDMA Fabric for Multi-Node AI Clusters in 2026: Priority Flow Control (PFC), ECN Congestion Tuning, Mellanox ConnectX-6/7 Optimization, and NCCL All-Reduce Benchmarks",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/building-enterprise-rocev2-lossless.html",
+    "date": "2026-11-20",
+    "readingTime": "24 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "GPU Clustering",
+      "High-Performance Computing",
+      "NCCL",
+      "Networking"
+    ],
+    "coverImage": "assets/images/migrated/building-enterprise-rocev2-lossless.webp",
+    "excerpt": "Figure 1.0: Enterprise multi node GPU cluster architecture showcasing redundant 100GbE/200GbE spine leaf leaf switches, optical QSFP56 transceiver looms, and dedicated RDMA network fabrics.…",
+    "markdownPath": "content/articles/building-enterprise-rocev2-lossless.md"
+  },
+  {
     "slug": "multi-repo-product-suites-architecture",
     "title": "Architecting Multi-Repo Product Suites with NestJS, React, and Mobile/Desktop Clients",
     "type": "Article",
     "date": "2026-11-18",
     "readingTime": "26 min read",
     "featured": true,
-    "tags": ["Architecture", "NestJS", "React", "TypeScript"],
+    "tags": [
+      "Architecture",
+      "NestJS",
+      "React",
+      "TypeScript"
+    ],
     "excerpt": "Lessons from building and maintaining connected product families—sharing API contracts, authentication boundaries, and deployment workflows across web, admin, Android, and Electron clients.",
-    "markdownPath": "content/articles/multi-repo-product-suites-architecture.md"
+    "markdownPath": "content/articles/multi-repo-product-suites-architecture.md",
+    "coverImage": "assets/images/articles/multi-repo-architecture.jpg"
+  },
+  {
+    "slug": "high-performance-linux-async-io-in-2026",
+    "title": "High-Performance Linux Async I/O in 2026: io_uring vs epoll vs DPDK — Zero-Copy Sockets, Kernel Bypass, 10 Million Requests/sec Architecture, and Production Rust Systems",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/high-performance-linux-async-io-in-2026.html",
+    "date": "2026-11-15",
+    "readingTime": "23 min read",
+    "featured": false,
+    "tags": [
+      "epoll",
+      "High-Performance Computing",
+      "io_uring",
+      "Linux Kernel",
+      "Networking"
+    ],
+    "coverImage": "assets/images/covers/high-performance-linux-async-io-in-2026.svg",
+    "excerpt": "Figure 1.0: Enterprise high density compute nodes deployed in a 42U rack featuring dual socket processors, redundant 100GbE QSFP28 network fabrics, and active low latency interconnects.…",
+    "markdownPath": "content/articles/high-performance-linux-async-io-in-2026.md"
+  },
+  {
+    "slug": "architecting-high-throughput",
+    "title": "Architecting High-Throughput Distributed Storage in 2026: Ceph vs TrueNAS ZFS on Bare Metal — NVMe-over-Fabrics, Erasure Coding Math, RoCEv2 Network Fabrics, and Production Disaster Recovery",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/architecting-high-throughput.html",
+    "date": "2026-11-15",
+    "readingTime": "24 min read",
+    "featured": false,
+    "tags": [
+      "Bare Metal",
+      "Ceph",
+      "High-Performance Computing",
+      "Linux Kernel",
+      "NVMe-oF"
+    ],
+    "coverImage": "assets/images/covers/architecting-high-throughput.svg",
+    "excerpt": "Figure 1.0: Enterprise bare metal storage cluster deployment showcasing high density NVMe U.2/U.3 backplanes, redundant 100GbE QSFP28 fabrics, and distributed storage nodes in a multi rack…",
+    "markdownPath": "content/articles/architecting-high-throughput.md"
+  },
+  {
+    "slug": "high-throughput-llm-inference-on-bare",
+    "title": "High-Throughput LLM Inference on Bare-Metal GPU Clusters in 2026: The Production Architecture Guide — vLLM vs TensorRT-LLM, PagedAttention Memory Allocation, Continuous Batching, and Speculative Decoding at Scale",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/high-throughput-llm-inference-on-bare.html",
+    "date": "2026-11-13",
+    "readingTime": "32 min read",
+    "featured": false,
+    "tags": [
+      "Continuous Batching",
+      "CUDA Engineering",
+      "GPU Infrastructure",
+      "High Performance Computing",
+      "Linux Systems Engineering"
+    ],
+    "coverImage": "assets/images/covers/high-throughput-llm-inference-on-bare.svg",
+    "excerpt": "Figure 1.0: Enterprise bare metal GPU server rack executing high density concurrent LLM token generation with continuous iteration level batching and kernel fused PagedAttention KV cache…",
+    "markdownPath": "content/articles/high-throughput-llm-inference-on-bare.md"
+  },
+  {
+    "slug": "building-immutable-bare-metal",
+    "title": "Building an Immutable Bare-Metal Kubernetes Cluster with Talos Linux and Cilium eBPF in 2026: The Definitive Production Architecture Blueprint — Zero-Kube-Proxy, BGP Mesh Routing, Native WireGuard Encryption, and Hubble Observability",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/building-immutable-bare-metal.html",
+    "date": "2026-11-11",
+    "readingTime": "23 min read",
+    "featured": false,
+    "tags": [
+      "Bare Metal",
+      "Cilium",
+      "DevOps",
+      "eBPF",
+      "Kubernetes"
+    ],
+    "coverImage": "assets/images/covers/building-immutable-bare-metal.svg",
+    "excerpt": "Figure 1.0: Enterprise bare metal Kubernetes rack infrastructure running immutable Talos Linux with redundant 100GbE top of rack switches and Cilium eBPF kernel mesh routing. INFRASTRUCTURE…",
+    "markdownPath": "content/articles/building-immutable-bare-metal.md"
+  },
+  {
+    "slug": "deploying-deepseek-r1-and-70b-reasoning",
+    "title": "Deploying DeepSeek-R1 and 70B+ Reasoning LLMs on Bare Metal in 2026: The Definitive Enterprise Architecture Guide — Multi-GPU Tensor Parallelism, vLLM vs SGLang Benchmarks, FP8/INT4 KV Cache Sizing, and Zero-Downtime Production Serving",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/deploying-deepseek-r1-and-70b-reasoning.html",
+    "date": "2026-11-10",
+    "readingTime": "24 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "DeepSeek-R1",
+      "DevOps",
+      "GPU Clusters",
+      "Hardware Architecture"
+    ],
+    "coverImage": "assets/images/covers/deploying-deepseek-r1-and-70b-reasoning.svg",
+    "excerpt": "Figure 1.0: Enterprise bare metal AI cluster running DeepSeek R1 inference with multi GPU tensor parallelism, PCIe Gen 5 switched fabric, and liquid cooled accelerator nodes. ENTERPRISE AI…",
+    "markdownPath": "content/articles/deploying-deepseek-r1-and-70b-reasoning.md"
+  },
+  {
+    "slug": "production-grade-proxmox-ve-8x",
+    "title": "Production-Grade Proxmox VE 8.x Architecture: ZFS Storage Pools, Ceph HCI, High Availability Clustering, and Automated PBS Backups",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/production-grade-proxmox-ve-8x.html",
+    "date": "2026-11-09",
+    "readingTime": "8 min read",
+    "featured": false,
+    "tags": [
+      "Ceph",
+      "Homelab",
+      "Linux",
+      "Proxmox",
+      "SysAdmin"
+    ],
+    "coverImage": "assets/images/migrated/production-grade-proxmox-ve-8x.webp",
+    "excerpt": "Figure 1.0: Enterprise hyper converged infrastructure topology running Proxmox VE 8.x with redundant Corosync rings, ZFS local NVMe tiers, Ceph distributed block storage, and PBS…",
+    "markdownPath": "content/articles/production-grade-proxmox-ve-8x.md"
+  },
+  {
+    "slug": "rust-vs-zig-vs-go-in-2026-memory-safety",
+    "title": "Rust vs Zig vs Go in 2026: Memory Safety Without Garbage Collection, Async Runtimes, and Systems Programming Benchmarks",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/rust-vs-zig-vs-go-in-2026-memory-safety.html",
+    "date": "2026-11-09",
+    "readingTime": "9 min read",
+    "featured": false,
+    "tags": [
+      "Go",
+      "Performance",
+      "Rust",
+      "Software Engineering",
+      "Systems Programming"
+    ],
+    "coverImage": "assets/images/migrated/rust-vs-zig-vs-go-in-2026-memory-safety.webp",
+    "excerpt": "Figure 1.0: Modern systems language runtime execution models: borrow checker analysis vs explicit allocator passing vs concurrent tri color tracing garbage collection. ENGINEERING DEEP DIVE…",
+    "markdownPath": "content/articles/rust-vs-zig-vs-go-in-2026-memory-safety.md"
+  },
+  {
+    "slug": "nvme-over-fabrics-nvme-of-vs-iscsi-vs",
+    "title": "NVMe-over-Fabrics (NVMe-oF) vs iSCSI vs NFS in 2026: Low-Latency Block Storage Architectures for Distributed AI Clusters and Private Clouds",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/nvme-over-fabrics-nvme-of-vs-iscsi-vs.html",
+    "date": "2026-11-09",
+    "readingTime": "6 min read",
+    "featured": false,
+    "tags": [
+      "AI Clusters",
+      "DevOps",
+      "Infrastructure",
+      "iSCSI",
+      "Linux"
+    ],
+    "coverImage": "assets/images/migrated/nvme-over-fabrics-nvme-of-vs-iscsi-vs.webp",
+    "excerpt": "For more than twenty years, enterprise shared storage relied on two battle tested protocols: iSCSI for block devices and NFS for network attached file systems. These protocols were…",
+    "markdownPath": "content/articles/nvme-over-fabrics-nvme-of-vs-iscsi-vs.md"
+  },
+  {
+    "slug": "postgresql-17-18-performance-tuning",
+    "title": "PostgreSQL 17 & 18 Performance Tuning: Memory Allocation (work_mem), Huge Pages, and IO Concurrency for Production OLTP",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/postgresql-17-18-performance-tuning.html",
+    "date": "2026-11-06",
+    "readingTime": "5 min read",
+    "featured": false,
+    "tags": [
+      "Backend",
+      "Database",
+      "DevOps",
+      "Linux",
+      "Performance"
+    ],
+    "coverImage": "assets/images/migrated/postgresql-17-18-performance-tuning.webp",
+    "excerpt": "When you install PostgreSQL on a modern enterprise server equipped with 64 CPU cores, 256GB of ECC RAM, and enterprise PCIe Gen5 NVMe arrays, it ships with default configuration values…",
+    "markdownPath": "content/articles/postgresql-17-18-performance-tuning.md"
+  },
+  {
+    "slug": "zero-trust-homelabs-with-headscale-and",
+    "title": "Zero-Trust Homelabs with Headscale and WireGuard: Self-Hosting an Encrypted Mesh VPN Without Corporate Coordination Servers",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/zero-trust-homelabs-with-headscale-and.html",
+    "date": "2026-11-06",
+    "readingTime": "5 min read",
+    "featured": false,
+    "tags": [
+      "Headscale",
+      "Homelab",
+      "Networking",
+      "Security",
+      "Tailscale"
+    ],
+    "coverImage": "assets/images/migrated/zero-trust-homelabs-with-headscale-and.webp",
+    "excerpt": "For decades, remote access to home labs, private cloud clusters, and internal services followed a fragile, dangerous paradigm: opening inbound ports (like 443, 80, or 22) on residential…",
+    "markdownPath": "content/articles/zero-trust-homelabs-with-headscale-and.md"
+  },
+  {
+    "slug": "docker-swarm-vs-lightweight-kubernetes",
+    "title": "Docker Swarm vs Lightweight Kubernetes (K3s, Talos) in 2026: Why Simple Container Orchestration Wins for Small Teams",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/docker-swarm-vs-lightweight-kubernetes.html",
+    "date": "2026-11-06",
+    "readingTime": "6 min read",
+    "featured": false,
+    "tags": [
+      "Cloud Native",
+      "DevOps",
+      "Docker",
+      "Homelab",
+      "Infrastructure"
+    ],
+    "coverImage": "assets/images/migrated/docker-swarm-vs-lightweight-kubernetes.webp",
+    "excerpt": "For nearly a decade, the software engineering industry treated Kubernetes as the mandatory end state for every application architecture. Regardless of whether a company operated fifty…",
+    "markdownPath": "content/articles/docker-swarm-vs-lightweight-kubernetes.md"
+  },
+  {
+    "slug": "hardware-security-keys-in-2026-yubikey",
+    "title": "Hardware Security Keys in 2026: YubiKey 5 vs Nitrokey 3 vs SoloKeys — FIDO2, WebAuthn & Passkey Hardening",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/hardware-security-keys-in-2026-yubikey.html",
+    "date": "2026-11-06",
+    "readingTime": "4 min read",
+    "featured": false,
+    "tags": [
+      "Cryptography",
+      "FIDO2",
+      "Linux",
+      "Nitrokey",
+      "Passkeys"
+    ],
+    "coverImage": "assets/images/migrated/hardware-security-keys-in-2026-yubikey.webp",
+    "excerpt": "TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure & Low Latency Engineering Security Paper • Cryptography & Auth Applied Cryptography & Zero Trust…",
+    "markdownPath": "content/articles/hardware-security-keys-in-2026-yubikey.md"
+  },
+  {
+    "slug": "self-hosted-web-analytics-in-2026-umami",
+    "title": "Self-Hosted Web Analytics in 2026: Umami vs Plausible vs Matomo — Zero-Cookie GDPR-Compliant Tracking Architecture",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/self-hosted-web-analytics-in-2026-umami.html",
+    "date": "2026-11-06",
+    "readingTime": "4 min read",
+    "featured": false,
+    "tags": [
+      "ClickHouse",
+      "DevOps",
+      "Docker",
+      "Plausible",
+      "Privacy Engineering"
+    ],
+    "coverImage": "assets/images/covers/self-hosted-web-analytics-in-2026-umami.svg",
+    "excerpt": "TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure & Low Latency Engineering Engineering Paper • Privacy & DevOps Web Infrastructure & Privacy Engineering A…",
+    "markdownPath": "content/articles/self-hosted-web-analytics-in-2026-umami.md"
+  },
+  {
+    "slug": "the-definitive-home-server-hardware",
+    "title": "The Definitive Home Server Hardware Guide (2026 Edition): Low-Power Homelabs, Mini-PCs vs Custom Builds, and ZFS Topologies",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/the-definitive-home-server-hardware.html",
+    "date": "2026-11-06",
+    "readingTime": "6 min read",
+    "featured": false,
+    "tags": [
+      "Hardware Guide",
+      "Home Server",
+      "Homelab",
+      "Linux",
+      "Networking"
+    ],
+    "coverImage": "assets/images/migrated/the-definitive-home-server-hardware.webp",
+    "excerpt": "TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure & Low Latency Engineering Hardware Guide • Homelabs & Storage Systems Architecture & Hardware Design A…",
+    "markdownPath": "content/articles/the-definitive-home-server-hardware.md"
+  },
+  {
+    "slug": "postgresql-pgvector-vs-dedicated-vector",
+    "title": "PostgreSQL pgvector vs Dedicated Vector Databases (Pinecone, Qdrant, Milvus): Architectural Benchmarks for Production RAG in 2026",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/postgresql-pgvector-vs-dedicated-vector.html",
+    "date": "2026-11-06",
+    "readingTime": "7 min read",
+    "featured": false,
+    "tags": [
+      "Database Internals",
+      "pgvector",
+      "Pinecone",
+      "PostgreSQL",
+      "Qdrant"
+    ],
+    "coverImage": "assets/images/covers/postgresql-pgvector-vs-dedicated-vector.svg",
+    "excerpt": "TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure & Low Latency Engineering Research Paper • Databases & AI Database Systems & Vector Retrieval An…",
+    "markdownPath": "content/articles/postgresql-pgvector-vs-dedicated-vector.md"
+  },
+  {
+    "slug": "running-local-llms-in-2026-vram-scaling",
+    "title": "Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines",
+    "type": "Engineering Note",
+    "source": "TRV Labs",
+    "originalUrl": "https://trvlabs.blogspot.com/2026/11/running-local-llms-in-2026-vram-scaling.html",
+    "date": "2026-11-05",
+    "readingTime": "6 min read",
+    "featured": false,
+    "tags": [
+      "AI Infrastructure",
+      "EXL2",
+      "GGUF",
+      "Hardware Benchmarks",
+      "Local LLMs"
+    ],
+    "coverImage": "assets/images/covers/running-local-llms-in-2026-vram-scaling.svg",
+    "excerpt": "TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure & Low Latency Engineering Research Paper • Systems & AI AI Infrastructure & Hardware Benchmarks A…",
+    "markdownPath": "content/articles/running-local-llms-in-2026-vram-scaling.md"
   },
   {
     "slug": "nestjs-prisma-redis-hrms-patterns",
@@ -17,9 +643,15 @@
     "date": "2026-10-04",
     "readingTime": "25 min read",
     "featured": true,
-    "tags": ["NestJS", "Prisma", "Redis", "Backend"],
+    "tags": [
+      "NestJS",
+      "Prisma",
+      "Redis",
+      "Backend"
+    ],
     "excerpt": "A practical breakdown of structuring role-based dashboards, OTP-verified JWT flows, and background job processing in an HRMS backend.",
-    "markdownPath": "content/articles/nestjs-prisma-redis-hrms-patterns.md"
+    "markdownPath": "content/articles/nestjs-prisma-redis-hrms-patterns.md",
+    "coverImage": "assets/images/articles/nestjs-prisma-redis.svg"
   },
   {
     "slug": "dual-payment-gateways-stripe-razorpay",
@@ -28,8 +660,14 @@
     "date": "2026-08-22",
     "readingTime": "35 min read",
     "featured": true,
-    "tags": ["Payments", "NestJS", "MongoDB", "E-Commerce"],
+    "tags": [
+      "Payments",
+      "NestJS",
+      "MongoDB",
+      "E-Commerce"
+    ],
     "excerpt": "How to abstract multiple payment providers, handle webhook idempotency, and automate PDF invoice generation and scheduled notifications.",
-    "markdownPath": "content/articles/dual-payment-gateways-stripe-razorpay.md"
+    "markdownPath": "content/articles/dual-payment-gateways-stripe-razorpay.md",
+    "coverImage": "assets/images/articles/dual-payment-pipeline.svg"
   }
 ]

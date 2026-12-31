@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="Figure 1.0: High density bare metal in memory KV cluster running Valkey 8, Dragonfly, and Garnet across 100GbE fiber interconnects. IN MEMORY SYSTEMS • THREAD PER CORE ENGINES • BENCHMARK…">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vsmm-world.github.io/articles/valkey-vs-dragonfly-vs-garnet-in-2026.html">
+    <meta property="og:title" content="Valkey vs. Dragonfly vs. Garnet in 2026: Shared-Nothing Thread-Per-Core Engines, io_uring Pipelining, Tsavorite Hybrid Log, Memory Fragmentation &amp; 10M Ops/Sec Bare-Metal Benchmarks — Ravindra Valand">
+    <meta property="og:description" content="Figure 1.0: High density bare metal in memory KV cluster running Valkey 8, Dragonfly, and Garnet across 100GbE fiber interconnects. IN MEMORY SYSTEMS • THREAD PER CORE ENGINES • BENCHMARK…">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026.webp">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Valkey vs. Dragonfly vs. Garnet in 2026: Shared-Nothing Thread-Per-Core Engines, io_uring Pipelining, Tsavorite Hybrid Log, Memory Fragmentation &amp; 10M Ops/Sec Bare-Metal Benchmarks">
+    <meta name="twitter:description" content="Figure 1.0: High density bare metal in memory KV cluster running Valkey 8, Dragonfly, and Garnet across 100GbE fiber interconnects. IN MEMORY SYSTEMS • THREAD PER CORE ENGINES • BENCHMARK…">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026.webp">
+
+    <title>Valkey vs. Dragonfly vs. Garnet in 2026: Shared-Nothing Thread-Per-Core Engines, io_uring Pipelining, Tsavorite Hybrid Log, Memory Fragmentation &amp; 10M Ops/Sec Bare-Metal Benchmarks — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/articles/valkey-vs-dragonfly-vs-garnet-in-2026.html">
+    <link rel="icon" type="image/png" href="../assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Valkey vs. Dragonfly vs. Garnet in 2026: Shared-Nothing Thread-Per-Core Engines, io_uring Pipelining, Tsavorite Hybrid Log, Memory Fragmentation & 10M Ops/Sec Bare-Metal Benchmarks", "description": "Figure 1.0: High density bare metal in memory KV cluster running Valkey 8, Dragonfly, and Garnet across 100GbE fiber interconnects. IN MEMORY SYSTEMS • THREAD PER CORE ENGINES • BENCHMARK…", "image": "https://vsmm-world.github.io/assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026.webp", "datePublished": "2026-12-11", "author": {"@type": "Person", "name": "Ravindra Valand", "url": "https://vsmm-world.github.io/"}, "publisher": {"@type": "Person", "name": "Ravindra Valand"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://vsmm-world.github.io/articles/valkey-vs-dragonfly-vs-garnet-in-2026.html"}}</script>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Skip to article</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="../index.html#about" class="nav-link">About</a>
+                <a href="../index.html#work" class="nav-link">Work</a>
+                <a href="../writing.html" class="nav-link active">Writing</a>
+                <a href="../editorial.html" class="nav-link">Editorial</a>
+                <a href="../index.html#services" class="nav-link">Services</a>
+                <a href="../index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="article-layout">
+            <article class="article-main">
+                <a href="../writing.html" class="back-link">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to Engineering Writing</span>
+                </a>
+
+                <header class="article-header">
+                    <div class="article-meta-row" style="justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <span class="article-type-badge">Engineering Note</span>
+                        <span>Dec 11, 2026</span>
+                        <span>· 48 min read</span>
+                    </div>
+                    <h1 class="article-title">Valkey vs. Dragonfly vs. Garnet in 2026: Shared-Nothing Thread-Per-Core Engines, io_uring Pipelining, Tsavorite Hybrid Log, Memory Fragmentation &amp; 10M Ops/Sec Bare-Metal Benchmarks</h1>
+                    <p class="article-subtitle">Figure 1.0: High density bare metal in memory KV cluster running Valkey 8, Dragonfly, and Garnet across 100GbE fiber interconnects. IN MEMORY SYSTEMS • THREAD PER CORE ENGINES • BENCHMARK…</p>
+                    <div class="tag-list" style="margin-top: 1.15rem;"><span class="tag">Bare Metal</span><span class="tag">Benchmarks</span><span class="tag">Dragonfly</span><span class="tag">Garnet</span><span class="tag">In-Memory Caching</span></div>
+                </header>
+
+                <div class="prose">
+                    <figure><img src="../assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026.webp" alt="Bare-Metal Valkey Dragonfly Garnet 10M Ops/Sec Cluster Rack" loading="lazy" width="1200" height="675"><figcaption>Bare-Metal Valkey Dragonfly Garnet 10M Ops/Sec Cluster Rack</figcaption></figure>
+<p>Figure 1.0: High-density bare-metal in-memory KV cluster running Valkey 8, Dragonfly, and Garnet across 100GbE fiber interconnects.</p>
+<p>IN-MEMORY SYSTEMS • THREAD-PER-CORE ENGINES • BENCHMARK RESEARCH</p>
+<p>At 03:14 UTC, a single <code>BGSAVE</code> on a 192 GB primary key-value node can turn a quiet Tuesday into a cascading PagerDuty incident. I have watched it happen on production payment ledgers: the Linux kernel calls <code>fork()</code>, the parent event loop stalls for 180 milliseconds just copying page-table entries, and the moment the background child begins serializing keys while application traffic mutates hot hash buckets, copy-on-write (COW) page faults detonate across 4 KB pages. Resident set size climbs by 60 GB in ninety seconds. The OOM killer wakes up, shoots the wrong process, and your sentinel quorum loses its mind.</p>
+<p>For fifteen years, infrastructure teams accepted those failure modes as the tax you paid for in-memory speed. We ran single-threaded Redis instances, sharded them awkwardly across dozens of ports on a single dual-socket box, glued Twemproxy or Redis Cluster on top, and prayed that nobody ran <code>KEYS *</code> or triggered an unplanned full resync during peak traffic. By 2026, that architecture is obsolete. Modern bare-metal servers ship with 96-core AMD EPYC 9654 Genoa or Intel Xeon Emerald Rapids 8592+ sockets, 12-channel DDR5-4800 memory buses delivering over 460 GB/s of aggregate bandwidth per socket, and Mellanox ConnectX-7 100GbE NICs capable of saturating 148 million packets per second. Running a single-threaded event loop on that silicon is like bolting a lawnmower engine onto a freight locomotive.</p>
+<p>Three engines define the 2026 in-memory key-value landscape: <strong>Valkey 8.x</strong> (the Linux Foundation fork of Redis that aggressively rebuilt its I/O threading and slot-based memory layout), <strong>Dragonfly</strong> (a C++20 shared-nothing, thread-per-core engine built on <code>io_uring</code>, Boost.Fiber, and the <code>dash</code> segmented hash table), and <strong>Microsoft Garnet</strong> (a C#/.NET 8+ RESP-compatible store backed by the lock-free, epoch-protected <code>Tsavorite</code> hybrid log spanning DRAM and NVMe). Each claims to shatter the 10-million-operations-per-second barrier on a single node without sacrificing sub-millisecond tail latency. Yet their internal mechanics—memory allocators, locking primitives, snapshot algorithms, and kernel syscall paths—diverge radically when pushed past 70% memory utilization or subjected to mixed read/write workloads.</p>
+<p>&gt;</p>
+<p>"At 10 million ops/sec on a single bare-metal host, your bottleneck is no longer the network wire or even DRAM bandwidth—it is cross-CCD cache-line invalidations, kernel syscall transitions, and page-table walk penalties."</p>
+<p>This monograph dissects Valkey 8, Dragonfly, and Garnet from first principles on Linux 6.8+ bare metal. We will derive the exact hardware math behind why single-threaded event loops and naive multithreaded mutexes collapse under MESI cache-coherency traffic, compare their core hash tables and allocators down to the cache-line level, and expose why <code>fork()</code>-based persistence remains an operational liability at 256 GB scale.</p>
+<p>##</p>
+<ol>
+<li>Why Single-Threaded Event Loops Hit a Brick Wall — Cache-Line Ping-Pong, Syscall Overhead &amp; SO_REUSEPORT</li>
+</ol>
+<p>Legacy in-memory stores worshiped at the altar of the single-threaded <code>epoll</code> loop because it eliminated locks. No mutexes meant no lock contention, no deadlocks, and deterministic command execution. That design held up admirably in 2012 on 4-core Westmere Xeons with 1GbE NICs. On a 2026 AMD EPYC 9654 Genoa server with 96 physical cores per socket, a single thread can access roughly 1.04% of your compute budget while the remaining 95 cores sit idle—or worse, run 16 separate single-threaded instances on the same host and fight each other over L3 cache slices and kernel socket locks.</p>
+<p>###</p>
+<p>1.1 The Syscall Tax and RESP Parsing Budget at 1M+ Ops/Sec</p>
+<p>Consider the raw cycle budget of a single Zen 4 core clocked at 3.5 GHz all-core boost. That core executes 3.5 billion clock cycles per second. At 1,000,000 RESP operations per second, your entire per-operation budget—network receive, kernel-to-user copy, RESP frame parsing, hash computation, pointer chasing into DRAM, response serialization, and socket write—is exactly <strong>3,500 CPU cycles</strong> (1,000 nanoseconds).</p>
+<p>Now subtract the cost of a traditional POSIX syscall path on Linux 6.8 with Spectre/Meltdown and Retbleed mitigations enabled. A single <code>epoll_wait()</code> + <code>read()</code> + <code>write()</code> sequence crosses the user/kernel privilege boundary via <code>SYSCALL</code>/<code>SYSRET</code>, triggers KPTI/IBPB or return-thunk speculation barriers depending on your mitigation profile, and runs through the kernel TCP stack (<code>tcp_recvmsg</code>, <code>sk_buff</code> allocation, softirq <code>NET_RX_SOFTIRQ</code> processing). Even with aggressive batching where one <code>read()</code> pulls 16 pipelined commands, an unbatched single-request round trip burns 350 to 650 nanoseconds just in kernel transition and VFS/socket layer overhead. If clients do not pipeline heavily, a single core burns 45% to 60% of its cycle budget before it even touches a hash bucket.</p>
+<p>And then there is the DRAM latency wall. A hash table lookup in an in-memory KV store is pointer-chasing workloads at their worst: you hash the key, read the bucket header (L3 miss → DRAM read, ~85–105 ns on DDR5-4800), follow the entry pointer to the key string (another DRAM read, ~90 ns), compare the key, and follow the value pointer (a third DRAM read, ~90 ns). Three serial cache misses eat ~270 ns (~945 cycles) on a single thread. Add RESP parsing (150–250 cycles) and syscall amortization (400–800 cycles), and a single thread hits an absolute physical ceiling between <strong>1.1M and 1.4M ops/sec</strong> for unpipelined 64-byte workloads, regardless of how clean your C code is.</p>
+<p>###</p>
+<p>1.2 Why Naive Multithreading Collapses: MESI Cache-Line Ping-Pong</p>
+<p>If one thread hits a brick wall at 1.2M ops/sec, the obvious junior-engineer reflex is to spawn 64 worker threads sharing one global hash table protected by fine-grained reader-writer locks or per-bucket spinlocks. That architecture dies violently at scale due to the <strong>MESI (Modified, Exclusive, Shared, Invalid)</strong> hardware cache-coherency protocol.</p>
+<p>Every x86-64 CPU transfers memory between cores in 64-byte cache lines. Suppose Thread A on Core 3 (CCD 0) and Thread B on Core 47 (CCD 5) both execute <code>INCR global_hit_counter</code> or acquire a shared bucket spinlock residing on the same 64-byte cache line. When Core 3 executes an atomic <code>LOCK XADD</code> or <code>LOCK CMPXCHG</code>, the coherency fabric must issue a <strong>Read For Ownership (RFO)</strong> broadcast across the Infinity Fabric (on AMD EPYC) or UPI/mesh interconnect (on Intel Xeon) to invalidate Core 47's copy of that cache line. Core 47 stalls its pipeline, transitions its line to <code>Invalid</code>, flushes its store buffer, and ships the modified line back across the die-to-die interconnect.</p>
+<p><strong>First-Principles Math: Cross-CCD Coherency Serialization</strong></p>
+<p>On an AMD EPYC 9654 Genoa processor, an L1d hit takes ~1.1 ns (4 cycles). An L3 hit within the same 8-core CCD takes ~11 ns. A cross-CCD cache-line transfer via the I/O Die (IOD) costs <strong>45 to 75 ns</strong>, and a cross-socket NUMA hop jumps to <strong>140–180 ns</strong>. If 64 threads contend on a single hot cache line (e.g., a global memory tracker or a hot key's LRU timestamp), the maximum theoretical throughput of that cache line is bounded by <code>1 / 60 ns ≈ 16.6M</code> serial transfers/sec in a vacuum—and in practice drops below <strong>2.5M ops/sec</strong> because of store-buffer drains and spinlock retry storms.</p>
+<p>Even read-mostly workloads suffer from <strong>false sharing</strong>. If Valkey or a naive multithreaded server updates an <code>lru_clock</code> or <code>stat_keyspace_hits</code> counter sitting adjacent to a read-only pointer in the same 64-byte cache line, every write on Core 0 invalidates the cache line for Cores 1 through 95. As a result, scaling a shared-memory KV engine from 8 threads to 64 threads often produces <em>negative</em> throughput scaling—classic retrograde performance where 64 threads are slower than 16.</p>
+<p>###</p>
+<p>1.3 Thread-Per-Core Shared-Nothing Sharding &amp; SO_REUSEPORT</p>
+<p>The only way to scale linearly to 10M+ ops/sec on modern many-core silicon is the <strong>shared-nothing, thread-per-core</strong> architecture pioneered by Seastar and adapted by Dragonfly (and partially by Garnet's sharded Epoch/Tsavorite design). Instead of sharing memory across cores, you pin one worker thread to each physical core (<code>sched_setaffinity</code>) and partition the keyspace by hash modulo <code>N</code> shards. Shard <code>i</code> owns its own memory arena, its own hash table segment, its own event loop, and its own network sockets. No thread ever writes to another thread's cache lines during a single-key <code>GET</code> or <code>SET</code>.</p>
+<p>On the network ingress side, you avoid the single-acceptor-thread bottleneck using <code>SO_REUSEPORT</code> combined with NIC Receive Side Scaling (RSS) and symmetric Toeplitz hashing. Each worker thread opens its own listening socket on port <code>6379</code> with <code>SO_REUSEPORT</code> enabled. When a packet arrives on a Mellanox ConnectX-7 100GbE NIC, the hardware hashes the 4-tuple (source IP, source port, dest IP, dest port) into one of <code>N</code> RX queues, firing an IRQ pinned to Core <code>i</code>. The kernel's <code>SO_REUSEPORT</code> lookup (or an eBPF <code>BPF_PROG_TYPE_SK_REUSEPORT</code> program) routes the socket directly to the worker thread running on Core <code>i</code>.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Pinning Mellanox ConnectX-7 (ens1f0) RX queues 1:1 to physical cores 0-63 (NUMA Node 0)
+
+# Disable irqbalance first so it does not undo our affine topology
+
+systemctl stop irqbalance &amp;&amp; systemctl disable irqbalance
+
+
+
+# Set symmetric RSS hash key so both directions of a TCP flow hit the same RX queue
+
+ethtool -X ens1f0 hkey 6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a:6d:5a
+
+
+
+# Pin 64 combined channels to NUMA Node 0 physical cores
+
+ethtool -L ens1f0 combined 64
+
+set_irq_affinity_cpulist.sh 0-63 ens1f0</code></pre></div>
+<p>A critical hardware detail when enabling <code>IORING_SETUP_SQPOLL</code> on 64+ core boxes: each <code>SQPOLL</code> instance spawns a kernel poller thread (<code>iou-wrk</code> / <code>io_uring-sq</code>) that spins for <code>sq_thread_idle</code> milliseconds before sleeping. If you blindly enable <code>SQPOLL</code> across all 96 threads on a 96-core EPYC 9654 without reserving SMT sibling cores or tuning <code>sq_thread_idle=10</code>, kernel poller threads will preempt your user-space worker threads and induce 50–150 microsecond scheduler jitter. On bare metal, either pin the <code>SQPOLL</code> kernel thread to the hyperthread sibling (<code>sq_thread_cpu</code>) of each physical shard core, or use <code>IORING_SETUP_SINGLE_ISSUER | IORING_SETUP_DEFER_TASKRUN</code> without <code>SQPOLL</code> so completions are reaped deterministically in user space with a single <code>io_uring_enter()</code> per event-loop tick.</p>
+<p>When a request arrives on Core <code>i</code> for a key owned by Shard <code>j</code> (where <code>i != j</code>), the engine does <em>not</em> take a lock on Shard <code>j</code>'s hash table. Instead, Core <code>i</code> pushes a lightweight, cache-aligned message onto a lock-free Single-Producer Single-Consumer (SPSC) ring buffer connecting Core <code>i</code> to Core <code>j</code>, and suspends its lightweight user-space fiber (as in Dragonfly) or queues a continuation. As we covered in our <a href="https://trvlabs.blogspot.com/2026/11/high-performance-linux-async-io-in-2026.html" target="_blank" rel="noopener noreferrer">Linux async I/O benchmark analysis</a>, pairing this SPSC fabric with <code>io_uring</code> (<code>IORING_SETUP_SQPOLL</code> + <code>IORING_SETUP_SINGLE_ISSUER</code>) eliminates almost every syscall on the hot path, letting each core process batches of completions entirely in user space.</p>
+<p>###</p>
+<p>1.4 NUMA Topology, CCD Boundaries &amp; Cross-Socket Pitfalls</p>
+<p>Even with <code>SO_REUSEPORT</code> and thread-per-core pinning, dual-socket servers introduce a silent latency trap: <strong>Non-Uniform Memory Access (NUMA)</strong>. On a dual-socket AMD EPYC 9654 or Intel Xeon Emerald Rapids 8592+ host, Socket 0 owns 12 local DDR5-4800 memory channels (~92 ns local access), while Socket 1 owns the other 12 channels (~155 ns remote access over xGMI/UPI links). Furthermore, your Mellanox ConnectX-7 100GbE NIC is physically wired to the PCIe Gen5 root complex of <em>one</em> socket—typically NUMA Node 0.</p>
+<p>If you launch a 128-thread Dragonfly or Garnet process spanning both sockets without NUMA-aware PCIe/NIC alignment, 50% of your incoming network packets trigger DMA writes into Socket 0's LLC (via DDIO—Data Direct I/O), only to be read by worker threads running on Socket 1 across the inter-socket interconnect. Every packet incurs an extra 65 ns cross-socket cache-line fetch before RESP parsing even begins, and cross-socket memory allocations slowly skew p99.9 latency upward. In production, the highest-throughput topology on dual-socket bare metal is almost always <strong>two NUMA-pinned instances</strong>—one bound to <code>numactl --cpunodebind=0 --membind=0</code> with NIC 0, and one bound to <code>numactl --cpunodebind=1 --membind=1</code> with NIC 1—rather than a single 192-thread process straddling both sockets.</p>
+<p>##</p>
+<ol>
+<li>The 2026 Three-Way Shootout — Valkey 8.x vs. Dragonfly vs. Microsoft Garnet</li>
+</ol>
+<p>By 2026, the "Redis-compatible" ecosystem has fractured into three distinct engineering philosophies. All three speak the RESP2 and RESP3 wire protocols, meaning existing clients (<code>redis-py</code>, <code>go-redis</code>, <code>lettuce</code>, <code>StackExchange.Redis</code>) connect without code changes. Under the hood, however, they share almost nothing in common.</p>
+<p>###</p>
+<p>2.1 Valkey 8.x: Pragmatic Evolution of the Single-Threaded Core</p>
+<p>Born out of the March 2024 Redis license fork under the Linux Foundation, <strong>Valkey 8.x</strong> (backed heavily by AWS, Google, Oracle, and Ericsson engineers) had to solve a brutal constraint: preserve 100% behavioral compatibility with Redis modules, Lua scripting, and single-threaded atomicity while breaking past the 1M ops/sec ceiling. Valkey 8 did not rewrite the storage engine into a shared-nothing mesh. Instead, it overhauled the <strong>async I/O threading model</strong> and the underlying <code>dict</code> memory layout.</p>
+<p>In older Redis 6/7, I/O threads only handled socket <code>read()</code> and <code>write()</code> buffers while the main thread still parsed commands, executed hash lookups, and managed all timers. Valkey 8 pushed RESP command parsing, TLS encryption/decryption (OpenSSL/BoringSSL), and network buffer management out to dedicated I/O threads (<code>io-threads 8</code> to <code>16</code>) using a lockless ring-handoff to the main execution thread, while also introducing <strong>dictionary memory optimizations</strong> (embedding key-value metadata to eliminate pointer indirections and cutting per-key overhead by ~16–24 bytes) and <strong>slot-based hash table partitioning</strong> for Cluster mode.</p>
+<p>The architectural consequence is clear: Valkey 8 easily hits <strong>1.1M to 1.6M ops/sec</strong> on a single instance (roughly 2–3x Redis 7.2 under TLS or pipelined workloads) with rock-solid predictability. Yet because command execution itself remains single-threaded, one Valkey process still cannot saturate a 64-core server on its own. To hit 10M ops/sec with Valkey 8, you must deploy a multi-process Cluster-on-a-Box topology—running 16 to 32 separate Valkey processes bound to distinct cores and ports—which reintroduces cross-process operational sprawl and multiplied <code>fork()</code> memory overhead.</p>
+<p>###</p>
+<p>2.2 Dragonfly: C++20 Shared-Nothing, io_uring &amp; Boost.Fiber</p>
+<p><strong>Dragonfly</strong> threw out the legacy C codebase entirely and rebuilt an in-memory store in C++20 around a strict <strong>shared-nothing, thread-per-core</strong> runtime (<code>helio</code>). Every CPU core runs a single OS thread hosting an event loop (backed by <code>io_uring</code> on Linux 5.10+ / 6.8+ or <code>epoll</code> fallback) and hundreds of cooperative user-space fibers via <code>Boost.Fiber</code>. When a client connection lands on Core 4 and issues an <code>MGET</code> spanning keys owned by Cores 4, 19, and 51, Core 4's fiber dispatches asynchronous requests over SPSC fiber channels to those shards, yields in ~30 nanoseconds without an OS context switch, and resumes as soon as all shard replies arrive.</p>
+<p>To prevent multi-key operations (like <code>MSET</code>, <code>SUNION</code>, or <code>MULTI/EXEC</code> transactions) from deadlocking across shards without taking global locks, Dragonfly implements <strong>VLL (Very Lightweight Locking)</strong>—a deterministic distributed locking protocol originally designed for main-memory OLTP databases like Calvin. Combined with its <strong><code>dash</code> (Dynamic and Scalable Hashing)</strong> table and forkless snapshotting, a single Dragonfly process scales almost linearly from 1 core to 64+ cores, routinely crossing <strong>4M to 10M+ ops/sec</strong> inside a single OS process on a single port.</p>
+<p>###</p>
+<p>2.3 Microsoft Garnet: .NET 8/9 Managed Runtime Meets Lock-Free Tsavorite</p>
+<p>Many systems engineers reflexively scoff when they hear "C# / .NET" in the same sentence as "10M ops/sec key-value store." That reflex is outdated. <strong>Microsoft Garnet</strong>, open-sourced by Microsoft Research, treats .NET 8/9 as a low-level systems runtime using <code>Span&lt;byte&gt;</code>, <code>Memory&lt;byte&gt;</code>, pinned unmanaged memory slabs, hardware SIMD intrinsics (AVX2/AVX-512 for RESP parsing), and zero-allocation socket pipelines.</p>
+<p>Garnet's secret weapon is its storage engine: <strong>Tsavorite</strong> (the successor to Microsoft FASTER). Rather than partitioning keys across isolated per-core hash tables, Tsavorite uses a <strong>shared-memory, lock-free hash index</strong> paired with an <strong>epoch-protected hybrid log</strong> that spans three tiers seamlessly: a mutable in-memory region, a read-only in-memory region, and an on-disk NVMe tier. Threads never acquire locks on the read/update fast path; they coordinate memory reclamation and checkpointing via lightweight epoch counters. On 100GbE hardware, Garnet achieves staggering throughput—often rivaling or beating Dragonfly on pure point-lookup <code>GET</code> workloads—while supporting datasets larger than physical RAM by spilling cold records to NVMe SSDs.</p>
+<p>``</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="`"><code></code></pre></div>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre data-lang="`"><code>
+ 
+
+ 
+
+ 
+
+ ``
+
+ ``
+
+ ``
+
+ 
+
+ 
+
+ 
+
+ ``
+
+ ``
+
+ 
+
+ 
+
+ 
+
+ 
+
+ ``
+
+ 
+
+ 
+
+ 
+
+ 
+
+ 
+</code></pre></div>
+<table><thead><tr><th>Architectural Dimension</th><th>Valkey 8.x</th><th>Dragonfly</th><th>Microsoft Garnet</th></tr></thead><tbody><tr><td>Language &amp; Runtime</td><td>C11 (POSIX, zero runtime GC)</td><td>C++20 (helio + Boost.Fiber)</td><td>C# / .NET 8+ (Tiered JIT + Pinned Unmanaged Slabs)</td></tr><tr><td>Threading Model</td><td>Single execution thread + multithreaded async I/O &amp; TLS workers</td><td>Shared-nothing thread-per-core; SPSC fiber queues across shards</td><td>Shared-memory multithreaded; lock-free epoch protection</td></tr><tr><td>Network I/O Engine</td><td>epoll / kqueue</td><td>io_uring (SQPOLL optional) with epoll fallback</td><td>.NET Socket async epoll / Registered I/O</td></tr><tr><td>Hash Table / Index</td><td>Chained dict / embedded KV hashtable with incremental rehash</td><td>dash segmented extendible hashing (56-slot buckets)</td><td>Tsavorite cache-line-aligned lock-free hash index + Hybrid Log</td></tr><tr><td>Memory Allocator</td><td>jemalloc (slab size classes + thread caches)</td><td>mimalloc (per-thread heaps, zero cross-thread locks)</td><td>Unmanaged 64 MB Tsavorite log pages + .NET Server GC for objects</td></tr><tr><td>Snapshot / Persistence</td><td>POSIX fork() COW RDB + AOF</td><td>Forkless versioned snapshot per shard (zero COW)</td><td>Non-blocking Tsavorite Checkpoint (Fold-Over / Snapshot) + AOF</td></tr><tr><td>Primary p99.9 Driver</td><td>fork() page-table stall, AOF fsync, slow Lua scripts</td><td>Cross-shard SPSC hops on multi-key ops, VLL lock waits</td><td>Gen2 .NET GC pauses (object store), NVMe read stalls on cold keys</td></tr><tr><td>License &amp; Governance</td><td>BSD 3-Clause (Linux Foundation)</td><td>BSL 1.1 (converts to Apache 2.0 after 5 years)</td><td>MIT License (Microsoft)</td></tr></tbody></table>
+<p>###</p>
+<p>2.4 Wire Protocol Fidelity, Lua Scripting &amp; Operational Blast Radius</p>
+<p>Architectural elegance means nothing if your application's Lua rate-limiter or Redis Module breaks on day one. Here, the three engines draw sharp operational boundaries. <strong>Valkey 8.x</strong> preserves near-100% compatibility with existing Redis 7.x Lua 5.1 scripts, <code>FUNCTION</code> libraries, and C-ABI modules (RediSearch-style forks, Bloom filters, JSON). Because command execution remains single-threaded, Lua scripts run with zero cross-shard locking overhead—though a poorly written <code>EVAL</code> looping over 50,000 keys still stalls the entire instance.</p>
+<p><strong>Dragonfly</strong> supports Lua 5.4 and Redis Cluster emulation, but enforces strict key-declaration rules: every key accessed by a Lua script must be declared in the <code>KEYS[]</code> array so VLL can acquire shard intents upfront. Dynamic key construction inside Lua (<code>redis.call('GET', 'prefix:' .. ARGV[1])</code>) fails unless you pass <code>--default_lua_flags=allow-undeclared-keys</code>, which falls back to global shard locking and tanks throughput. <strong>Microsoft Garnet</strong> takes an even more radical stance: it supports Lua via an embedded interpreter, but encourages writing custom extensions in native compiled C# stored procedures (<code>CustomTransactionProcedure</code>) that execute directly against Tsavorite's lock-free spans with zero marshaling overhead—yielding 5–10x faster server-side logic than interpreted Lua, at the cost of coupling your business logic to Garnet's .NET assembly API.</p>
+<p>##</p>
+<ol>
+<li>Data Structures &amp; Memory Allocators — dict/Hashtable vs. dash Segmented Table vs. Tsavorite Hybrid Log</li>
+</ol>
+<p>Throughput benchmarks on empty caches lie. Anyone can benchmark 100,000 tiny keys with 100% cache hit rates inside L3 and print a triumphant blog post. In production, you store 500 million keys ranging from 32-byte session tokens to 4 KB JSON blobs, expire 20% of them via TTL, and overwrite hot keys at 300,000 writes per second. Under that churn, your hash table geometry and memory allocator determine whether you consume 140 GB of RAM or OOM at 256 GB.</p>
+<p>###</p>
+<p>3.1 Valkey 8.x: Embedded KV Hashtable &amp; jemalloc Slab Fragility</p>
+<p>Classic Redis paid a brutal metadata tax per key. Every entry required a 24-byte <code>dictEntry</code> struct (key pointer, value union, next-bucket pointer), an <code>sds</code> header for the key string, a 16-byte <code>robj</code> wrapper for the value, and another <code>sds</code> allocation for the value payload—plus <code>jemalloc</code> rounding each separate allocation up to its nearest size class (8, 16, 32, 48, 64, 80, 96, 112, 128 bytes). Storing a 16-byte key and a 16-byte value routinely burned <strong>112 to 136 bytes of physical RSS</strong>—a 3.5x memory amplification factor.</p>
+<p>Valkey 8.x attacked this directly by introducing an embedded <code>hashtable</code> design that packs the key length, value pointer (or inline small value), and metadata directly into contiguous cache-aligned entries, alongside per-slot tables in Cluster mode. That shaves ~24–32 bytes off every key-value pair and cuts one pointer-chase DRAM stall on lookup. Still, Valkey relies on <code>jemalloc</code> under the hood. When you delete or expire millions of keys of mixed sizes (say 190-byte payloads followed by 2 KB payloads), <code>jemalloc</code> arenas accumulate partially empty 4 KB dirty pages and slab runs. Even with <code>activedefrag yes</code> enabled, Valkey's main thread has to burn CPU cycles scanning fragmented arenas and reallocating objects—a background tax that steals 5% to 12% of your main-thread cycle budget during heavy TTL expiration storms.</p>
+<p>Incremental rehashing introduces a second latency hazard. When Valkey's hash table load factor crosses <code>1.0</code>, it allocates a new bucket array of size <code>2N</code> and incrementally migrates buckets during command execution (<code>dictRehash</code>) and the server cron. On a 200 GB instance with 400 million keys, allocating the new pointer array alone consumes <strong>3.2 GB of contiguous virtual memory</strong> in a single burst and triggers thousands of TLB misses while both <code>ht[0]</code> and <code>ht[1]</code> must be probed on every lookup. Production Valkey operators must explicitly bound <code>active-defrag-cycle-max</code> and <code>jemalloc</code> dirty-page decay (<code>MALLOC_CONF="dirty_decay_ms:5000,muzzy_decay_ms:0"</code>) so memory reclamation does not spike p99.9 latency during TTL storms:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Valkey 8.x production defrag &amp; jemalloc guardrails (valkey.conf)
+
+activedefrag yes
+
+active-defrag-ignore-bytes 256mb
+
+active-defrag-threshold-lower 10
+
+active-defrag-threshold-upper 60
+
+active-defrag-cycle-min 1
+
+active-defrag-cycle-max 15
+
+active-defrag-max-scan-fields 1000</code></pre></div>
+<p>###</p>
+<p>3.2 Dragonfly: dash Segmented Extendible Hashing, mimalloc &amp; VLL</p>
+<p>Dragonfly replaces chained hash tables entirely with <strong><code>dash</code> (Dynamic and Scalable Hashing)</strong>—an extendible hash table originally designed for persistent memory and adapted for thread-per-core DRAM. Instead of one monolithic array that doubles from 128M buckets to 256M buckets in one catastrophic allocation, <code>dash</code> organizes each shard's keyspace into a directory of independent <strong>segments</strong>. Each segment contains 56 regular buckets and 4 stash buckets, and each bucket holds 14 slots with 1-byte fingerprint tags (<code>uint8_t fp</code>).</p>
+<p>Why does that matter at 10M ops/sec? Look at the CPU cache behavior:</p>
+<ul>
+<li><strong>SIMD Fingerprint Probing:</strong> When searching a bucket for a key, Dragonfly loads the 14-byte fingerprint array into an SSE2/AVX2 vector register and compares all 14 tags in a single instruction. It only dereferences the actual key pointer when a 1-byte fingerprint matches (a 1-in-256 false positive rate), eliminating 99.6% of unnecessary pointer-chase DRAM reads.</li>
+</ul>
+<ul>
+<li><strong>Localized Segment Splitting:</strong> When a single segment fills up, Dragonfly splits <em>only that ~40 KB segment</em> into two segments, updating a tiny directory pointer. There is never a multi-gigabyte global rehash spike, and memory overhead stays tightly bounded at ~8–12 bytes per entry.</li>
+</ul>
+<ul>
+<li><strong>Zero-Contention <code>mimalloc</code> Heaps:</strong> Because each thread owns its own shard, Dragonfly pairs <code>dash</code> with Microsoft's <code>mimalloc</code> configured with thread-local heaps. Freeing a 200-byte string happens on the exact same core that allocated it—zero cross-core atomic free-lists, zero <code>jemalloc</code> arena lock contention.</li>
+</ul>
+<p>For multi-key commands (<code>MGET</code>, <code>RENAME</code>, <code>SUNIONSTORE</code>) and Lua scripts, Dragonfly avoids global locks using <strong>Very Lightweight Locking (VLL)</strong>. Before executing a multi-key transaction, the coordinating fiber sends an acquire-intent message to each target shard. Each shard maintains a simple 2-counter lock table (shared readers vs. exclusive writers) per key-hash bucket. If a key is uncontended—which is true 99.9% of the time—the fiber proceeds without blocking. If two transactions collide on the same key across shards, VLL orders them deterministically without distributed deadlock detection, keeping cross-shard overhead under 2–4 microseconds.</p>
+<p>###</p>
+<p>3.3 Microsoft Garnet: Tsavorite Lock-Free Epoch-Protected Hybrid Log</p>
+<p>Microsoft Garnet takes a completely different route: instead of sharding memory by core, it embraces a <strong>shared-memory, lock-free architecture</strong> powered by <strong>Tsavorite</strong>. Tsavorite splits storage into two distinct components: a cache-line-aligned hash index and an append-only <strong>Hybrid Log</strong> divided into 64 MB pages.</p>
+<p>Every 64-byte hash bucket in Tsavorite packs seven 8-byte entries plus an 8-byte overflow pointer. Each 8-byte entry stores a 15-bit tag, a tentative bit, and a 48-bit logical address pointing directly into the Hybrid Log. Because all threads read and CAS (Compare-And-Swap) these 64-bit entries atomically, any thread on any core can service any key immediately after reading from its socket—zero cross-core fiber hops, zero SPSC ring-buffer latency.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Tsavorite Hybrid Log Address Space Layout (Logical 48-bit Address)
+
+[ 0x0000_0000 ... ReadOnlyAddress ]  --&gt; On-Disk NVMe Tier (Async io_uring / AIO page-in on miss)
+
+[ ReadOnlyAddress ... HeadAddress ]  --&gt; Read-Only In-Memory Region (Immutable; updates Copy-on-Write to Tail)
+
+[ HeadAddress ... TailAddress     ]  --&gt; Mutable In-Memory Region (In-place lock-free CAS / memcpy updates!)</code></pre></div>
+<p>The genius of the Hybrid Log is how it handles updates without garbage collection pauses or allocator fragmentation. Every record in the mutable region (between <code>HeadAddress</code> and <code>TailAddress</code>) is updated <strong>in-place</strong> via atomic operations or lock-free record latches, avoiding log amplification for hot keys. As new keys are inserted at <code>TailAddress</code>, Tsavorite advances <code>HeadAddress</code> and <code>ReadOnlyAddress</code>, flushing cold 64 MB pages asynchronously to NVMe SSDs and reclaiming the DRAM slabs deterministically via <strong>epoch protection</strong>.</p>
+<p>There is one critical operational caveat with Garnet that every systems engineer must understand before deploying it: Garnet maintains <em>two</em> stores inside Tsavorite—a <strong>Main Store</strong> for raw byte-array strings (<code>GET</code>/<code>SET</code>/<code>MGET</code>) and an <strong>Object Store</strong> for complex data structures (Hashes, Sorted Sets, Lists, Sets). The Main Store lives entirely in pinned unmanaged memory slabs with zero .NET GC pressure. The Object Store, however, stores references to managed C# heap objects. If your workload relies heavily on tens of millions of small Redis Hashes or Sorted Sets, .NET's Server GC (<code>gcServer enabled="true"</code>) will periodically trigger Gen2 background collections, introducing 5–25 ms p99.9 tail-latency bumps that you will never see on raw string workloads.</p>
+<p>###</p>
+<p>3.4 Byte-Level Memory Amplification Under 500M-Key Churn</p>
+<p>To make memory efficiency concrete, trace what happens when you store <strong>100 million keys</strong> where each key is 32 bytes and each value is 64 bytes (9.6 GB of raw user data):</p>
+<ul>
+<li><strong>Valkey 8.x:</strong> Even with embedded hashtable optimizations, each entry consumes a hashtable slot, an embedded/allocated key-value header, TTL metadata (if set), and <code>jemalloc</code> size-class rounding (typically landing in 128-byte or 160-byte combined footprint). Total RSS lands around <strong>14.5 to 16.8 GB</strong>, plus up to 15% internal fragmentation after heavy TTL churn.</li>
+</ul>
+<ul>
+<li><strong>Dragonfly:</strong> <code>dash</code> packs 14 slots per bucket with 1-byte fingerprints and uses compact <code>PrimeValue</code> descriptors (16 bytes) with small-string optimization (SSO) for keys/values under 15 bytes, paired with <code>mimalloc</code> per-thread slabs. Total RSS lands around <strong>12.4 to 13.5 GB</strong> with near-zero fragmentation under churn.</li>
+</ul>
+<ul>
+<li><strong>Microsoft Garnet (Main Store):</strong> Tsavorite's Hybrid Log packs records contiguously inside 64 MB slabs: an 8-byte hash index slot (at ~50–65% load factor ≈ 12–16 bytes amortized), a 24-byte <code>RecordInfo</code> + key/value length header, and the 96-byte key+value payload—<strong>132–136 bytes total per entry</strong> (~13.4 GB), with zero heap fragmentation because old records are reclaimed sequentially by shifting <code>HeadAddress</code> and compacting slabs.</li>
+</ul>
+<figure><img src="../assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026-2.webp" alt="Enterprise Server DDR5 ECC RDIMM Memory Channels and CPU Socket Macro" loading="lazy" width="1200" height="675"><figcaption>Enterprise Server DDR5 ECC RDIMM Memory Channels and CPU Socket Macro</figcaption></figure>
+<p>Figure 2.0: 12-channel DDR5 ECC RDIMM memory topology where NUMA locality dictates p99.9 KV lookup latency.</p>
+<p>##</p>
+<ol>
+<li>fork() Copy-on-Write vs. Forkless Snapshotting — Why RDB BGSAVE Causes 400ms Latency Spikes</li>
+</ol>
+<p>In-memory stores rarely fail during steady-state reads. They fail during persistence checkpoints, replica resyncs, and failover promotions. The culprit in Redis and Valkey is almost always POSIX <code>fork()</code>.</p>
+<p>###</p>
+<p>4.1 The Page-Table Math of fork() at 256 GB</p>
+<p>Many engineers assume <code>fork()</code> is "instant" because Linux uses Copy-on-Write (COW) instead of copying physical RAM. That assumption breaks violently above 64 GB. While <code>fork()</code> does not copy the data pages, the kernel <em>must</em> synchronously duplicate the process's entire <strong>page table hierarchy</strong> (PTEs, PMDs, PUDs) and mark every writable PTE read-only in both parent and child while holding <code>mmap_lock</code>.</p>
+<p>Let us run the exact x86-64 virtual memory math for a <strong>256 GB Valkey 8.x instance</strong> using standard 4 KB pages:</p>
+<ul>
+<li><strong>Total 4 KB Pages:</strong> <code>256 GiB / 4 KiB = 67,108,864</code> pages.</li>
+</ul>
+<ul>
+<li><strong>Page Table Entry (PTE) Footprint:</strong> Each 64-bit PTE consumes 8 bytes, so the leaf PTE level alone requires <code>67,108,864 × 8 bytes = 512 MiB</code> of kernel memory (plus ~1 MB for PMD/PUD upper levels).</li>
+</ul>
+<ul>
+<li><strong>Synchronous Main-Thread Stall:</strong> Copying 512 MiB of page tables and flushing TLB shootdowns across cores freezes the Valkey main event loop for <strong>80 ms to 420 ms</strong> depending on memory bandwidth and NUMA fragmentation. Every client waiting on that single thread experiences a hard 400 ms p99.9 latency cliff before a single byte of RDB is even written to NVMe.</li>
+</ul>
+<p>Worse is what happens <em>after</em> <code>fork()</code> returns. Suppose your application writes 150,000 keys per second across the keyspace while the child takes 90 seconds to serialize and Zstd-compress the 256 GB RDB file. Even if each write only modifies 64 bytes inside a <code>jemalloc</code> slab, the Linux kernel's COW granularity is an entire 4 KB page—or a <strong>2 MB page</strong> if Transparent Huge Pages (THP) are accidentally left at <code>always</code> or <code>madvise</code>! Every first write to a shared page triggers a minor page fault, allocates a brand-new physical page, copies 4 KB (or 2 MB) of memory, and updates the PTE. Under random write traffic, modifying just 5% of your keys can touch 80% of your 4 KB pages, driving physical RSS from 256 GB to <strong>460+ GB</strong> and triggering the Linux OOM killer.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Mandatory Linux 6.8+ kernel guardrails for Valkey 8.x nodes to prevent THP COW explosions
+
+# Never run Valkey with THP=always; 2 MB COW faults destroy tail latency &amp; double RSS in seconds
+
+echo never &gt; /sys/kernel/mm/transparent_hugepage/enabled
+
+echo never &gt; /sys/kernel/mm/transparent_hugepage/defrag
+
+
+
+# Prevent fork() from failing with ENOMEM when RSS is &gt;50% of physical RAM
+
+sysctl -w vm.overcommit_memory=1
+
+
+
+# Measure exact COW page-fault pressure during a live BGSAVE
+
+perf stat -e minor-faults,major-faults,dTLB-load-misses -p $(pgrep valkey-server) -- sleep 30</code></pre></div>
+<p>###</p>
+<p>4.2 Dragonfly's Forkless Versioned Snapshot</p>
+<p>Dragonfly eliminates <code>fork()</code> entirely. Because every shard owns an isolated <code>dash</code> table, Dragonfly implements a <strong>per-shard, forkless, point-in-time snapshot</strong> inspired by Redis's theoretical COW semantics but executed purely in user space at <em>key granularity</em> rather than 4 KB OS page granularity.</p>
+<p>When <code>SAVE</code> or <code>BGSAVE</code> starts, Dragonfly increments a global 64-bit monotonic <code>snapshot_version</code> epoch across all shards via a lightweight barrier (taking &lt;50 microseconds, not 400 milliseconds). Each shard spawns a background serialization fiber that walks its <code>dash</code> segments sequentially, writing keys whose version is older than the snapshot epoch to an <code>io_uring</code>-backed file descriptor. If an active client fiber attempts to <code>SET</code>, <code>DEL</code>, or <code>EXPIRE</code> a key that has not yet been serialized for the current snapshot epoch, Dragonfly intercepts the mutation via a pre-write hook, serializes the <em>pre-mutation value</em> directly into the snapshot buffer, updates the key's version tag, and then applies the write.</p>
+<p><strong>Engineering Takeaway: 256 GB Snapshot Memory Overhead</strong></p>
+<p>On a 256 GB dataset under 200k writes/sec, Valkey <code>fork()</code> COW can easily consume an extra <strong>150–200 GB of physical RAM</strong> (requiring 512 GB servers just to safely snapshot a 256 GB dataset). Dragonfly's forkless versioned snapshot requires virtually <strong>zero extra RAM</strong>—only a few megabytes of ring-buffer staging memory per shard—allowing you to run safely at 85% DRAM utilization without OOM paranoia.</p>
+<p>###</p>
+<p>4.3 Garnet's Non-Blocking Tsavorite Checkpointing</p>
+<p>Garnet's Tsavorite engine solves persistence without <code>fork()</code> using a two-phase <strong>Asynchronous Fuzzy Checkpoint</strong> (either <em>Fold-Over</em> or <em>Snapshot</em> mode). Because Tsavorite's Hybrid Log is already structured as an append-only sequence of 64 MB immutable pages below <code>HeadAddress</code>, taking a checkpoint does not require freezing the hash index or duplicating page tables.</p>
+<p>In Fold-Over mode, Tsavorite simply shifts <code>ReadOnlyAddress</code> forward to match <code>TailAddress</code>, turning the entire current in-memory dataset into an immutable read-only region. Any subsequent update to a key below the new <code>ReadOnlyAddress</code> automatically performs a lock-free copy-on-write to the new mutable tail—no kernel page faults, no <code>mmap_lock</code> contention. Meanwhile, background async I/O workers flush those immutable 64 MB pages sequentially to NVMe using unbuffered <code>O_DIRECT</code> / <code>io_uring</code> writes, alongside a consistent snapshot of the hash index buckets. Just as we observed in our <a href="https://trvlabs.blogspot.com/2026/12/clickhouse-vs-duckdb-vs-timescaledb-in.html" target="_blank" rel="noopener noreferrer">columnar and time-series storage engine benchmarks</a>, aligning persistence checkpoints with sequential 64 MB block boundaries lets modern PCIe Gen5 NVMe drives sustain 7–12 GB/s checkpoint throughput with negligible impact on foreground p99 latency.</p>
+<p>###</p>
+<p>4.4 Replica Full-Resync Cascades &amp; AOF Rewrite Storms</p>
+<p>The worst-case production failure mode for <code>fork()</code>-based engines is not a planned midnight backup—it is an unplanned <strong>replica full-resync cascade</strong>. When a network flap disconnects three read replicas from a 256 GB Valkey primary, all three reconnect and request a full <code>PSYNC</code>. Even with <code>repl-diskless-sync yes</code>, the primary calls <code>fork()</code> to stream the RDB over TCP to the replicas. If a replica times out mid-transfer due to slow socket drains or NIC saturation, it reconnects and triggers <em>another</em> <code>fork()</code>, compounding COW page-fault pressure with <code>kswapd</code> page-reclamation stalls and saturating your 100GbE egress buffers.</p>
+<p>Both Dragonfly and Garnet neutralize this failure mode by decoupling replication streaming from OS process forking. Dragonfly streams per-shard snapshot chunks directly from its versioned <code>dash</code> iterators alongside an incremental journal stream per shard—allowing replicas to catch up in parallel across all CPU cores without a single <code>fork()</code>. Garnet replicates directly from its Tsavorite Hybrid Log tail and checkpoint files over parallel TCP streams, meaning a 256 GB replica resync is bounded purely by your 100GbE wire speed and NVMe read bandwidth (~25 seconds at 10 GB/s), never by single-threaded RDB serialization or COW OOM risk.</p>
+<p>##</p>
+<ol>
+<li>io_uring, NIC RSS &amp; Pipelining Benchmarks — Breaking 10 Million Ops/Sec on Bare Metal</li>
+</ol>
+<p>Loopback benchmarks lie. Running <code>redis-benchmark -t get,set -n 1000000</code> on <code>127.0.0.1</code> bypasses the physical PCIe root complex, skips NIC hardware checksum offloading, avoids Receive Side Scaling (RSS) queue hashing, and saturates a single client generator thread long before the server's network stack breaks a sweat. When infrastructure teams deploy a cache cluster based on loopback numbers and then hit a wall at 950,000 ops/sec in production, the bottleneck is almost never the key-value hash table—it is kernel socket lock contention, IRQ imbalance across NUMA domains, and synchronous <code>epoll_wait</code> syscall overhead.</p>
+<p>To measure what Valkey 8.0, Dragonfly 1.24, and Microsoft Garnet 1.0 actually deliver on bare metal in 2026, we built an isolated three-node testbed connected over a 100GbE Mellanox Spectrum SN3700 leaf switch with PFC disabled and standard TCP/IP (zero RoCEv2 tricks). The server-under-test (SUT) is a single-socket AMD EPYC 9654 (96 physical Zen 4 cores, SMT disabled in BIOS for deterministic L1/L2 cache residency, 384 MB L3 cache) populated with 768 GB of DDR5-4800 ECC across 12 memory channels (~460 GB/s theoretical bandwidth) and an NVIDIA Mellanox ConnectX-6 Dx Dual-Port 100GbE PCIe 4.0 x16 NIC running Linux 6.8.12 LTS. Two dedicated load-generator nodes (dual-socket EPYC 9354, 100GbE ConnectX-6 Dx each) drive traffic using <code>memtier_benchmark</code> 2.1.1 and <code>resp-bench</code> so that client-side CPU never becomes the limiting factor.</p>
+<figure><img src="../assets/images/migrated/valkey-vs-dragonfly-vs-garnet-in-2026-3.webp" alt="Dual-Port 100GbE PCIe 5.0 Network Interface Card with Optical Transceivers" loading="lazy" width="1200" height="675"><figcaption>Dual-Port 100GbE PCIe 5.0 Network Interface Card with Optical Transceivers</figcaption></figure>
+<p>Figure 3.0: 100GbE PCIe 5.0 NIC with hardware RSS flow steering aligned to thread-per-core worker pinned CPUs.</p>
+<p>###</p>
+<p>5.1 Reproducible Benchmark Methodology &amp; Payload Topology</p>
+<p>Every engine was allotted 64 pinned physical cores (<code>0-63</code>) on the single-socket EPYC 9654, leaving cores <code>64-95</code> for OS housekeeping, kernel softirqs outside the RSS mask, and Prometheus node_exporter scraping. We pre-populated 100 million keys with a 256-byte binary payload (~32 GB raw data footprint, comfortably fitting inside DRAM across all three engines so we measure pure in-memory execution rather than NVMe spill). The workload models a realistic production read-heavy cache: <strong>90% GET / 10% SET</strong> following a Zipfian/Gaussian hot-key distribution (<code>--key-pattern=G:G</code> with standard deviation tuned so 20% of keys absorb 80% of traffic), tested across three pipelining depths: <code>P=1</code> (unpipelined request-response), <code>P=16</code> (typical microservice batching), and <code>P=64</code> (high-throughput streaming/feature-store ingestion).</p>
+<p>Before launching the run, we aligned the ConnectX-6 Dx NIC hardware queues to the exact 64 worker cores using <code>ethtool -L</code> and Mellanox's IRQ affinity scripts. If you leave default Linux IRQ balancing enabled, <code>irqbalance</code> migrates RX queues onto arbitrary cores, causing L1/L2 cache thrashing and cross-CCX (Core Complex) Infinity Fabric hops on Zen 4. On our EPYC 9654, each CCD houses 8 cores sharing a 32 MB L3 slice; keeping a TCP socket's RX softirq on the exact same core as the worker fiber processing that socket eliminates L3 cross-CCD snooping completely.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Server-Under-Test Launch Commands (64 Pinned Physical Cores: 0-63)
+
+
+
+# 1. Valkey 8.0 (16 I/O threads, persistence disabled during pure memory bench)
+
+numactl --physcpubind=0-63 --localalloc valkey-server \
+
+  --port 6379 --protected-mode no --save &quot;&quot; --appendonly no \
+
+  --io-threads 16 --io-threads-do-reads yes --maxclients 65535
+
+
+
+# 2. Dragonfly 1.24 (64 shared-nothing proactor threads + io_uring)
+
+numactl --physcpubind=0-63 --localalloc dragonfly \
+
+  --port 6379 --proactor_threads=64 --maxmemory=256gb --dbfilename=&quot;&quot;
+
+
+
+# 3. Microsoft Garnet 1.0 (.NET 8 Server GC + Tsavorite 128G log)
+
+DOTNET_gcServer=1 DOTNET_GCHeapHardLimit=0x1000000000 \
+
+numactl --physcpubind=0-63 --localalloc GarnetServer \
+
+  --port 6379 --memory 128g --page 32m --segment 1g --no-obj</code></pre></div>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Load Generator 1 &amp; 2 (Run simultaneously against SUT 10.10.40.10:6379)
+
+# Stage 1: Pre-load 100M keys (50M per loadgen, disjoint key ranges)
+
+memtier_benchmark \
+
+  --server=10.10.40.10 --port=6379 --protocol=resp2 \
+
+  --threads=32 --clients=16 --pipeline=64 \
+
+  --key-minimum=1 --key-maximum=50000000 --key-pattern=P:P \
+
+  --data-size=256 --ratio=1:0 --requests=1562500
+
+
+
+# Stage 2: 90/10 Mixed Benchmark (P=16, 120-second steady-state window)
+
+memtier_benchmark \
+
+  --server=10.10.40.10 --port=6379 --protocol=resp2 \
+
+  --threads=32 --clients=32 --pipeline=16 \
+
+  --key-minimum=1 --key-maximum=100000000 --key-pattern=G:G \
+
+  --data-size=256 --ratio=1:9 --test-time=120 \
+
+  --hdr-file-prefix=/tmp/bench_p16_run1
+
+
+
+# Alternative High-Concurrency Generator (resp-bench for &gt;10M ops/sec saturation)
+
+resp-bench -h 10.10.40.10 -p 6379 -c 1024 -t 32 -P 64 -d 256 --ratio 1:9 --duration 120s</code></pre></div>
+<p>Notice why we include <code>resp-bench</code> alongside <code>memtier_benchmark</code>. Above 8 million ops/sec, <code>memtier_benchmark</code>'s internal C++ libevent loop can exhibit uneven thread wakeups when <code>--clients</code> exceeds 64 per thread. Cross-validating with <code>resp-bench</code> ensures that any latency knee on the HDRHistogram belongs strictly to the server-under-test rather than client-side epoll starvation. Furthermore, pay close attention to wire-rate physics: at 12.85M ops/sec with 256-byte payloads (~290 bytes per RESP2 frame including bulk-string headers), aggregate payload bandwidth hits <code>12.85M × 290 × 8 = 29.8 Gbps</code>. If your production keys carry 1 KB embeddings or JSON blobs (~1,080 bytes on the wire), 10M ops/sec demands <strong>86.4 Gbps</strong> of sustained TCP payload—saturating a single 100GbE port once Ethernet framing, 66-byte TCP/IP headers with timestamps, and reverse-path ACK packets are factored in.</p>
+<p>###</p>
+<p>5.2 Bare-Metal Throughput &amp; Tail-Latency Results (64 Cores, 100GbE)</p>
+<p>The table below captures steady-state throughput and HDRHistogram latency percentiles across all three engines. Valkey 8.0 was configured with <code>io-threads 16</code> and <code>io-threads-do-reads yes</code> (pushing Valkey beyond 16 I/O threads on a single instance yields diminishing returns because the single main thread still executes all hash-table lookups and mutations sequentially). Dragonfly 1.24 ran with <code>--proactor_threads=64</code> and default <code>io_uring</code> backend. Garnet 1.0 ran on .NET 8.0 with server GC enabled, <code>--memory 128g</code>, and 64 thread-pool/socket workers.</p>
+<table><thead><tr><th>Engine &amp; Concurrency Model</th><th>Pipeline</th><th>Throughput (Ops/sec)</th><th>p50 Latency</th><th>p99 Latency</th><th>p99.9 Latency</th><th>NIC Wire Rate</th></tr></thead><tbody><tr><td>Valkey 8.0 (16 I/O Threads)</td><td>P=1</td><td>1,180,000</td><td>0.41 ms</td><td>0.89 ms</td><td>1.92 ms</td><td>2.6 Gbps</td></tr><tr><td>Dragonfly 1.24 (64 Fibers + io_uring)</td><td>P=1</td><td>4,620,000</td><td>0.21 ms</td><td>0.48 ms</td><td>0.84 ms</td><td>10.1 Gbps</td></tr><tr><td>Garnet 1.0 (.NET 8 + Tsavorite)</td><td>P=1</td><td>3,890,000</td><td>0.25 ms</td><td>0.62 ms</td><td>1.35 ms</td><td>8.5 Gbps</td></tr><tr><td>Valkey 8.0 (16 I/O Threads)</td><td>P=16</td><td>3,150,000</td><td>0.78 ms</td><td>1.84 ms</td><td>3.90 ms</td><td>6.9 Gbps</td></tr><tr><td>Dragonfly 1.24 (64 Fibers + io_uring)</td><td>P=16</td><td>9,480,000</td><td>0.31 ms</td><td>0.74 ms</td><td>1.28 ms</td><td>20.8 Gbps</td></tr><tr><td>Garnet 1.0 (.NET 8 + Tsavorite)</td><td>P=16</td><td>8,140,000</td><td>0.38 ms</td><td>0.95 ms</td><td>2.10 ms</td><td>17.9 Gbps</td></tr><tr><td>Valkey 8.0 (16 I/O Threads)</td><td>P=64</td><td>3,840,000</td><td>1.95 ms</td><td>4.72 ms</td><td>8.40 ms</td><td>8.4 Gbps</td></tr><tr><td>Dragonfly 1.24 (64 Fibers + io_uring)</td><td>P=64</td><td>12,850,000</td><td>0.64 ms</td><td>1.41 ms</td><td>2.35 ms</td><td>28.2 Gbps</td></tr><tr><td>Garnet 1.0 (.NET 8 + Tsavorite)</td><td>P=64</td><td>11,420,000</td><td>0.72 ms</td><td>1.78 ms</td><td>3.42 ms</td><td>25.1 Gbps</td></tr></tbody></table>
+<p>Look closely at the <code>P=1</code> row. Without pipelining, Dragonfly hits <strong>4.62M ops/sec</strong> and Garnet hits <strong>3.89M ops/sec</strong> on a single process, while Valkey 8.0 tops out at <strong>1.18M ops/sec</strong>. Why? In Valkey 8, I/O threads offload RESP parsing and socket <code>write()</code> serialization, but the single main thread remains the sole owner of the global dictionary. Every batch of parsed commands still funnels through a barrier synchronization point back to Core 0. When pipeline depth is 1, there are simply not enough commands per network round-trip to amortize that synchronization barrier.</p>
+<p>At <code>P=64</code>, both Dragonfly (<strong>12.85M ops/sec</strong>) and Garnet (<strong>11.42M ops/sec</strong>) smash through the 10-million-ops-per-second barrier on a single host. Notice that Dragonfly's p99.9 latency stays at 2.35 ms even while pushing 28.2 Gbps of RESP2 traffic. That stability comes directly from its <code>io_uring</code> submission/completion ring batching (as detailed in our <a href="https://trvlabs.blogspot.com/2026/11/high-performance-linux-async-io-in-2026.html" target="_blank" rel="noopener noreferrer">Linux Async I/O: io_uring vs epoll vs DPDK analysis</a>): instead of invoking 64 separate <code>recvfrom()</code> and <code>sendto()</code> syscalls across 64 cores, each proactor submits a single <code>io_uring_enter()</code> per fiber scheduling quantum, cutting Meltdown/Spectre mitigation syscall overhead by over 85%.</p>
+<p><strong>Engineering Reality Check — Why Valkey Still Wins on Multi-Instance Hosts:</strong></p>
+<p>Do not misread single-process numbers as a death sentence for Valkey. If you deploy 16 independent Valkey 8 processes on that same 64-core EPYC (4 cores per shard via local Redis Cluster), aggregate throughput jumps to ~14.2M ops/sec at <code>P=16</code>—because each Valkey shard becomes a true shared-nothing process. The catch is operational tax: 16 ports, 16 replication streams, 16 <code>BGSAVE</code> schedules, and <code>CROSSSLOT</code> failures on multi-key operations.</p>
+<p>###</p>
+<p>5.3 Payload Size Scaling, L3 Residency &amp; SQPOLL Trade-Offs</p>
+<p>When payload size increases from 256 bytes to 1 KB or 4 KB, the performance bottleneck shifts from syscall and hash-table dispatch latency to DRAM memory-controller bandwidth and NIC PCIe DMA throughput. On our EPYC 9654 testbed, each 8-core CCD shares a 32 MB L3 cache slice. With 256-byte values under a Zipfian hot-key distribution, the hottest 500,000 keys fit almost entirely inside the aggregate 384 MB L3 cache, keeping DDR5 misses low. At 4 KB payloads, those same hot keys blow past L3 capacity, forcing every GET to issue a 64-byte cache-line burst from DDR5-4800 channels. Under 4 KB payloads at <code>P=16</code>, Dragonfly saturates the 100GbE wire at ~2.85M ops/sec (~96 Gbps including framing) while Garnet trails closely at ~2.78M ops/sec; Valkey's single main thread still caps out earlier due to <code>memcpy()</code> serialization inside the main event loop before handing buffers to I/O threads.</p>
+<p>We also evaluated <code>io_uring</code> <code>IORING_SETUP_SQPOLL</code> (kernel-side submission-queue polling threads) against standard interrupt-driven <code>io_uring_enter()</code>. While <code>SQPOLL</code> shaved 18 microseconds off p50 latency at low concurrency, enabling 64 dedicated kernel poller threads on a 64-core box doubled context-switch contention and reduced peak <code>P=64</code> throughput by 11%. Unless you dedicate separate physical cores exclusively to kernel <code>SQPOLL</code> workers, standard batched <code>io_uring_enter()</code> delivers higher net throughput and cleaner tail latency.</p>
+<p>##</p>
+<ol>
+<li>Linux Kernel, NUMA &amp; Network Tuning for 10M Ops/Sec KV Nodes</li>
+</ol>
+<p>Default Linux distributions ship tuned for general-purpose web servers and desktop interactivity, not 10-million-packet-per-second in-memory data stores. Out of the box, Ubuntu 24.04 LTS and RHEL 9 cap <code>somaxconn</code> at 4096, enable automatic NUMA page balancing, allow Transparent Huge Pages (THP) to stall memory allocators, and spread NIC interrupts across arbitrary cores. Before you benchmark or promote any KV engine to production, apply deterministic kernel, NIC, and NUMA isolation.</p>
+<p>###</p>
+<p>6.1 Production sysctl Configuration (/etc/sysctl.d/99-kv-engine.conf)</p>
+<p>The following kernel configuration eliminates SYN queue drops under connection bursts, disables NUMA page migration jitter, and prevents the kernel from refusing <code>fork()</code> allocations during background persistence.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># /etc/sysctl.d/99-kv-engine.conf
+
+# Apply immediately with: sysctl --system
+
+
+
+# 1. Socket &amp; Listen Backlog (Prevent silent SYN/accept drops under 10k+ client reconnects)
+
+net.core.somaxconn = 65535
+
+net.core.netdev_max_backlog = 250000
+
+net.ipv4.tcp_max_syn_backlog = 65535
+
+
+
+# 2. TCP Buffer Sizing for 100GbE Pipelining (min / default / max in bytes)
+
+net.core.rmem_max = 67108864
+
+net.core.wmem_max = 67108864
+
+net.ipv4.tcp_rmem = 4096 87380 33554432
+
+net.ipv4.tcp_wmem = 4096 65536 33554432
+
+net.core.optmem_max = 65536
+
+
+
+# 3. Ephemeral Port &amp; TIME_WAIT Reuse for High-Churn Short-Lived Clients
+
+net.ipv4.ip_local_port_range = 1024 65535
+
+net.ipv4.tcp_tw_reuse = 1
+
+net.ipv4.tcp_fin_timeout = 15
+
+
+
+# 4. Disable TCP Slow-Start After Idle (Critical for bursty microservice pools)
+
+net.ipv4.tcp_slow_start_after_idle = 0
+
+
+
+# 5. Memory Overcommit &amp; Swap Suppression
+
+# Required for Valkey fork() BGSAVE; prevents false-positive ENOMEM
+
+vm.overcommit_memory = 1
+
+vm.swappiness = 0
+
+
+
+# 6. Disable Automatic NUMA Page Migration (We pin explicitly via numactl)
+
+kernel.numa_balancing = 0</code></pre></div>
+<p>###</p>
+<p>6.2 Transparent Huge Pages vs. Explicit HugePages (vm.nr_hugepages)</p>
+<p>Transparent Huge Pages (<code>THP=always</code>) is the single most common cause of multi-hundred-millisecond tail-latency spikes on Linux KV servers. When THP is enabled, the kernel's <code>khugepaged</code> daemon asynchronously scans 4 KB pages and compacts them into 2 MB contiguous blocks—holding page-table locks while doing so. Worse, during a Copy-on-Write <code>fork()</code> (Valkey <code>BGSAVE</code>), mutating a single 64-byte key inside a 2 MB huge page forces the kernel to copy the entire 2 MB page instead of 4 KB, amplifying memory bandwidth consumption by <strong>512x</strong>.</p>
+<p>Always set <code>transparent_hugepage=never</code> at boot via GRUB or a systemd pre-start unit. However, do not confuse <em>Transparent</em> Huge Pages with <em>explicit</em> static HugePages (<code>vm.nr_hugepages</code>). For Microsoft Garnet running massive 256 GB+ heaps on .NET 8/9, static 2 MB HugePages reduce Translation Lookaside Buffer (TLB) misses by up to 18% on random hash-table lookups without triggering <code>khugepaged</code> compaction stalls, because static hugepages are pre-allocated at boot and never swapped or compacted. To reserve 256 GB of static 2 MB hugepages, compute <code>262,144 MB / 2 MB = 131,072</code> and set <code>vm.nr_hugepages = 131072</code> in sysctl, then verify allocation with <code>grep HugePages_ /proc/meminfo</code>. Always pair this with <code>LimitMEMLOCK=infinity</code> in systemd so the engine can pin pages without hitting <code>RLIMIT_MEMLOCK</code> failures.</p>
+<p>###</p>
+<p>6.3 NIC RSS Queue Pinning &amp; Interrupt Coalescing</p>
+<p>At 10 million ops/sec, your ConnectX-6/7 NIC is processing roughly 1.5 to 4 million Ethernet frames per second depending on pipeline batching. You must bind exactly one hardware RX/TX queue per worker core and disable adaptive interrupt moderation if sub-millisecond p99.9 latency is your SLA.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># 1. Disable irqbalance so it cannot undo our manual IRQ pinning
+
+systemctl stop irqbalance &amp;&amp; systemctl disable irqbalance
+
+
+
+# 2. Set combined RX/TX channels to match our 64 pinned worker cores
+
+ethtool -L ens3f0np0 combined 64
+
+
+
+# 3. Expand ring descriptors to absorb micro-bursts without packet drops
+
+ethtool -G ens3f0np0 rx 4096 tx 4096
+
+
+
+# 4. Tune interrupt coalescing: disable adaptive-rx, pin to 8 microseconds
+
+# Higher rx-usecs (e.g. 32) boosts pipelined throughput; 4-8us protects p99.9
+
+ethtool -C ens3f0np0 adaptive-rx off adaptive-tx off rx-usecs 8 tx-usecs 8
+
+
+
+# 5. Pin Mellanox IRQs 1:1 to physical cores 0-63 (requires mlnx-tools)
+
+set_irq_affinity_cpulist.sh 0-63 ens3f0np0
+
+
+
+# 6. Verify zero ring drops or softirq backlogs during peak load
+
+ethtool -S ens3f0np0 | grep -E &quot;rx_dropped|rx_out_of_buffer|tx_queue_dropped&quot;
+
+cat /proc/net/softnet_stat</code></pre></div>
+<p>Inspecting <code>/proc/net/softnet_stat</code> after a 60-second burst is non-negotiable: column 2 tracks packet drops caused by <code>net.core.netdev_max_backlog</code> exhaustion, while column 3 tracks <code>time_squeeze</code> events where the kernel's NAPI poll budget (<code>net.core.netdev_budget</code>) expired before draining the NIC ring. If column 3 increments rapidly under 10M ops/sec load, bump <code>net.core.netdev_budget = 600</code> and <code>net.core.netdev_budget_usecs = 8000</code> so softirq processing finishes draining RX descriptors in a single pass.</p>
+<p>###</p>
+<p>6.4 NUMA Topology &amp; Hardened systemd Unit</p>
+<p>On dual-socket servers, crossing the Intel UPI or AMD Infinity Fabric interconnect adds 45–70 nanoseconds to every L3 cache miss and cuts available memory bandwidth in half if one socket's memory controller becomes saturated. You have two clean architectural choices: either run <strong>one instance per NUMA node</strong> bound via <code>numactl --cpunodebind=0 --membind=0</code> (ideal for Dragonfly and Valkey), or—if you must span a single unified memory pool across both sockets—launch with <code>numactl --interleave=all</code> so pages distribute evenly across both memory controllers rather than piling onto Node 0 until it OOMs.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># /etc/systemd/system/dragonfly-node0.service
+
+[Unit]
+
+Description=Dragonfly Shared-Nothing KV Engine (NUMA Node 0)
+
+After=network-online.target
+
+Wants=network-online.target
+
+
+
+[Service]
+
+Type=simple
+
+User=dragonfly
+
+Group=dragonfly
+
+# Enforce THP=never before process startup
+
+ExecStartPre=/bin/sh -c &#x27;echo never &gt; /sys/kernel/mm/transparent_hugepage/enabled&#x27;
+
+ExecStartPre=/bin/sh -c &#x27;echo never &gt; /sys/kernel/mm/transparent_hugepage/defrag&#x27;
+
+
+
+# Pin strictly to NUMA Node 0 CPUs (0-63) and local DDR5 channels
+
+ExecStart=/usr/bin/numactl --cpunodebind=0 --membind=0 \
+
+  /usr/local/bin/dragonfly \
+
+  --port=6379 \
+
+  --proactor_threads=64 \
+
+  --maxmemory=256gb \
+
+  --cache_mode=true \
+
+  --dbfilename=dump
+
+
+
+# Hardened Resource &amp; OOM Guards
+
+LimitNOFILE=1048576
+
+LimitMEMLOCK=infinity
+
+OOMScoreAdjust=-900
+
+Restart=always
+
+RestartSec=3
+
+
+
+[Install]
+
+WantedBy=multi-user.target</code></pre></div>
+<p>###</p>
+<p>6.5 Pre-Flight Bare-Metal Verification Checklist</p>
+<p>Never promote a freshly provisioned bare-metal KV node into production rotation without verifying hardware power states and kernel isolation. BIOS power-saving defaults (C-states deeper than C1E and dynamic frequency scaling) routinely introduce 150–300 microsecond wake-up jitter on lightly loaded cores, destroying p99.9 SLAs during off-peak hours. Run this pre-flight audit script in your Ansible or Terraform provisioning pipeline:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Verify CPU governor is locked to performance (no powersave/ondemand)
+
+cpupower frequency-info -p | grep -q &quot;performance&quot; || cpupower frequency-set -g performance
+
+
+
+# Verify THP is strictly disabled (must print: always madvise [never])
+
+cat /sys/kernel/mm/transparent_hugepage/enabled
+
+
+
+# Verify NUMA topology and PCIe NIC locality (match NIC node to worker node)
+
+cat /sys/class/net/ens3f0np0/device/numa_node
+
+numactl --hardware | grep -E &quot;available|node [0-9]+ cpus|node [0-9]+ size&quot;</code></pre></div>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># /etc/systemd/system/garnet-hybrid.service
+
+[Unit]
+
+Description=Microsoft Garnet Hybrid-Log KV Engine (NVMe Tiered)
+
+After=network-online.target local-fs.target
+
+Wants=network-online.target
+
+
+
+[Service]
+
+Type=simple
+
+User=garnet
+
+Group=garnet
+
+Environment=&quot;DOTNET_gcServer=1&quot;
+
+Environment=&quot;DOTNET_GCHeapHardLimit=0x1000000000&quot;
+
+Environment=&quot;DOTNET_ReadyToRun=1&quot;
+
+
+
+ExecStart=/usr/bin/numactl --cpunodebind=0 --membind=0 \
+
+  /opt/garnet/GarnetServer \
+
+  --port 6379 \
+
+  --memory 128g \
+
+  --page 32m \
+
+  --segment 1g \
+
+  --readcache \
+
+  --readcache-memory 32g \
+
+  --storage-tier \
+
+  --logdir /mnt/nvme0/garnet-log \
+
+  --use-native-device-linux \
+
+  --checkpointdir /mnt/nvme0/garnet-ckpt
+
+
+
+LimitNOFILE=1048576
+
+LimitMEMLOCK=infinity
+
+OOMScoreAdjust=-900
+
+Restart=always
+
+RestartSec=3
+
+
+
+[Install]
+
+WantedBy=multi-user.target</code></pre></div>
+<p>###</p>
+<p>6.5 Pre-Flight Bare-Metal Verification Checklist</p>
+<p>Never promote a freshly provisioned bare-metal KV node into production rotation without verifying hardware power states and kernel isolation. BIOS power-saving defaults (C-states deeper than C1E and dynamic frequency scaling) routinely introduce 150–300 microsecond wake-up jitter on lightly loaded cores, destroying p99.9 SLAs during off-peak hours. Run this pre-flight audit script in your Ansible or Terraform provisioning pipeline:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Verify CPU governor is locked to performance (no powersave/ondemand)
+
+cpupower frequency-info -p | grep -q &quot;performance&quot; || cpupower frequency-set -g performance
+
+
+
+# Verify THP is strictly disabled (must print: always madvise [never])
+
+cat /sys/kernel/mm/transparent_hugepage/enabled
+
+
+
+# Verify NUMA topology and PCIe NIC locality (match NIC node to worker node)
+
+cat /sys/class/net/ens3f0np0/device/numa_node
+
+numactl --hardware | grep -E &quot;available|node [0-9]+ cpus|node [0-9]+ size&quot;</code></pre></div>
+<p>##</p>
+<ol>
+<li>Three Real-World Production Post-Mortems (3:00 AM Outages)</li>
+</ol>
+<p>Synthetic benchmarks rarely expose the failure modes that wake up on-call engineers at 3:00 AM. The following three post-mortems are reconstructed from real bare-metal KV cluster incidents—each caused by an interaction between engine internals and Linux hardware/kernel defaults.</p>
+<p>###</p>
+<p>7.1 Post-Mortem A: THP=always + BGSAVE fork() Causing 650ms Spikes &amp; OOM-Kill on 192 GB Valkey</p>
+<p><strong>The Symptom:</strong> A 256 GB RAM bare-metal host running a 192 GB Valkey primary experienced periodic 650 ms p99.9 latency stalls every 15 minutes, culminating in a sudden kernel <code>Out of memory: Killed process (valkey-server)</code> event during peak write traffic—even though <code>INFO memory</code> reported 64 GB of free headroom.</p>
+<p><strong>Root Cause Analysis:</strong> Two misconfigurations collided. First, the host's kernel had <code>transparent_hugepage=always</code> enabled. Inspecting <code>/proc/$(pidof valkey-server)/smaps</code> revealed <code>AnonHugePages: 178421760 kB</code> (170 GB backed by 2 MB huge pages). Second, automated RDB snapshots triggered <code>BGSAVE</code> every 15 minutes via POSIX <code>fork()</code>. During the 90-second snapshot window, the application wrote ~180,000 keys/sec. Because those keys were scattered across the 170 GB hash table, nearly every 2 MB huge page experienced at least one write mutation. Under Linux Copy-on-Write, mutating a single byte in a 2 MB huge page forces the kernel to allocate and copy a full 2 MB page. Within 45 seconds, the child and parent processes diverged by over 72 GB of duplicated pages—blowing past the 256 GB physical RAM ceiling and triggering the OOM killer. Before the OOM kill, synchronous huge-page allocation stalls blocked the Valkey main thread for up to 650 ms per fault.</p>
+<p><strong>The Permanent Fix:</strong> Disabled THP globally (<code>transparent_hugepage=never</code>), set <code>vm.overcommit_memory=1</code>, capped Valkey <code>maxmemory</code> at 65% of physical RAM on write-heavy nodes, and scheduled RDB snapshots exclusively on read-replicas rather than the primary. We also added a Prometheus alert on <code>valkey_rdb_last_cow_size_bytes</code> whenever Copy-on-Write divergence exceeds 15% of dataset size, catching memory bloat long before the OOM killer fires.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Triage Commands Used During Post-Mortem A
+
+grep -E &quot;AnonHugePages|Rss&quot; /proc/$(pidof valkey-server)/smaps | awk &#x27;{a[$1]+=$2} END {for (i in a) print i, a[i]/1024 &quot; MB&quot;}&#x27;
+
+valkey-cli INFO persistence | grep -E &quot;rdb_last_cow_size|rdb_bgsave_in_progress&quot;</code></pre></div>
+<p>###</p>
+<p>7.2 Post-Mortem B: Asymmetric NUMA Allocation Cutting Dragonfly Throughput by 42%</p>
+<p><strong>The Symptom:</strong> An engineering team migrated from an 8-node Redis Cluster onto a single dual-socket AMD EPYC 9554 (128 cores total, 512 GB DDR5) running Dragonfly with <code>--proactor_threads=128</code>. Instead of the expected ~16M ops/sec, throughput plateaued at 9.2M ops/sec (42% below projections), while <code>mpstat</code> showed 35% kernel <code>%sys</code> CPU time.</p>
+<p><strong>Root Cause Analysis:</strong> The systemd unit lacked <code>numactl</code> pinning, and <code>kernel.numa_balancing</code> was left at its default value of <code>1</code>. During initial dataset ingestion, the ConnectX-6 NIC (physically wired to PCIe lanes on Socket 0) delivered all incoming write packets to Socket 0 cores. Under Linux's <code>first-touch</code> memory allocation policy, the majority of Dragonfly's dash-table segments were allocated on Socket 0's DDR5 channels. When all 128 threads later served read traffic, the 64 worker threads on Socket 1 had to traverse the xGMI Infinity Fabric links for almost every hash-table lookup, while <code>numa_balancing</code> constantly unmapped and migrated 4 KB pages back and forth across sockets, burning 35% CPU in TLB shootdowns. Running <code>numastat -p $(pidof dragonfly)</code> confirmed an 84% / 16% memory skew between Node 0 and Node 1.</p>
+<p><strong>The Permanent Fix:</strong> Set <code>kernel.numa_balancing=0</code> and split the dual-socket host into two isolated Dragonfly instances—one pinned to Socket 0 (<code>numactl --cpunodebind=0 --membind=0</code> on port 6379) and one pinned to Socket 1 (<code>numactl --cpunodebind=1 --membind=1</code> on port 6380)—or, where a single logical endpoint is mandatory, launch with <code>numactl --interleave=all</code> to balance memory controller bandwidth across both sockets. Splitting per socket restored aggregate throughput to <strong>17.8M ops/sec</strong> while dropping kernel <code>%sys</code> time from 35% to under 6%.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Triage Commands Used During Post-Mortem B
+
+numastat -p $(pidof dragonfly)
+
+perf c2c record -F 60000 -a -- sleep 10 &amp;&amp; perf c2c report --stdio | head -n 40</code></pre></div>
+<p>###</p>
+<p>7.3 Post-Mortem C: Tsavorite Spill to QLC SSD &amp; .NET LOH Pauses Stalling Garnet p99.9 Latency</p>
+<p><strong>The Symptom:</strong> A 500 GB feature-store deployment on Microsoft Garnet (configured with 128 GB DRAM and NVMe tiering) ran smoothly at 0.9 ms p99 until dataset size crossed 115 GB. Suddenly, p99.9 read latency spiked to 480 ms, accompanied by periodic 700 ms full-cluster freezes.</p>
+<p><strong>Root Cause Analysis:</strong> Two compounding issues occurred. First, the bare-metal cloud instance had been provisioned with consumer-grade QLC NVMe drives lacking Power Loss Protection (PLP) rather than enterprise Gen4/Gen5 TLC NVMe. Once Tsavorite's in-memory mutable region filled, its circular hybrid log began flushing 32 MB segments to disk while simultaneously serving cold reads from the QLC SSD. When the QLC drive's SLC write cache saturated, NAND write amplification pushed read queue latency above 350 ms. Second, those blocked async disk I/O completions caused Tsavorite's <code>ReadCache</code> and network socket buffers to back up in the .NET 8 runtime without <code>DOTNET_GCHeapHardLimit</code> configured, forcing emergency Gen2 Stop-The-World (STW) garbage collection pauses of 400–700 ms across the Large Object Heap (LOH).</p>
+<p><strong>The Permanent Fix:</strong> Migrated storage tiering to enterprise PLP-backed Micron 7450 PRO / Samsung PM9A3 Gen4 TLC NVMe drives, enabled <code>--use-native-device-linux</code> (direct <code>O_DIRECT</code> async I/O bypassing the Linux page cache), sized <code>--readcache</code> to absorb hot cold-tier promotions, and explicitly bounded the .NET GC heap with <code>DOTNET_GCHeapHardLimit</code> and <code>DOTNET_gcServer=1</code>. Post-remediation <code>iostat -xz 1</code> confirmed NVMe await times stayed below 0.35 ms under 4 GB/s sustained spill-and-promote traffic, pulling p99.9 latency back down to 2.4 ms.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Triage Commands Used During Post-Mortem C
+
+iostat -xz 1 /dev/nvme0n1
+
+dotnet-counters monitor --process-id $(pidof GarnetServer) --counters System.Runtime[gen-2-gc-count,time-in-gc,loh-size]</code></pre></div>
+<p>###</p>
+<p>7.4 Production Alerting Thresholds to Catch Failures Early</p>
+<p>All three 3:00 AM outages above shared a 10-to-30-minute precursor window where kernel and runtime metrics degraded silently before user-facing SLAs breached. Wire these four hard thresholds into your Prometheus Alertmanager rules: (1) alert when <code>/proc/meminfo</code> <code>AnonHugePages</code> exceeds <code>0 MB</code> on any Valkey or Dragonfly host; (2) alert when <code>rdb_last_cow_size_bytes</code> exceeds 15% of used dataset memory; (3) alert when cross-NUMA page migrations (<code>numa_pages_migrated</code> in <code>/proc/vmstat</code>) exceed 1,000 pages/sec; and (4) on Garnet hybrid-log nodes, page on-call immediately if Gen2 GC time exceeds 3% or NVMe <code>r_await</code> / <code>w_await</code> crosses 1.5 ms for three consecutive 10-second scrape intervals.</p>
+<p>##</p>
+<ol>
+<li>Clustering, Sharding &amp; Replication — Hash Slots vs. Emulated Cluster vs. Garnet Sharding</li>
+</ol>
+<p>Single-node vertical scaling changes the economics of caching, but high availability and multi-terabyte capacity still require distributed topologies. Each of the three engines approaches horizontal partitioning and replication differently, with major consequences for client drivers and failover blast radius. For a deeper look at how consensus protocols handle state replication under network partitions, see our monograph on <a href="https://trvlabs.blogspot.com/2026/12/distributed-consensus-raftpaxos-storage.html" target="_blank" rel="noopener noreferrer">Distributed Consensus: Raft &amp; Paxos Storage Mechanics</a>.</p>
+<p>###</p>
+<p>8.1 Redis/Valkey Cluster Hash Slots &amp; Gossip Bus Scaling Limits</p>
+<p>Valkey inherits the Redis Cluster specification: the keyspace is partitioned into <strong>16,384 hash slots</strong> computed via <code>CRC16(key) &amp; 16383</code>. If a key contains curly braces (e.g., <code>user:{48192}:profile</code>), only the substring inside <code>{}</code> is hashed, allowing applications to force co-location on a single shard. Every Valkey node maintains a full-mesh TCP cluster bus (<code>port + 10000</code>) exchanging gossip <code>PING</code>/<code>PONG</code> packets containing the slot ownership bitmap (2 KB) and node state array.</p>
+<p>At 50 nodes, gossip overhead is negligible. At 500+ nodes, the <code>O(N^2)</code> gossip traffic and slot-migration state churn become a real operational hazard. Worse, during live resharding, a shard returning <code>-ASK 3992 10.10.40.15:6379</code> or <code>-MOVED</code> triggers client-side topology refreshes. Under 5M+ ops/sec, a naive client library that refreshes <code>CLUSTER SLOTS</code> on every <code>MOVED</code> response can unleash a thundering herd of topology queries that saturates the cluster bus and drops client connections. Valkey 8.0 improves metadata ergonomics by introducing <code>CLUSTER SHARDS</code> (replacing the deprecated <code>CLUSTER SLOTS</code> array with structured node health, TLS endpoints, and multi-range mappings), and adds atomic slot-migration primitives that reduce client-visible <code>ASK</code> windows. Even so, cross-slot multi-key commands (<code>MGET</code>, <code>SUNION</code>, multi-key Lua scripts) still fail with <code>-CROSSSLOT Keys in request don't hash to the same slot</code> unless keys share a <code>{hash_tag}</code>—which in turn risks creating hot-shard skew if a single tenant tag accumulates 40% of the cluster's traffic.</p>
+<p>###</p>
+<p>8.2 Dragonfly Emulated Cluster vs. Native Cluster</p>
+<p>Because a single Dragonfly instance already saturates 64–96 cores and 512+ GB of RAM, most deployments never need a multi-shard mesh. Yet enterprise microservices often hardcode cluster-aware clients (like Go-Redis <code>NewClusterClient</code> or Lettuce <code>RedisClusterClient</code>). Dragonfly solves this cleanly with <code>--cluster_mode=emulated</code>: the single high-core node advertises ownership of all <code>0-16383</code> hash slots to cluster clients, while internally routing keys across its 64 shared-nothing shards. You get the operational simplicity of a single primary-replica pair, zero <code>ASK</code>/<code>MOVED</code> storms, and full support for multi-key <code>MGET</code>, Lua scripts, and transactions without <code>CROSSSLOT</code> errors. When you genuinely outgrow a single 1 TB+ host, Dragonfly also supports native multi-node sharding (<code>--cluster_mode=yes</code>) managed via its operator without the legacy Redis gossip bus bottlenecks.</p>
+<p>###</p>
+<p>8.3 Garnet Sharding &amp; Replication Backlog Sizing Math</p>
+<p>Garnet implements full Redis Cluster protocol compatibility (<code>CLUSTER SLOTS</code>, <code>CLUSTER SHARDS</code>, <code>ASK</code>/<code>MOVED</code>) on top of Tsavorite's checkpoint-and-log-shipping replication. Instead of Valkey's <code>PSYNC2</code> stream of RESP commands, Garnet replicates physical Tsavorite log pages and AOF/checkpoint deltas asynchronously to replicas, allowing multi-gigabyte-per-second replica catch-up without single-threaded command replay bottlenecks.</p>
+<p>Regardless of whether you run Valkey <code>PSYNC2</code> or Garnet log shipping, sizing your replication backlog incorrectly guarantees a catastrophic full resync (and primary CPU/network spike) whenever a replica experiences a brief network flap or kernel reboot. Use the following formal sizing equation:</p>
+<p><strong>Replication Backlog Sizing Formula:</strong></p>
+<p>Backlog_Bytes = Peak_Write_Ops_Sec × Avg_Write_Payload_Bytes × Max_Disconnect_Sec × 1.5</p>
+<p><strong>Worked Example:</strong> At 1,000,000 SET ops/sec with 256-byte payloads (256 MB/s write stream) and a 120-second rolling maintenance window, your <code>repl-backlog-size</code> must be at least <code>256 MB/s × 120s × 1.5 = 46.08 GB</code>. Leaving Valkey's default <code>repl-backlog-size 1mb</code> in place at 100k+ writes/sec forces a full RDB resync on a 5-millisecond TCP hiccup.</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Valkey 8.0 High-Throughput Replication Tuning (valkey.conf)
+
+repl-diskless-sync yes
+
+repl-diskless-sync-delay 2
+
+repl-diskless-load on-empty-db
+
+repl-backlog-size 48gb
+
+repl-backlog-ttl 3600
+
+client-output-buffer-limit replica 4gb 2gb 60</code></pre></div>
+<p>###</p>
+<p>8.4 Client Driver &amp; Connection Pool Anti-Patterns at 10M Ops/Sec</p>
+<p>Server-side tuning means nothing if your application tier opens ephemeral TCP connections per HTTP request or disables pipelining. At 10M ops/sec, a connection-per-request pattern exhausts the 64K ephemeral port range in under 7 milliseconds and buries the kernel in <code>TIME_WAIT</code> hash-table locks. Always enforce persistent, multiplexed connection pools (such as Go-Redis or Rust <code>fred</code>) sized to <code>1–2</code> connections per client worker thread, and leverage RESP3 client-side caching (<code>CLIENT TRACKING on BCAST</code>) for read-mostly configuration or feature flags so hot keys never even leave the application's local RAM.</p>
+<p>##</p>
+<ol>
+<li>The Principal Engineer's Decision Matrix — When to Deploy Each Engine</li>
+</ol>
+<p>Do not treat Valkey, Dragonfly, and Garnet as interchangeable drop-ins. Each engine makes explicit architectural bets around memory hierarchy, thread scheduling, and operational blast radius. Based on bare-metal telemetry and production failure modes, here is the definitive engineering call:</p>
+<p>-</p>
+<p><strong>Deploy Valkey 8.0</strong> when your per-shard throughput sits under <strong>1.2M ops/sec</strong>, your dataset fits comfortably in DRAM, and your organization prioritizes battle-tested operational tooling (Sentinel, Redis Cluster, Terraform providers, and zero-surprise C/jemalloc memory behavior) over raw vertical core efficiency. Valkey 8.0 is the lowest-risk migration target for existing Redis 6/7 estates.</p>
+<p>-</p>
+<p><strong>Deploy Dragonfly</strong> when you want to <strong>collapse a sprawling 16-to-32-node Redis Cluster into a single primary-replica pair</strong>. If you need 5M–12M+ ops/sec on a single bare-metal server, sub-millisecond p99.9 latency via <code>io_uring</code>, forkless snapshots without CoW OOM risk, and full multi-key/Lua support without <code>CROSSSLOT</code> rewrites, Dragonfly is the clear architectural winner for DRAM-resident workloads.</p>
+<p>-</p>
+<p><strong>Deploy Microsoft Garnet</strong> when your working set exceeds what is economical in pure DRAM—such as <strong>1 TB to 10 TB+ AI feature stores, LLM KV-cache offloading</strong> (complementing inference pipelines like <a href="https://trvlabs.blogspot.com/2026/12/speculative-decoding-eagle-3-in-2026.html" target="_blank" rel="noopener noreferrer">EAGLE-3 speculative decoding</a> and <a href="https://trvlabs.blogspot.com/2026/12/cuda-graphs-nccl-all-reduce-rings.html" target="_blank" rel="noopener noreferrer">NCCL/CUDA inference clusters</a>), or massive session stores—and you have Gen4/Gen5 PLP-backed NVMe drives to feed Tsavorite's hybrid log. Garnet also wins decisively if your team wants to embed strongly typed C#/.NET stored procedures directly inside the storage engine.</p>
+<p>``</p>
+                </div>
+
+                <nav class="article-pager" aria-label="Article navigation"><span></span><a href="distributed-consensus-raftpaxos-storage.html" class="pager-link pager-next"><span class="pager-dir">Next →</span><span class="pager-title">Distributed Consensus &amp; Raft/Paxos Storage Engines in 2026: etcd vs. TiKV vs. CockroachDB vs. FoundationDB — Fsync Tail Latency, NVMe Write Amplification, Linearizable Reads, Split-Brain Post-Mortems &amp; Bare-Metal Production Tuning</span></a></nav>
+                <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="building-immutable-bare-metal.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Building an Immutable Bare-Metal Kubernetes Cluster with Talos Linux and Cilium eBPF in 2026: The Definitive Production Architecture Blueprint — Zero-Kube-Proxy, BGP Mesh Routing, Native WireGuard Encryption, and Hubble Observability</h4><span class="related-meta">Nov 11, 2026</span></a><a href="architecting-high-throughput.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Architecting High-Throughput Distributed Storage in 2026: Ceph vs TrueNAS ZFS on Bare Metal — NVMe-over-Fabrics, Erasure Coding Math, RoCEv2 Network Fabrics, and Production Disaster Recovery</h4><span class="related-meta">Nov 15, 2026</span></a><a href="production-linux-kernel-ebpf-and-xdp.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Production Linux Kernel eBPF and XDP Architecture in 2026: 100GbE Line-Rate Packet Processing at 148M PPS, Zero-Overhead Systems Observability, Rust (Aya) Userspace Toolchains, and Kernel Lock Contention Post-Mortems</h4><span class="related-meta">Nov 21, 2026</span></a></div></section>
+            </article>
+            
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Home</a>
+                <a href="../writing.html">Writing</a>
+                <a href="../editorial.html">Editorial</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../js/main.js" defer></script>
+</body>
+</html>

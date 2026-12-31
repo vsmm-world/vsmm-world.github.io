@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="VSMM Tech Editorial Archive — Marvel Cinematic Universe (MCU) canon analyses, comic book lineages, and pop-culture breakdowns by Ravindra Valand.">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vsmm-world.github.io/editorial.html">
+    <meta property="og:title" content="Editorial &amp; Pop-Culture Chronicles — Ravindra Valand">
+    <meta property="og:description" content="In-depth MCU canon analyses, comic book lineages, and pop-culture breakdowns migrated from VSMM Tech.">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/Ravindra-Valand.png">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Editorial &amp; Pop-Culture Chronicles — Ravindra Valand">
+    <meta name="twitter:description" content="In-depth MCU canon analyses, comic book lineages, and pop-culture breakdowns migrated from VSMM Tech.">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/Ravindra-Valand.png">
+
+    <title>Editorial &amp; Pop-Culture Chronicles — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/editorial.html">
+    <link rel="icon" type="image/png" href="assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+          rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          media="print" onload="this.media='all'"
+          onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css';">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="css/styles.css">
+
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+</head>
+
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="index.html#about" class="nav-link">About</a>
+                <a href="index.html#work" class="nav-link">Work</a>
+                <a href="writing.html" class="nav-link">Writing</a>
+                <a href="editorial.html" class="nav-link active">Editorial</a>
+                <a href="index.html#services" class="nav-link">Services</a>
+                <a href="index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section class="page-hero">
+            <div class="container">
+                <span class="section-eyebrow">VSMM Tech Archive · 85 Chronicles</span>
+                <h1 class="section-title" style="font-size: clamp(2rem, 4vw, 2.75rem);">Editorial &amp; Pop-Culture Chronicles</h1>
+                <p class="section-subtitle">
+                    MCU canon analyses, comic book lineages, and multiversal breakdowns—kept separate from my <a href="writing.html" style="text-decoration: underline;">Engineering Writing</a>.
+                </p>
+            </div>
+        </section>
+
+        <section class="section" style="border-bottom: none; padding-top: 3rem;">
+            <div class="container">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem;">
+                    <a href="writing.html" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                        <span>Engineering Writing</span>
+                    </a>
+
+                    <div class="search-input-wrap">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <input type="search" id="editorial-search" class="search-input" placeholder="Search characters, arcs, or topics…" aria-label="Search editorial chronicles">
+                    </div>
+                </div>
+
+                <div class="writing-grid" id="editorial-grid">
+                    <div class="empty-state">Loading chronicles…</div>
+                </div>
+
+                <div class="pagination-bar" id="editorial-pagination"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="index.html">Home</a>
+                <a href="writing.html">Writing</a>
+                <a href="editorial.html">Editorial</a>
+                <a href="index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/main.js" defer></script>
+</body>
+</html>

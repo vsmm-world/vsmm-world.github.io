@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure &amp; Low Latency Engineering Research Paper • Systems &amp; AI AI Infrastructure &amp; Hardware Benchmarks A…">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vsmm-world.github.io/articles/running-local-llms-in-2026-vram-scaling.html">
+    <meta property="og:title" content="Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines — Ravindra Valand">
+    <meta property="og:description" content="TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure &amp; Low Latency Engineering Research Paper • Systems &amp; AI AI Infrastructure &amp; Hardware Benchmarks A…">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/covers/running-local-llms-in-2026-vram-scaling.svg">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines">
+    <meta name="twitter:description" content="TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure &amp; Low Latency Engineering Research Paper • Systems &amp; AI AI Infrastructure &amp; Hardware Benchmarks A…">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/covers/running-local-llms-in-2026-vram-scaling.svg">
+
+    <title>Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/articles/running-local-llms-in-2026-vram-scaling.html">
+    <link rel="icon" type="image/png" href="../assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines", "description": "TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure & Low Latency Engineering Research Paper • Systems & AI AI Infrastructure & Hardware Benchmarks A…", "image": "https://vsmm-world.github.io/assets/images/covers/running-local-llms-in-2026-vram-scaling.svg", "datePublished": "2026-11-05", "author": {"@type": "Person", "name": "Ravindra Valand", "url": "https://vsmm-world.github.io/"}, "publisher": {"@type": "Person", "name": "Ravindra Valand"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://vsmm-world.github.io/articles/running-local-llms-in-2026-vram-scaling.html"}}</script>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Skip to article</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="../index.html#about" class="nav-link">About</a>
+                <a href="../index.html#work" class="nav-link">Work</a>
+                <a href="../writing.html" class="nav-link active">Writing</a>
+                <a href="../editorial.html" class="nav-link">Editorial</a>
+                <a href="../index.html#services" class="nav-link">Services</a>
+                <a href="../index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="article-layout">
+            <article class="article-main">
+                <a href="../writing.html" class="back-link">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to Engineering Writing</span>
+                </a>
+
+                <header class="article-header">
+                    <div class="article-meta-row" style="justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <span class="article-type-badge">Engineering Note</span>
+                        <span>Nov 05, 2026</span>
+                        <span>· 6 min read</span>
+                    </div>
+                    <h1 class="article-title">Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines</h1>
+                    <p class="article-subtitle">TRV Labs Engineering Publications Applied Systems Architecture, AI Infrastructure &amp; Low Latency Engineering Research Paper • Systems &amp; AI AI Infrastructure &amp; Hardware Benchmarks A…</p>
+                    <div class="tag-list" style="margin-top: 1.15rem;"><span class="tag">AI Infrastructure</span><span class="tag">EXL2</span><span class="tag">GGUF</span><span class="tag">Hardware Benchmarks</span><span class="tag">Local LLMs</span></div>
+                </header>
+
+                <div class="prose">
+                    <p>TRV Labs Engineering Publications</p>
+<p>Applied Systems Architecture, AI Infrastructure &amp; Low-Latency Engineering</p>
+<p>Research Paper • Systems &amp; AI</p>
+<p>AI Infrastructure &amp; Hardware Benchmarks</p>
+<h2 id="running-local-llms-in-2026-vram-scaling-quantization-benchmarks-gguf-vs-exl2-and-zero-latency-vllm-pipelines">Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines</h2>
+<p>A comprehensive engineering blueprint for self-hosting open-weight models (Llama 3.3, Qwen 2.5, DeepSeek). From precise VRAM and KV cache math to quantization loss tradeoffs and high-throughput production vLLM serving.</p>
+<p>By <strong>TRV Labs Systems Team</strong> • Published: November 2026 • Reading Time: 14 Minutes</p>
+<figure><img src="../assets/images/covers/running-local-llms-in-2026-vram-scaling.svg" alt="Local LLM GPU VRAM and Hardware Benchmarks" loading="lazy" width="1200" height="675"><figcaption>Local LLM GPU VRAM and Hardware Benchmarks</figcaption></figure>
+<p>Hardware benchmark lab: Comparing memory bandwidth and token generation throughput across modern GPU architectures.</p>
+<h3 id="engineering-highlights-key-takeaways">Engineering Highlights &amp; Key Takeaways</h3>
+<ul>
+<li><strong>Memory Bandwidth is the Real Ceiling:</strong> Large Language Model inference during generation (decoding) is strictly memory-bandwidth bound. Compute (TFLOPS) only matters during prompt processing (prefill).</li>
+</ul>
+<ul>
+<li><strong>Quantization Has Matured:</strong> Modern 4-bit and 5-bit formats (GGUF Q4_K_M, EXL2 4.25bpw, AWQ) preserve over 98.5% of full-precision (BF16) reasoning and MMLU benchmarks while slashing VRAM requirements by up to 65%.</li>
+</ul>
+<ul>
+<li><strong>The Sweet Spot in 2026:</strong> Running a 32B or 70B parameter model at 4-bit precision on dual consumer GPUs (2x RTX 3090/4090 = 48GB VRAM) delivers production-grade reasoning rivaling proprietary cloud APIs at zero recurring token costs.</li>
+</ul>
+<ul>
+<li><strong>KV Cache Scaling:</strong> In long-context windows (32k to 128k tokens), the KV cache can consume more VRAM than the model weights themselves unless FP8 or PagedAttention is actively deployed.</li>
+</ul>
+<h2 id="1-the-physics-of-vram-calculating-exact-hardware-requirements">1. The Physics of VRAM: Calculating Exact Hardware Requirements</h2>
+<p>The most common failure in self-hosting LLMs is failing to allocate sufficient headroom for the Key-Value (KV) cache, activation tensors, and CUDA runtime context. Total video memory (VRAM) required for inference is governed by a strict equation:</p>
+<p>Total VRAM = VRAM_weights + VRAM_kv_cache + VRAM_cuda_overhead (approx 1.2 GB)</p>
+<p>To compute the static weight footprint of any model architecture, apply this fundamental formula:</p>
+<p><strong>Weight Footprint (GB)</strong> = <code>(Parameters in Billions × Bits Per Weight) / 8 × 1.20</code></p>
+<p><em>(The 1.20 multiplier accounts for tensor metadata, layer norms, and non-quantized output projection heads.)</em></p>
+<p>For example, running a <strong>70 Billion parameter</strong> model at <strong>4 bits per weight (Q4)</strong> requires:</p>
+<p>(70 × 4) / 8 × 1.20 = 42.0 GB of VRAM (Weights Only)</p>
+<p>If you attempt to load this on a single 48GB workstation without optimizing the KV cache, serving a 32,000-token context window will immediately trigger an <code>OutOfMemoryError (CUDA OOM)</code>.</p>
+<h2 id="2-vram-allocation-hardware-compatibility-matrix">2. VRAM Allocation &amp; Hardware Compatibility Matrix</h2>
+<p>The following benchmark matrix outlines exact production allocations across parameter tiers, recommended quantization formats, and the minimal consumer/workstation hardware needed to achieve 30+ tokens/sec:</p>
+<table><thead><tr><th>Model Tier</th><th>Optimal Quantization</th><th>Weights VRAM</th><th>Total VRAM (8k Ctx)</th><th>Recommended Hardware</th></tr></thead><tbody><tr><td>7B – 8B (Llama 3.1 / Qwen 2.5)</td><td>Q8_0 / BF16</td><td>8.5 GB – 16 GB</td><td>10 – 18 GB</td><td>1x RTX 3060 (12GB) / RTX 4070 (12GB)</td></tr><tr><td>14B (Qwen 2.5 14B)</td><td>Q5_K_M / EXL2 5.0bpw</td><td>11.5 GB</td><td>14 – 16 GB</td><td>1x RTX 4080 (16GB) / 1x RTX 3090 (24GB)</td></tr><tr><td>32B (Qwen 2.5 32B / DeepSeek)</td><td>Q4_K_M / EXL2 4.25bpw</td><td>19.2 GB</td><td>22 – 24 GB</td><td>1x RTX 3090 / 4090 (24GB)</td></tr><tr><td>70B (Llama 3.3 70B)</td><td>Q4_K_M / EXL2 4.0bpw</td><td>41.5 GB</td><td>46 – 48 GB</td><td>2x RTX 3090 (48GB) / Mac Studio 64GB</td></tr><tr><td>120B+ / Dense Experts</td><td>IQ3_M / Q4_K_S</td><td>62 – 78 GB</td><td>75 – 90 GB</td><td>4x RTX 3090 (96GB) / Mac Studio 128GB</td></tr></tbody></table>
+<h2 id="3-quantization-shootout-gguf-vs-exl2-vs-awq">3. Quantization Shootout: GGUF vs. EXL2 vs. AWQ</h2>
+<p>Choosing the wrong quantization format for your specific hardware architecture will degrade your token generation speed by up to 5x. Here is the operational breakdown:</p>
+<h3 id="a-gguf-llamacpp-ecosystem">A. GGUF (llama.cpp Ecosystem)</h3>
+<p><strong>Best For:</strong> CPU + GPU offloading, unified memory (Apple Silicon Macs), and maximum cross-platform compatibility.</p>
+<ul>
+<li>Supports splitting layers seamlessly across GPU VRAM and system DDR5 RAM (via <code>-ngl</code> layer offloading).</li>
+</ul>
+<ul>
+<li>K-quants (e.g. <code>Q4_K_M</code>, <code>Q5_K_M</code>) use variable bit-rates across attention and feed-forward layers, protecting sensitive attention heads while aggressively compressing feed-forward matrices.</li>
+</ul>
+<ul>
+<li><strong>Limitation:</strong> Inferior batching throughput compared to native CUDA inference engines.</li>
+</ul>
+<h3 id="b-exl2-exllamav2-engine">B. EXL2 (ExLlamaV2 Engine)</h3>
+<p><strong>Best For:</strong> Pure NVIDIA GPU single-user interactive generation with highest raw tokens/second.</p>
+<ul>
+<li>Allows fractional quantization bitrates (e.g. 4.25 bpw, 3.85 bpw) to perfectly fill every gigabyte of available VRAM.</li>
+</ul>
+<ul>
+<li>Custom CUDA kernels bypass general-purpose PyTorch overhead, delivering up to <strong>85–110 tokens/sec</strong> on a single RTX 4090 for 8B models, and <strong>35–45 tokens/sec</strong> on dual 3090s for 70B models.</li>
+</ul>
+<ul>
+<li><strong>Limitation:</strong> Requires all weights to fit 100% on NVIDIA VRAM; zero support for CPU RAM spillover.</li>
+</ul>
+<h3 id="c-awq-gptq-vllm-tensorrt-llm">C. AWQ / GPTQ (vLLM &amp; TensorRT-LLM)</h3>
+<p><strong>Best For:</strong> Multi-tenant production APIs, high concurrency, and automated continuous batching.</p>
+<ul>
+<li>Activation-aware Weight Quantization (AWQ) identifies the top 1% of salient weight channels that protect reasoning and preserves them in full FP16 precision.</li>
+</ul>
+<ul>
+<li>Native integration into industrial serving backends like <strong>vLLM</strong> with PagedAttention and FP8 KV caching.</li>
+</ul>
+<h2 id="4-production-deployment-zero-latency-vllm-serving-pipeline">4. Production Deployment: Zero-Latency vLLM Serving Pipeline</h2>
+<p>To serve local models with OpenAI-compatible endpoints, sub-20ms Time-To-First-Token (TTFT), and automated dynamic batching, launch <code>vLLM</code> with FP8 KV cache quantization:</p>
+<h3 id="step-1-production-launch-command-dual-gpu-setup">Step 1: Production Launch Command (Dual-GPU Setup)</h3>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># Launching Llama-3.3-70B-Instruct-AWQ on 2x RTX 3090 / 4090 (48GB Total)
+python3 -m vllm.entrypoints.openai.api_server     --model casperhansen/llama-3.3-70b-instruct-awq     --tensor-parallel-size 2     --gpu-memory-utilization 0.94     --max-model-len 16384     --kv-cache-dtype fp8     --port 8000     --host 0.0.0.0
+</code></pre></div>
+<h3 id="step-2-low-latency-streaming-client-in-python">Step 2: Low-Latency Streaming Client in Python</h3>
+<p>Once vLLM is running locally, interface with it via native asynchronous streaming without proprietary SDK dependencies:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code>import asyncio
+from openai import AsyncOpenAI
+
+client = AsyncOpenAI(
+    base_url=&quot;http://localhost:8000/v1&quot;,
+    api_key=&quot;not-needed&quot;
+)
+
+async def stream_inference(prompt: str):
+    response = await client.chat.completions.create(
+        model=&quot;casperhansen/llama-3.3-70b-instruct-awq&quot;,
+        messages=[
+            {&quot;role&quot;: &quot;system&quot;, &quot;content&quot;: &quot;You are a low-latency systems engineer.&quot;},
+            {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}
+        ],
+        temperature=0.2,
+        max_tokens=1024,
+        stream=True
+    )
+    
+    print(&quot;
+--- Response Stream ---&quot;)
+    async for chunk in response:
+        delta = chunk.choices[0].delta.content
+        if delta:
+            print(delta, end=&quot;&quot;, flush=True)
+    print(&quot;
+&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(stream_inference(&quot;Explain memory bandwidth bottlenecks in LLM decoding.&quot;))
+</code></pre></div>
+<h2 id="5-the-true-hardware-bottlenecks-memory-bandwidth-vs-pcie-lanes">5. The True Hardware Bottlenecks: Memory Bandwidth vs. PCIe Lanes</h2>
+<p>Many system builders make the fatal mistake of pairing an expensive GPU with a low-tier motherboard or consumer DDR5 system memory, assuming raw GPU compute will carry the workload.</p>
+<h4>Why System RAM Cannot Replace VRAM:</h4>
+<ul>
+<li><strong>Dual-Channel DDR5:</strong> Maximum throughput tops out at <strong>60 to 80 GB/sec</strong>.</li>
+</ul>
+<ul>
+<li><strong>NVIDIA RTX 3090 / 4090 (GDDR6X):</strong> Memory bandwidth reaches <strong>936 to 1,008 GB/sec</strong> (over 12x faster).</li>
+</ul>
+<ul>
+<li><strong>Apple Silicon Unified Memory (M3/M4 Max):</strong> Delivers <strong>300 to 400 GB/sec</strong> across unified system RAM.</li>
+</ul>
+<p>Conclusion: When a model spills over from GPU VRAM into regular system RAM, inference generation speeds collapse from 40 tokens/sec down to 2–4 tokens/sec.</p>
+<h2 id="frequently-asked-questions-engineering-faq">Frequently Asked Questions (Engineering FAQ)</h2>
+<h3 id="what-is-the-minimum-hardware-required-to-run-llama-33-70b-locally">What is the minimum hardware required to run Llama 3.3 70B locally?</h3>
+<p>The minimum hardware requirement for running a 70B model at acceptable speeds (25–35 tokens/sec) is <strong>48GB of VRAM</strong>. The most cost-effective method is pairing two used NVIDIA RTX 3090 24GB GPUs via PCIe 4.0 x8/x8 slots, or utilizing an Apple Silicon Mac Studio with 64GB or 128GB of unified memory.</p>
+<h3 id="does-4-bit-quantization-destroy-model-intelligence">Does 4-bit quantization destroy model intelligence?</h3>
+<p>No. Modern quantization algorithms like GGUF Q4_K_M, EXL2, and AWQ use importance-matrix calibration (imatrix) to protect the sensitive 1–2% of attention weights while quantizing non-critical parameters. On major benchmarks (MMLU, HumanEval, GSM8k), 4-bit quantized models retain over 98.5% of their uncompressed 16-bit baseline reasoning capabilities.</p>
+<h3 id="how-does-fp8-kv-caching-save-memory-in-vllm">How does FP8 KV caching save memory in vLLM?</h3>
+<p>By default, the KV cache stores past token key/value vectors in FP16 (16 bits per element). Enabling <code>--kv-cache-dtype fp8</code> compresses these vectors into 8-bit floating-point numbers on the fly, cutting context memory consumption in half with virtually zero measurable loss in perplexity or generation quality.</p>
+<p><strong>TRV Labs Engineering Publications:</strong> Dedicated to open-source systems architecture, local artificial intelligence deployment, and high-performance developer infrastructure.</p>
+<p>© 2026 TRV Labs. Published for software engineers, systems architects, and infrastructure teams.</p>
+<p>Author &amp; Benchmark Methodology Disclosure</p>
+<p>Authored by <strong>Ravindra Valand</strong> (Principal Systems Architect, [TRV Labs](/p/about.html)). Benchmark tables and architectural sizing figures combine reproducible CLI harnesses with documented reference/modeled hardware baselines; multi-rack cluster numbers represent analytical sizing models unless a local single-node testbed is explicitly specified. See our [Benchmark &amp; Testing Methodology](/p/methodology.html) or report technical errata via [Contact](/p/contact.html).</p>
+                </div>
+
+                <nav class="article-pager" aria-label="Article navigation"><a href="postgresql-pgvector-vs-dedicated-vector.html" class="pager-link"><span class="pager-dir">← Previous</span><span class="pager-title">PostgreSQL pgvector vs Dedicated Vector Databases (Pinecone, Qdrant, Milvus): Architectural Benchmarks for Production RAG in 2026</span></a><a href="nestjs-prisma-redis-hrms-patterns.html" class="pager-link pager-next"><span class="pager-dir">Next →</span><span class="pager-title">Production Patterns for NestJS + Prisma: OTP Auth, Redis Queues, and WebSockets</span></a></nav>
+                <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="deploying-deepseek-r1-and-70b-reasoning.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Deploying DeepSeek-R1 and 70B+ Reasoning LLMs on Bare Metal in 2026: The Definitive Enterprise Architecture Guide — Multi-GPU Tensor Parallelism, vLLM vs SGLang Benchmarks, FP8/INT4 KV Cache Sizing, and Zero-Downtime Production Serving</h4><span class="related-meta">Nov 10, 2026</span></a><a href="building-enterprise-rocev2-lossless.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Building an Enterprise RoCEv2 Lossless RDMA Fabric for Multi-Node AI Clusters in 2026: Priority Flow Control (PFC), ECN Congestion Tuning, Mellanox ConnectX-6/7 Optimization, and NCCL All-Reduce Benchmarks</h4><span class="related-meta">Nov 20, 2026</span></a><a href="architecting-cxl-30-cxl-31-memory.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Architecting CXL 3.0 / CXL 3.1 Memory Pooling and Disaggregated NUMA Architectures in 2026: Direct-Attached CXL Type-3 Devices, Switch Fabrics, Kernel Tiered Memory (AutoNUMA/DAMON), and Heterogeneous AI Training Topologies</h4><span class="related-meta">Nov 21, 2026</span></a></div></section>
+            </article>
+            
+        <aside class="toc-sidebar" aria-label="Table of contents">
+            <div class="toc-card">
+                <div class="toc-title">On this page</div>
+                <ul class="toc-list"><li class="toc-level-2"><a href="#running-local-llms-in-2026-vram-scaling-quantization-benchmarks-gguf-vs-exl2-and-zero-latency-vllm-pipelines">Running Local LLMs in 2026: VRAM Scaling, Quantization Benchmarks (GGUF vs EXL2), and Zero-Latency vLLM Pipelines</a></li><li class="toc-level-3"><a href="#engineering-highlights-key-takeaways">Engineering Highlights &amp; Key Takeaways</a></li><li class="toc-level-2"><a href="#1-the-physics-of-vram-calculating-exact-hardware-requirements">1. The Physics of VRAM: Calculating Exact Hardware Requirements</a></li><li class="toc-level-2"><a href="#2-vram-allocation-hardware-compatibility-matrix">2. VRAM Allocation &amp; Hardware Compatibility Matrix</a></li><li class="toc-level-2"><a href="#3-quantization-shootout-gguf-vs-exl2-vs-awq">3. Quantization Shootout: GGUF vs. EXL2 vs. AWQ</a></li><li class="toc-level-3"><a href="#a-gguf-llamacpp-ecosystem">A. GGUF (llama.cpp Ecosystem)</a></li><li class="toc-level-3"><a href="#b-exl2-exllamav2-engine">B. EXL2 (ExLlamaV2 Engine)</a></li><li class="toc-level-3"><a href="#c-awq-gptq-vllm-tensorrt-llm">C. AWQ / GPTQ (vLLM &amp; TensorRT-LLM)</a></li><li class="toc-level-2"><a href="#4-production-deployment-zero-latency-vllm-serving-pipeline">4. Production Deployment: Zero-Latency vLLM Serving Pipeline</a></li><li class="toc-level-3"><a href="#step-1-production-launch-command-dual-gpu-setup">Step 1: Production Launch Command (Dual-GPU Setup)</a></li><li class="toc-level-3"><a href="#step-2-low-latency-streaming-client-in-python">Step 2: Low-Latency Streaming Client in Python</a></li><li class="toc-level-2"><a href="#5-the-true-hardware-bottlenecks-memory-bandwidth-vs-pcie-lanes">5. The True Hardware Bottlenecks: Memory Bandwidth vs. PCIe Lanes</a></li><li class="toc-level-2"><a href="#frequently-asked-questions-engineering-faq">Frequently Asked Questions (Engineering FAQ)</a></li><li class="toc-level-3"><a href="#what-is-the-minimum-hardware-required-to-run-llama-33-70b-locally">What is the minimum hardware required to run Llama 3.3 70B locally?</a></li><li class="toc-level-3"><a href="#does-4-bit-quantization-destroy-model-intelligence">Does 4-bit quantization destroy model intelligence?</a></li><li class="toc-level-3"><a href="#how-does-fp8-kv-caching-save-memory-in-vllm">How does FP8 KV caching save memory in vLLM?</a></li></ul>
+            </div>
+        </aside>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Home</a>
+                <a href="../writing.html">Writing</a>
+                <a href="../editorial.html">Editorial</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../js/main.js" defer></script>
+</body>
+</html>

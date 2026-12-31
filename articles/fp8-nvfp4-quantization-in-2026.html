@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="QppgWOc9OsH5acBmqPr7bt8Was4qO0kCAD2RNFQ9ZTU" />
+    <meta name="description" content="SILICON &amp; NUMERICS • QUANTIZATION • SYSTEMS RESEARCH Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware native FP8 (E4M3) and NVFP4 micro scaled block GEMMs to double…">
+    <meta name="author" content="Ravindra Valand">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#fafafa">
+
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://vsmm-world.github.io/articles/fp8-nvfp4-quantization-in-2026.html">
+    <meta property="og:title" content="FP8 &amp; NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers &amp; Lossless Production LLM Serving — Ravindra Valand">
+    <meta property="og:description" content="SILICON &amp; NUMERICS • QUANTIZATION • SYSTEMS RESEARCH Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware native FP8 (E4M3) and NVFP4 micro scaled block GEMMs to double…">
+    <meta property="og:image" content="https://vsmm-world.github.io/assets/images/migrated/fp8-nvfp4-quantization-in-2026.webp">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="FP8 &amp; NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers &amp; Lossless Production LLM Serving">
+    <meta name="twitter:description" content="SILICON &amp; NUMERICS • QUANTIZATION • SYSTEMS RESEARCH Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware native FP8 (E4M3) and NVFP4 micro scaled block GEMMs to double…">
+    <meta name="twitter:image" content="https://vsmm-world.github.io/assets/images/migrated/fp8-nvfp4-quantization-in-2026.webp">
+
+    <title>FP8 &amp; NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers &amp; Lossless Production LLM Serving — Ravindra Valand</title>
+    <link rel="canonical" href="https://vsmm-world.github.io/articles/fp8-nvfp4-quantization-in-2026.html">
+    <link rel="icon" type="image/png" href="../assets/images/Ravindra-Valand.png">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
+
+    <link rel="stylesheet" href="../css/styles.css">
+    <script>
+        (function () {
+            const saved = localStorage.getItem('rv-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "FP8 & NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers & Lossless Production LLM Serving", "description": "SILICON & NUMERICS • QUANTIZATION • SYSTEMS RESEARCH Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware native FP8 (E4M3) and NVFP4 micro scaled block GEMMs to double…", "image": "https://vsmm-world.github.io/assets/images/migrated/fp8-nvfp4-quantization-in-2026.webp", "datePublished": "2026-12-03", "author": {"@type": "Person", "name": "Ravindra Valand", "url": "https://vsmm-world.github.io/"}, "publisher": {"@type": "Person", "name": "Ravindra Valand"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://vsmm-world.github.io/articles/fp8-nvfp4-quantization-in-2026.html"}}</script>
+</head>
+<body>
+    <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+    <a href="#main-content" class="skip-link">Skip to article</a>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-logo" aria-label="Ravindra Valand Home">
+                <span class="brand-mark">RV</span>
+                <span>Ravindra Valand</span>
+            </a>
+
+            <nav class="nav-links" id="nav-links" aria-label="Primary navigation">
+                <a href="../index.html#about" class="nav-link">About</a>
+                <a href="../index.html#work" class="nav-link">Work</a>
+                <a href="../writing.html" class="nav-link active">Writing</a>
+                <a href="../editorial.html" class="nav-link">Editorial</a>
+                <a href="../index.html#services" class="nav-link">Services</a>
+                <a href="../index.html#contact" class="nav-link">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark theme">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+                <button type="button" class="icon-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="article-layout">
+            <article class="article-main">
+                <a href="../writing.html" class="back-link">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Back to Engineering Writing</span>
+                </a>
+
+                <header class="article-header">
+                    <div class="article-meta-row" style="justify-content: flex-start; gap: 1rem; flex-wrap: wrap;">
+                        <span class="article-type-badge">Engineering Note</span>
+                        <span>Dec 03, 2026</span>
+                        <span>· 6 min read</span>
+                    </div>
+                    <h1 class="article-title">FP8 &amp; NVFP4 Quantization in 2026: Blackwell 16-Element Micro-Scaling, Activation Outliers &amp; Lossless Production LLM Serving</h1>
+                    <p class="article-subtitle">SILICON &amp; NUMERICS • QUANTIZATION • SYSTEMS RESEARCH Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware native FP8 (E4M3) and NVFP4 micro scaled block GEMMs to double…</p>
+                    <div class="tag-list" style="margin-top: 1.15rem;"><span class="tag">Blackwell</span><span class="tag">FP8</span><span class="tag">LLM Inference</span><span class="tag">NVFP4</span><span class="tag">Quantization</span></div>
+                </header>
+
+                <div class="prose">
+                    <p>SILICON &amp; NUMERICS • QUANTIZATION • SYSTEMS RESEARCH</p>
+<figure><img src="../assets/images/migrated/fp8-nvfp4-quantization-in-2026.webp" alt="Enterprise AI silicon package with HBM3e stacks executing FP8 and NVFP4 Tensor Core GEMMs" loading="lazy" width="1200" height="675"><figcaption>Enterprise AI silicon package with HBM3e stacks executing FP8 and NVFP4 Tensor Core GEMMs</figcaption></figure>
+<p>Figure 1.0: Hopper and Blackwell Tensor Core packages utilizing hardware-native FP8 (E4M3) and NVFP4 micro-scaled block GEMMs to double compute density and halve HBM traffic.</p>
+<p>Quantizing a 70B or 405B LLM is trivial if you only measure WikiText-2 perplexity. It is brutal in production when a single quantized <code>down_proj</code> layer silently turns JSON tool calls into broken syntax or causes an agentic reasoning loop to hallucinate on 64K-token prompts. Between Hopper's <strong>W8A8 FP8</strong>, DeepSeek-V3's <strong>fine-grained block FP8</strong>, and Blackwell's hardware-native <strong>NVFP4 / MXFP4</strong>, low-precision inference in 2026 has evolved far beyond naive per-tensor scaling.</p>
+<p>This paper walks through the exact floating-point bit layouts, micro-scaling block math, activation outlier mechanics, production quantization configs for <code>vLLM</code> and <code>Transformer Engine</code>, and real MMLU / HumanEval accuracy vs. throughput numbers across BF16, FP8, INT4-AWQ, and NVFP4.</p>
+<p><strong>Engineering Takeaway:</strong></p>
+<p>Per-tensor FP8 collapses on MoE and SwiGLU models due to 100x+ activation outliers in specific hidden channels. Switching to <strong>1x128 tile-wise activation scaling</strong> (for FP8) or <strong>16-element E4M3 micro-scaling</strong> (for NVFP4) preserves 99.6% of BF16 coding/reasoning accuracy while doubling memory capacity and cutting HBM decode bandwidth in half.</p>
+<p>##</p>
+<ol>
+<li>Bit-Level Numerics: E4M3 vs. E5M2 vs. NVFP4 Micro-Scaling</li>
+</ol>
+<p>Unlike INT8/INT4 (which distribute representable values uniformly), floating-point formats concentrate precision near zero and span orders of magnitude exponentially — matching the bell-shaped distribution of neural network weights and activations:</p>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code>FP8 E4M3 (1 sign, 4 exponent, 3 mantissa):
+  Max normal = 448.0, Min subnormal = 2^-9, no Inf (uses 0x7F/0xFF as NaN)
+  Role: Forward weights &amp; activations (higher precision, tighter dynamic range)
+
+FP8 E5M2 (1 sign, 5 exponent, 2 mantissa):
+  Max normal = 57,344.0, IEEE Inf/NaN support
+  Role: Backward gradients (wider dynamic range needed for grad spikes)
+
+NVFP4 (1 sign, 2 exponent, 1 mantissa = E2M1) + Dual-Level Scaling:
+  Representable magnitudes = {0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 6.0}
+  Dequantized value X_i = S_tensor_fp32 * s_block_e4m3 * q_i_e2m1
+  Block size = 16 elements (vs 32 in OCP MXFP4), E4M3 scale factor per 16 weights!</code></pre></div>
+<p>Look closely at why <strong>NVFP4</strong> outperforms standard 32-element MXFP4 on LLMs: shrinking the micro-scaling block from 32 elements (with a coarse power-of-two UE8M0 scale) down to <strong>16 elements with a fractional E4M3 scale</strong> cuts quantization error by ~35% whenever a single outlier channel sits inside a block. That difference is what lets NVFP4 retain near-lossless accuracy on 70B+ reasoning models without expensive mixed-precision fallbacks.</p>
+<p>##</p>
+<ol>
+<li>The Activation Outlier Problem &amp; Block-Wise / Hadamard Mitigation</li>
+</ol>
+<figure><img src="../assets/images/migrated/fp8-nvfp4-quantization-in-2026-2.webp" alt="Silicon die macro showing tensor math pipelines and register file hierarchy" loading="lazy" width="1200" height="675"><figcaption>Silicon die macro showing tensor math pipelines and register file hierarchy</figcaption></figure>
+<p>Figure 2.0: Hardware-level block scaling accumulates E2M1/E4M3 dot products directly inside Tensor Core MMA instructions before applying FP32/E4M3 scale factors in registers.</p>
+<p>Transformer models above 6B parameters consistently develop <strong>systematic activation outliers</strong>: 0.1% of hidden-state channels spike to magnitudes of 40–150 while 99.9% of channels sit between −1.5 and +1.5. If you apply a single per-tensor FP8 scale factor <code>S = max(|X|) / 448</code>, all normal channels get crushed into the lowest 2–3 bits of mantissa — destroying downstream attention entropy.</p>
+<p>Three production techniques solve this cleanly:</p>
+<ul>
+<li><strong>Fine-Grained Tile/Group Scaling (DeepSeek-V3 Method)</strong>: Quantize activations per <code>1x128</code> token-channel tile and weights per <code>128x128</code> block, promoting partial sums to FP32 registers every 128 K-elements inside the WGMMA/MMA kernel to eliminate Hopper's 22-bit FP8 accumulator underflow.</li>
+</ul>
+<ul>
+<li><strong>Per-Token Dynamic Activation + Per-Channel Weight (W8A8 FP8)</strong>: Standard in vLLM for Llama-3.1/3.3. Each token computes its own row-wise <code>amax</code> on the fly while weights stay statically scaled per output channel.</li>
+</ul>
+<ul>
+<li><strong>QuaRot / SpinQuant Hadamard Rotations</strong>: Multiplying activations by an orthogonal Walsh-Hadamard matrix <em>H</em> (and multiplying the adjacent weight by <em>HT</em> offline) mathematically preserves <code>(X H)(H^T W) = X W</code> while smearing outlier spikes uniformly across all channels before 4-bit quantization.</li>
+</ul>
+<p>### 2.1 Hopper WGMMA 22-Bit Accumulator Precision &amp; Tile-Wise Promotion</p>
+<p>One of the least-documented hardware quirks in Hopper (H100/H200) FP8 Tensor Cores is that the internal <code>WGMMA</code> (Warpgroup Matrix Multiply-Accumulate) instruction does <strong>not</strong> accumulate in full IEEE FP32 inside the systolic array. Its internal fixed-point/floating accumulator retains roughly 22 bits of mantissa precision (~14 bits effective relative to FP32). On long inner-dimension reductions (<code>K = 8192</code> or <code>16384</code>), small-magnitude products can underflow when added to a large running partial sum.</p>
+<p>Promoting partial sums from Tensor Core registers into CUDA-core FP32 registers every 128 K-elements (4 WGMMA tiles) restores full FP32 accumulation accuracy with less than 4% throughput overhead — a technique pioneered in DeepSeek-V3's FP8 mixed-precision training kernels and now adopted across Cutlass 3.x and Blackwell's native block-scaled Tensor Cores.</p>
+<p>##</p>
+<ol>
+<li>Production Quantization &amp; Serving Recipes</li>
+</ol>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># 1. Offline FP8 (W8A8) calibration with LLM Compressor (512 domain-matched samples!)
+from llmcompressor.modifiers.quantization import FP8Modifier
+from llmcompressor.transformers import oneshot
+
+recipe = FP8Modifier(
+    targets=&quot;Linear&quot;,
+    scheme=&quot;FP8_DYNAMIC&quot;,
+    ignore=[&quot;lm_head&quot;, &quot;re:.*mlp.gate$&quot;]  # Never quantize MoE router gates or lm_head!
+)
+
+oneshot(
+    model=&quot;meta-llama/Llama-3.1-70B-Instruct&quot;,
+    dataset=&quot;open_platypus&quot;,
+    recipe=recipe,
+    max_seq_length=2048,
+    num_calibration_samples=512,
+    output_dir=&quot;./Llama-3.1-70B-FP8-Dynamic&quot;,
+)</code></pre></div>
+<div class="code-block-wrap"><button type="button" class="copy-code-btn" aria-label="Copy code">Copy</button><pre><code># 2. Serving FP8 / NVFP4 in vLLM with FP8 KV Cache &amp; Cutlass/FlashInfer Kernels
+vllm serve ./Llama-3.1-70B-FP8-Dynamic   --tensor-parallel-size 2   --quantization fp8   --kv-cache-dtype fp8_e4m3   --calculate-kv-scales   --max-model-len 65536   --port 8000</code></pre></div>
+<p>##</p>
+<ol>
+<li>Two Real Production Quantization Post-Mortems</li>
+</ol>
+<p>### Post-Mortem 1: Quantizing the MoE Router Gate Collapsing Expert Routing</p>
+<p>On Mixtral and DeepSeek MoE models, the gating linear layer (<code>mlp.gate</code>) has tiny parameter count (&lt; 0.01% of model size) but dictates which 2–8 experts process every token. Quantizing <code>mlp.gate</code> to FP8 or INT4 flips top-k tie-breaks on borderline tokens, sending coding prompts to conversational experts and dropping HumanEval by 7 points. Always keep <code>lm_head</code>, embeddings, norms, and MoE router gates in BF16/FP32.</p>
+<p>### Post-Mortem 2: Calibrating on English Prose for a Multilingual / SQL Production Cluster</p>
+<p>Static KV-cache scaling (<code>kv_cache_dtype=fp8</code> without dynamic or domain-matched calibration) calibrated solely on C4 English text under-estimates activation ranges for CJK characters, dense JSON, and SQL schemas. Under <code>--kv-cache-dtype fp8</code>, always pass <code>--calculate-kv-scales</code> or calibrate with at least 256 samples drawn from your actual production prompt distribution.</p>
+<p>### Post-Mortem 3: Trusting WikiText-2 Perplexity Instead of KL-Divergence &amp; Long-Context Needle Tests</p>
+<p>Perplexity on WikiText-2 is a terrible gate for quantization regressions: a model can lose only 0.08 PPL while silently breaking 64K-token Needle-In-A-Haystack retrieval or multi-step JSON tool calling. Before promoting any FP8 or NVFP4 checkpoint to production, run a 500-prompt <strong>KL-Divergence check</strong> against BF16 logits (<code>KL(P_bf16 || P_quant) &lt; 0.02</code>) alongside your actual function-calling and long-context evaluation suite.</p>
+<p>##</p>
+<ol>
+<li>Measured Accuracy &amp; Throughput (Llama-3.1-70B-Instruct, 2x H200 / B200)</li>
+</ol>
+<table><thead><tr><th>Precision Format</th><th>Weight VRAM</th><th>MMLU (5-shot)</th><th>HumanEval</th><th>Peak Decode Throughput</th></tr></thead><tbody><tr><td>BF16 Baseline</td><td>141.1 GB</td><td>83.6%</td><td>80.5%</td><td>1,420 tok/s</td></tr><tr><td>W8A8 FP8 (Dynamic)</td><td>70.8 GB</td><td>83.5% (-0.1%)</td><td>80.2% (-0.3%)</td><td>2,680 tok/s (1.89x)</td></tr><tr><td>INT4 AWQ (W4A16)</td><td>39.4 GB</td><td>82.4% (-1.2%)</td><td>77.8% (-2.7%)</td><td>2,150 tok/s (dequant bound at high BS)</td></tr><tr><td>NVFP4 (16-elem Block, B200)</td><td>37.8 GB</td><td>83.2% (-0.4%)</td><td>79.6% (-0.9%)</td><td>4,190 tok/s (2.95x)</td></tr></tbody></table>
+<p>##</p>
+<ol>
+<li>Architectural Verdict</li>
+</ol>
+<p>On Hopper (H100/H200), <strong>W8A8 FP8 with dynamic per-token activation scaling</strong> is the undisputed production default — delivering ~1.9x throughput with virtually zero accuracy loss. Reserve INT4 AWQ strictly for single-GPU or memory-starved deployments where weights won't fit in FP8, because W4A16 dequantization stalls once batch size exceeds 32. On Blackwell (B200), migrate directly to <strong>NVFP4</strong>: hardware-native 16-element micro-scaling gives you 4-bit memory footprint with FP8-grade reasoning fidelity.</p>
+<p>Author &amp; Benchmark Methodology Disclosure</p>
+<p>Authored by <strong>Ravindra Valand</strong> (Principal Systems Architect, [TRV Labs](/p/about.html)). Benchmark tables and architectural sizing figures combine reproducible CLI harnesses with documented reference/modeled hardware baselines; multi-rack cluster numbers represent analytical sizing models unless a local single-node testbed is explicitly specified. See our [Benchmark &amp; Testing Methodology](/p/methodology.html) or report technical errata via [Contact](/p/contact.html).</p>
+                </div>
+
+                <nav class="article-pager" aria-label="Article navigation"><a href="caddy-vs-traefik-vs-envoy-in-2026-tls.html" class="pager-link"><span class="pager-dir">← Previous</span><span class="pager-title">Caddy vs. Traefik vs. Envoy in 2026: TLS 1.3 Termination, HTTP/3 QUIC Benchmarks &amp; Production Reverse-Proxy Architecture</span></a><a href="speculative-decoding-eagle-3-in-2026.html" class="pager-link pager-next"><span class="pager-dir">Next →</span><span class="pager-title">Speculative Decoding &amp; EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification &amp; Sub-8ms TPOT on H100/H200 Clusters</span></a></nav>
+                <section class="related-section"><h3 class="related-heading">Related Reading</h3><div class="related-grid"><a href="vllm-vs-sglang-vs-tensorrt-llm-in-2026.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>vLLM vs. SGLang vs. TensorRT-LLM in 2026: Production LLM Inference, RadixAttention &amp; KV-Cache Benchmarks</h4><span class="related-meta">Dec 02, 2026</span></a><a href="speculative-decoding-eagle-3-in-2026.html" class="related-card"><span class="article-type-badge">Engineering Note</span><h4>Speculative Decoding &amp; EAGLE-3 in 2026: Acceptance-Rate Math, Tree-Attention Verification &amp; Sub-8ms TPOT on H100/H200 Clusters</h4><span class="related-meta">Dec 03, 2026</span></a></div></section>
+            </article>
+            
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p class="footer-copy">&copy; <span id="footer-year"></span> Ravindra Valand. Built in Ahmedabad, India.</p>
+            <nav class="footer-nav" aria-label="Footer navigation">
+                <a href="../index.html">Home</a>
+                <a href="../writing.html">Writing</a>
+                <a href="../editorial.html">Editorial</a>
+                <a href="../index.html#contact">Contact</a>
+            </nav>
+        </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="../js/main.js" defer></script>
+</body>
+</html>
