@@ -238,7 +238,7 @@ def generate_unique_svg_cover(slug, title, channel, tags):
             ("#090f13", "#111827", "#2dd4bf", "#38bdf8"),
             ("#0f172a", "#1e1b4b", "#818cf8", "#38bdf8"),
         ]
-        eyebrow = "SYSTEMS & AI INFRASTRUCTURE"
+        eyebrow = "SYSTEMS &amp; AI INFRASTRUCTURE"
     else:
         palettes = [
             ("#14090b", "#2a0f14", "#f87171", "#fbbf24"),
@@ -246,7 +246,7 @@ def generate_unique_svg_cover(slug, title, channel, tags):
             ("#111827", "#1f2937", "#fb923c", "#facc15"),
             ("#0c1220", "#172554", "#38bdf8", "#f43f5e"),
         ]
-        eyebrow = "CANON & CINEMATIC CHRONICLES"
+        eyebrow = "CANON &amp; CINEMATIC CHRONICLES"
 
     bg1, bg2, c1, c2 = palettes[h % len(palettes)]
 

@@ -17,7 +17,7 @@
   <circle cx="1045" cy="318" r="210" fill="#38bdf8" fill-opacity="0.08"/>
   <circle cx="1045" cy="318" r="130" fill="none" stroke="#f43f5e" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>
   <rect x="72" y="150" width="96" height="5" rx="2.5" fill="url(#l_matt-murdo)"/>
-  <text x="72" y="195" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON & CINEMATIC CHRONICLES</text>
+  <text x="72" y="195" fill="#38bdf8" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON &amp; CINEMATIC CHRONICLES</text>
   <text x="72" y="265" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Matt Murdock (Daredevil) in the MCU &amp;</text>
 <text x="72" y="319" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Comics: MCU Earth-616 Canon Bio, Radar</text>
 <text x="72" y="373" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Sense Biophysics, Catholic Morality, a…</text>

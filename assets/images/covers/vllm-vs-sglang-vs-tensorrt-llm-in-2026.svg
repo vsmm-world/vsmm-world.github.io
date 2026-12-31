@@ -17,7 +17,7 @@
   <circle cx="1029" cy="351" r="210" fill="#818cf8" fill-opacity="0.08"/>
   <circle cx="1029" cy="351" r="130" fill="none" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>
   <rect x="72" y="150" width="96" height="5" rx="2.5" fill="url(#l_vllm-vs-sg)"/>
-  <text x="72" y="195" fill="#818cf8" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">SYSTEMS & AI INFRASTRUCTURE</text>
+  <text x="72" y="195" fill="#818cf8" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">SYSTEMS &amp; AI INFRASTRUCTURE</text>
   <text x="72" y="265" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">vLLM vs. SGLang vs. TensorRT-LLM in 2026:</text>
 <text x="72" y="319" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Production LLM Inference, RadixAttention &amp;</text>
 <text x="72" y="373" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">KV-Cache Benchmarks</text>

@@ -17,7 +17,7 @@
   <circle cx="1016" cy="277" r="210" fill="#f87171" fill-opacity="0.08"/>
   <circle cx="1016" cy="277" r="130" fill="none" stroke="#fbbf24" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>
   <rect x="72" y="150" width="96" height="5" rx="2.5" fill="url(#l_franklin-r)"/>
-  <text x="72" y="195" fill="#f87171" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON & CINEMATIC CHRONICLES</text>
+  <text x="72" y="195" fill="#f87171" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON &amp; CINEMATIC CHRONICLES</text>
   <text x="72" y="265" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Franklin Richards in the MCU: Why Galactus</text>
 <text x="72" y="319" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Flees from Reed Richards’ Son (Phase 6</text>
 <text x="72" y="373" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Cosmic Canon Guide)</text>

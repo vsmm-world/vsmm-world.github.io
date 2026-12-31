@@ -17,7 +17,7 @@
   <circle cx="961" cy="333" r="210" fill="#c084fc" fill-opacity="0.08"/>
   <circle cx="961" cy="333" r="130" fill="none" stroke="#f472b6" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>
   <rect x="72" y="150" width="96" height="5" rx="2.5" fill="url(#l_spider-man)"/>
-  <text x="72" y="195" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON & CINEMATIC CHRONICLES</text>
+  <text x="72" y="195" fill="#c084fc" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON &amp; CINEMATIC CHRONICLES</text>
   <text x="72" y="265" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Spider-Man 4 and The Street-Level MCU:</text>
 <text x="72" y="319" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Kingpin&#x27;s Anti-Vigilante Law, Daredevil</text>
 <text x="72" y="373" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Alliance, and the Venom Symbiote Fallout</text>

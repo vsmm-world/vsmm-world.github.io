@@ -17,7 +17,7 @@
   <circle cx="998" cy="308" r="210" fill="#f87171" fill-opacity="0.08"/>
   <circle cx="998" cy="308" r="130" fill="none" stroke="#fbbf24" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="8 8"/>
   <rect x="72" y="150" width="96" height="5" rx="2.5" fill="url(#l_the-fantas)"/>
-  <text x="72" y="195" fill="#f87171" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON & CINEMATIC CHRONICLES</text>
+  <text x="72" y="195" fill="#f87171" font-family="ui-monospace, Menlo, monospace" font-size="15" font-weight="700" letter-spacing="2.5">CANON &amp; CINEMATIC CHRONICLES</text>
   <text x="72" y="265" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">The Fantastic Four: First Steps: 1960s</text>
 <text x="72" y="319" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">Retro Earth, Galactus’ Cosmic Hunger, and</text>
 <text x="72" y="373" fill="#f8fafc" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="800">the Jump to Earth-616 (Phase 6 Master…</text>
